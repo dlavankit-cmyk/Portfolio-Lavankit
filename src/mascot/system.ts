@@ -1,56 +1,294 @@
-import {createRig,type MascotRenderer} from './renderer';
-import {poseFor} from './poses';import {forward,n,type Pose} from './skeleton';import {PoseSprings} from './springs';
-import {LoaderSequence} from './LoaderSequence';import {HomeMascot,CHARACTER_WIDTH,CHARACTER_HEIGHT} from './HomeMascot';import {WebRenderer} from './web';
-export type LoadStatus={progress:number;complete:boolean};
-let running:ReturnType<typeof createSystem>|undefined;
-export function startMascotSystem(options:{loader:HTMLElement|null;load:()=>LoadStatus;onProgress:(p:number)=>void;onLoaderDone:()=>void}){
- if(running)return running;running=createSystem(options);return running;
+import { makeIllustration } from "./illustration/rig";
+import type { Character } from "./illustration/model";
+import { clamp, Motion, poseFor, still, wristFraction, type MascotState } from "./poses";
+import { HomeMascot } from "./HomeMascot";
+import { LoaderSequence, loaderSize } from "./LoaderSequence";
+import { WebRenderer } from "./web";
+
+type Options = {
+  loader: HTMLElement | null;
+  load: () => { progress: number; complete: boolean };
+  onProgress: (n: number) => void;
+  onLoaderDone: () => void;
+};
+let running: ReturnType<typeof createSystem> | undefined;
+export function startMascotSystem(options: Options) {
+  return (running ??= createSystem(options));
 }
-function createSystem(options:{loader:HTMLElement|null;load:()=>LoadStatus;onProgress:(p:number)=>void;onLoaderDone:()=>void}){
- const reduced=matchMedia('(prefers-reduced-motion: reduce)');let isReduced=reduced.matches;
- const wrapper=document.createElement('div');wrapper.className='mascot-root';wrapper.setAttribute('aria-hidden','true');
- const bubble=document.createElement('div');bubble.className='mascot-bubble';bubble.setAttribute('aria-hidden','true');bubble.hidden=true;
- let renderer:MascotRenderer=createRig(options.loader?'spider':'peter');wrapper.append(renderer.element);(options.loader||document.body).append(wrapper,bubble);
- if(options.loader)wrapper.style.zIndex='101';
- const web=new WebRenderer(options.loader||document.body);if(options.loader)web.svg.style.zIndex='101';
- let springs=new PoseSprings(),state='',time=0,last=0,frame=0,loading=!!options.loader,finished=false,active=false,width=innerWidth,height=innerHeight,yaw=0,pointerId:number|null=null,offsetX=0,offsetY=0;
- const loader=new LoaderSequence(),home=new HomeMascot(),abort=new AbortController();const signal=abort.signal;
- const resize=()=>{width=innerWidth;height=innerHeight;let inset=16;const probe=document.createElement('div');probe.style.paddingBottom='env(safe-area-inset-bottom)';document.body.append(probe);inset+=parseFloat(getComputedStyle(probe).paddingBottom)||0;probe.remove();for(const nav of document.querySelectorAll('nav,header')){const r=nav.getBoundingClientRect();if(r.top>height*.65&&r.top<height&&r.bottom>height-30)inset=Math.max(inset,height-r.top+12);}home.resize(width,height,inset);};resize();window.addEventListener('resize',resize,{passive:true,signal});
- const atHome=()=>!location.hash.startsWith('#/work/')&&location.pathname.replace(/\/$/,'')!=='/mascot-lab';
- const activate=()=>{active=true;home.activate();};
- if(!loading){wrapper.dataset.home='';if(atHome())activate();}
- window.addEventListener('intro:done',()=>{if(loading){loading=false;renderer.destroy();renderer=createRig('peter');wrapper.replaceChildren(renderer.element);document.body.append(wrapper,bubble,web.svg);wrapper.style.zIndex='81';web.svg.style.zIndex='80';wrapper.dataset.home='';springs=new PoseSprings();state='';}resize();activate();},{signal});
- window.addEventListener('hashchange',()=>{if(!loading&&atHome()){resize();activate();}},{signal});
- window.addEventListener('pointermove',e=>{yaw=Math.max(-4,Math.min(4,(e.clientX-(home.x+CHARACTER_WIDTH/2))/70));},{passive:true,signal});
- wrapper.addEventListener('pointerdown',e=>{if(loading||e.button!==0)return;pointerId=e.pointerId;offsetX=e.clientX-home.x;offsetY=e.clientY-home.y;wrapper.setPointerCapture(e.pointerId);e.preventDefault();home.pick(home.x,home.y);},{signal});
- wrapper.addEventListener('pointermove',e=>{if(e.pointerId===pointerId)home.drag(e.clientX-offsetX,e.clientY-offsetY,width,height);},{signal});
- const release=(e:PointerEvent)=>{if(e.pointerId!==pointerId)return;pointerId=null;home.release();};wrapper.addEventListener('pointerup',release,{signal});wrapper.addEventListener('pointercancel',release,{signal});wrapper.addEventListener('lostpointercapture',e=>{if(e.pointerId===pointerId)release(e);},{signal});
- const apply=(target:Pose,currentState:string,dt:number,x:number,y:number,tilt=0,visible=true)=>{
-  springs.setTarget(target,currentState!==state);state=currentState;renderer.render(springs.step(dt,isReduced));wrapper.hidden=!visible;
-  const altitude=Math.max(0,(loading?height-148:home.floor)-y),shadow=renderer.element.querySelector('[data-shadow]');
-  shadow?.setAttribute('cy',n(425+((loading?height-148:home.floor)-y)/.3));
-  shadow?.setAttribute('opacity',n(.14*Math.max(0,1-altitude/150)));shadow?.setAttribute('rx',n(58*Math.max(.45,1-altitude/400)));
-  wrapper.style.transform=`translate3d(${n(x)}px,${n(y)}px,0) rotate(${n(tilt)}deg)`;
- };
- const tick=(now:number)=>{
-  const rawDt=Math.max(0,(now-last)/1000),dt=Math.min(.05,rawDt);last=now;time+=dt;
-  try{
-   if(loading&&!finished){const status=options.load();options.onProgress(status.progress);const f=loader.step(rawDt,status.progress,status.complete,width,height,isReduced);
-    apply(poseFor(f.state,time,0,0),f.state,dt,f.x,f.y,isReduced?0:f.tilt);
-    const wrist=forward(springs.value).wristR,angle=(isReduced?0:f.tilt)*Math.PI/180;
-    const wx=wrist.x*.3,wy=wrist.y*.3;
-    web.render(width*.5,0,f.x+wx*Math.cos(angle)-wy*Math.sin(angle),f.y+wx*Math.sin(angle)+wy*Math.cos(angle),isReduced?0:f.web,f.x+36,height-18,isReduced?0:f.dust);
-    bubble.hidden=!f.message;bubble.textContent=f.message;bubble.style.left=`${n(Math.max(12,Math.min(width-240,f.x-68)))}px`;bubble.style.top=`${n(Math.max(12,f.y-48))}px`;
-    if(f.done){finished=true;wrapper.hidden=true;bubble.hidden=true;web.render(0,0,0,0,0,0,0,0);options.onLoaderDone();}
-   }else if(!loading){const f=home.step(dt,isReduced);const target=poseFor(f.state,time,f.phase,isReduced?0:yaw);if(isReduced){target.blink=1;target.breath=1;target.pendant=0;target.hair=0;}
-    apply(target,f.state,dt,f.x,f.y,0,active&&atHome()&&f.visible);bubble.hidden=true;
-    const wrist=forward(springs.value).wristR,wristX=f.x+wrist.x*.3,wristY=f.y+wrist.y*.3;
-    web.render(wristX,wristY,wristX+12,height-12,isReduced||!atHome()?0:f.web,f.x+36,home.floor+CHARACTER_HEIGHT,isReduced?0:f.dust);
-   }
-  }catch(error){console.error('Mascot isolated failure',error);wrapper.hidden=true;bubble.hidden=true;web.svg.style.display='none';if(loading&&!finished){finished=true;options.onLoaderDone();}}
-  frame=requestAnimationFrame(tick);
- };
- const visibility=()=>{if(document.hidden){cancelAnimationFrame(frame);frame=0;}else if(!frame){last=performance.now();frame=requestAnimationFrame(tick);}};document.addEventListener('visibilitychange',visibility,{signal});
- reduced.addEventListener('change',e=>{isReduced=e.matches;},{signal});last=performance.now();frame=requestAnimationFrame(tick);
- return {destroy(){abort.abort();cancelAnimationFrame(frame);renderer.destroy();wrapper.remove();bubble.remove();web.destroy();running=undefined;},get state(){return state;}};
+function createSystem(options: Options) {
+  const container = options.loader || document.body;
+  const wrapper = document.createElement("div"),
+    bubble = document.createElement("div");
+  wrapper.className = "mascot-root";
+  bubble.className = "mascot-bubble";
+  for (const node of [wrapper, bubble]) {
+    node.setAttribute("aria-hidden", "true");
+    node.hidden = true;
+  }
+  const label = document.createTextNode("");
+  bubble.append(label);
+  let loading = !!options.loader,
+    finished = false,
+    character: Character = loading ? "spider" : "peter";
+  let rig = makeIllustration(character, false),
+    motion = new Motion();
+  wrapper.append(rig.svg);
+  container.append(wrapper, bubble);
+  const web = new WebRenderer(container),
+    loader = new LoaderSequence(),
+    home = new HomeMascot();
+  const events = new AbortController(),
+    signal = events.signal,
+    reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  let width = 0,
+    height = 0,
+    size = { width: 0, height: 0 },
+    last = 0,
+    raf = 0,
+    clock = Math.random() * 2,
+    age = 0;
+  let state: MascotState = "hero",
+    look = 0,
+    prevProgress = -1,
+    pointer: number | null = null,
+    grabX = 0,
+    grabY = 0;
+  web.svg.style.visibility = "hidden";
+  const onHome = () => !location.hash.startsWith("#/work/");
+  function resize() {
+    width = innerWidth;
+    height = innerHeight;
+    const probe = document.createElement("div");
+    probe.style.paddingBottom = "env(safe-area-inset-bottom)";
+    document.body.append(probe);
+    let inset = 16 + (parseFloat(getComputedStyle(probe).paddingBottom) || 0);
+    probe.remove();
+    for (const nav of document.querySelectorAll("nav,header")) {
+      const rect = nav.getBoundingClientRect();
+      if (rect.top > height * 0.65 && rect.top < height && rect.bottom > height - 30)
+        inset = Math.max(inset, height - rect.top + 12);
+    }
+    home.resize(width, height, inset);
+    size = loading ? loaderSize(width, height) : { width: home.width, height: home.height };
+    wrapper.style.width = size.width + "px";
+    wrapper.style.height = size.height + "px";
+    resume();
+  }
+  function activateHome() {
+    character = "peter";
+    loading = false;
+    rig = makeIllustration(character, false);
+    motion = new Motion();
+    wrapper.replaceChildren(rig.svg);
+    document.body.append(wrapper, bubble, web.svg);
+    wrapper.dataset.home = "";
+    resize();
+    if (onHome()) home.activate();
+  }
+  if (loading) resize();
+  else {
+    wrapper.dataset.home = "";
+    resize();
+    if (onHome()) home.activate();
+  }
+  window.addEventListener(
+    "intro:done",
+    () => {
+      if (loading) activateHome();
+    },
+    { signal },
+  );
+  window.addEventListener("resize", resize, { passive: true, signal });
+  window.addEventListener(
+    "hashchange",
+    () => {
+      if (!loading) {
+        if (onHome()) {
+          resize();
+          home.activate();
+        }
+        resume();
+      }
+    },
+    { signal },
+  );
+  window.addEventListener(
+    "pointermove",
+    (e) => {
+      if (!loading) look = clamp((e.clientX - home.x - size.width * 0.5) / 180, -1, 1);
+    },
+    { passive: true, signal },
+  );
+  wrapper.addEventListener(
+    "pointerdown",
+    (e) => {
+      if (loading || e.button !== 0 || pointer !== null) return;
+      pointer = e.pointerId;
+      grabX = e.clientX - home.x;
+      grabY = e.clientY - home.y;
+      resume();
+      wrapper.setPointerCapture(pointer);
+      home.pick(home.x, home.y);
+      e.preventDefault();
+    },
+    { signal },
+  );
+  wrapper.addEventListener(
+    "pointermove",
+    (e) => {
+      if (e.pointerId === pointer) {
+        home.drag(e.clientX - grabX, e.clientY - grabY, width, height);
+        resume();
+      }
+    },
+    { signal },
+  );
+  const release = (e: PointerEvent) => {
+    if (pointer === e.pointerId) {
+      pointer = null;
+      home.release();
+      resume();
+    }
+  };
+  for (const event of ["pointerup", "pointercancel", "lostpointercapture"] as const)
+    wrapper.addEventListener(event, release, { signal });
+  function tick(now: number) {
+    raf = 0;
+    const elapsed = Math.max(0, (now - last) / 1000),
+      dt = Math.min(0.05, elapsed);
+    last = now;
+    clock += dt;
+    try {
+      if (loading && finished) return;
+      let x = 0,
+        y = 0,
+        tilt = 0,
+        thread = 0,
+        dust = 0,
+        anchorX = 0,
+        phase = 0,
+        direction = 1,
+        visible = true,
+        message = "";
+      let next: MascotState;
+      if (loading) {
+        const status = options.load();
+        if (status.progress !== prevProgress) {
+          options.onProgress(status.progress);
+          prevProgress = status.progress;
+        }
+        const f = loader.step(
+          elapsed,
+          status.progress,
+          status.complete,
+          width,
+          height,
+          reduce.matches,
+        );
+        if (f.done) {
+          finished = true;
+          wrapper.hidden = bubble.hidden = true;
+          web.svg.style.visibility = "hidden";
+          options.onLoaderDone();
+          // intro:done is emitted after the existing fade and restarts the home loop.
+          return;
+        }
+        ({ x, y, tilt, dust, anchorX, visible, message } = f);
+        next = f.state;
+        thread = f.web;
+        age = state === next ? age + dt : 0;
+      } else {
+        const f = home.step(dt, reduce.matches);
+        ({ x, y, dust, phase, direction, age } = f);
+        next = f.state;
+        thread = f.web;
+        visible = f.visible && onHome();
+      }
+      state = next;
+      wrapper.hidden = !visible;
+      bubble.hidden = !message;
+      if (visible) {
+        const walking = state === "enter" || state === "walk" || state === "return";
+        const target = reduce.matches
+          ? still()
+          : poseFor(character, state, age, phase, direction, look, clock);
+        const frame = motion.next(target, dt, walking, reduce.matches);
+        rig.render(frame);
+        wrapper.style.transform =
+          "translate3d(" +
+          x.toFixed(2) +
+          "px," +
+          y.toFixed(2) +
+          "px,0) rotate(" +
+          tilt.toFixed(2) +
+          "deg)";
+        const wrist = wristFraction(character, frame),
+          a = (tilt * Math.PI) / 180;
+        const wx = x + wrist.x * size.width * Math.cos(a) - wrist.y * size.height * Math.sin(a);
+        const wy = y + wrist.x * size.width * Math.sin(a) + wrist.y * size.height * Math.cos(a);
+        const effects = !reduce.matches && (thread > 0 || dust > 0 || frame.pulse > 0);
+        web.svg.style.visibility = effects ? "visible" : "hidden";
+        if (effects)
+          web.render(
+            loading && state !== "exit" ? anchorX : wx,
+            loading && state !== "exit" ? 0 : wy,
+            loading ? (state === "exit" ? anchorX : wx) : wx + 12,
+            loading ? (state === "exit" ? 0 : wy) : height - 4,
+            thread,
+            x + size.width / 2,
+            loading ? height - 16 : home.floor + home.height - 3,
+            dust,
+            frame.pulse,
+          );
+        if (message) {
+          if (label.data !== message) label.data = message;
+          bubble.style.left = clamp(x + 5, 12, Math.max(12, width - 217)) + "px";
+          bubble.style.top = Math.max(12, y - 40) + "px";
+        }
+      } else web.svg.style.visibility = "hidden";
+    } catch (error) {
+      console.error("Portfolio mascot", error);
+      wrapper.hidden = bubble.hidden = true;
+      web.svg.style.visibility = "hidden";
+      if (loading && !finished) {
+        finished = true;
+        options.onLoaderDone();
+      }
+      return;
+    }
+    if (!document.hidden && (loading || (onHome() && (!reduce.matches || wrapper.hidden))))
+      raf = requestAnimationFrame(tick);
+  }
+  function resume() {
+    if (!raf && !document.hidden) {
+      last = performance.now();
+      raf = requestAnimationFrame(tick);
+    }
+  }
+  reduce.addEventListener("change", resume, { signal });
+  document.addEventListener(
+    "visibilitychange",
+    () => {
+      if (document.hidden) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      } else resume();
+    },
+    { signal },
+  );
+  window.addEventListener("intro:done", resume, { signal });
+  resume();
+  return {
+    get state() {
+      return state;
+    },
+    destroy() {
+      events.abort();
+      cancelAnimationFrame(raf);
+      wrapper.remove();
+      bubble.remove();
+      web.destroy();
+      running = undefined;
+    },
+  };
 }

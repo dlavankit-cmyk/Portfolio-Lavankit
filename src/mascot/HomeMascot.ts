@@ -1,29 +1,139 @@
-import type {MascotState} from './poses';
-export const CHARACTER_WIDTH=72,CHARACTER_HEIGHT=132,DESIGN_SCALE=.3,STRIDE_PIXELS=44/.62*DESIGN_SCALE;
-export type HomeFrame={state:MascotState;x:number;y:number;phase:number;web:number;dust:number;visible:boolean};
+import { clamp, smooth, stride, type MascotState } from "./poses";
+
 export class HomeMascot {
- time=0;state:MascotState='enter';x=0;y=0;phase=0;homeX=0;floor=0;private activated=false;private stateAt=0;private nextSit=12;private nextWander=20;private wanderTarget=0;private dropFrom=0;
- resize(w:number,h:number,bottomInset=16){this.homeX=Math.max(8,w-CHARACTER_WIDTH-18);this.floor=Math.max(0,h-CHARACTER_HEIGHT-bottomInset);if(this.activated&&this.state==='idle'){this.x=this.homeX;this.y=this.floor;}}
- activate(){if(this.activated)return;this.activated=true;this.stateAt=this.time+.5;this.x=this.homeX+72;this.y=this.floor;}
- setState(state:MascotState){if(this.state!==state){this.state=state;this.stateAt=this.time;}}
- pick(x:number,y:number){this.setState('drag');this.x=x;this.y=y;}
- drag(x:number,y:number,w:number,h:number){this.x=Math.max(0,Math.min(w-CHARACTER_WIDTH,x));this.y=Math.max(0,Math.min(this.floor,h-CHARACTER_HEIGHT,y));}
- release(){this.dropFrom=this.y;this.setState('drop');}
- step(dt:number,reduced=false):HomeFrame {
-  this.time+=dt;let web=0,dust=0;const elapsed=this.time-this.stateAt;
-  if(!this.activated||elapsed<0)return {state:this.state,x:this.x,y:this.y,phase:this.phase,web,dust,visible:false};
-  if(reduced&&this.state!=='drag'){this.state='idle';this.x=this.homeX;this.y=this.floor;}
-  const walk=(target:number)=>{const old=this.x,distance=target-old;this.x+=Math.sign(distance)*Math.min(Math.abs(distance),dt*38);this.phase+=Math.abs(this.x-old)/STRIDE_PIXELS*Math.PI*2;return Math.abs(this.x-target)<.1;};
-  if(this.state==='enter'){if(walk(this.homeX)){this.setState('idle');this.nextSit=this.time+12;this.nextWander=this.time+20;}}
-  else if(this.state==='idle'&&!reduced){if(this.time>=this.nextSit){this.setState('sit');this.nextSit=this.time+24+Math.random()*10;}else if(this.time>=this.nextWander){this.wanderTarget=Math.max(8,this.homeX-46-Math.random()*12);this.setState('walk');}}
-  else if(this.state==='sit'){this.y=this.floor+34;if(elapsed>3)this.setState('stand');}
-  else if(this.state==='stand'){this.y=this.floor+34*Math.max(0,1-elapsed/.6);if(elapsed>.6){this.y=this.floor;this.setState('idle');}}
-  else if(this.state==='walk'){if(walk(this.wanderTarget))this.setState('return');}
-  else if(this.state==='return'){this.y=this.floor;if(walk(this.homeX)){this.setState('idle');this.nextWander=this.time+22;this.nextSit=this.time+12+Math.random()*4;}}
-  else if(this.state==='drop'){
-   const t=Math.min(1,elapsed/.46);this.y=this.dropFrom+(this.floor-this.dropFrom)*t*t;web=Math.min(1,elapsed/.1)*Math.min(1,(.46-elapsed)/.14);
-   if(t>=1){this.y=this.floor;this.setState('landing');}
-  }else if(this.state==='landing'){dust=Math.max(0,1-elapsed/.28);if(elapsed>.35)this.setState('return');}
-  return {state:this.state,x:this.x,y:this.y,phase:this.phase,web,dust,visible:true};
- }
+  state: MascotState = "enter";
+  time = 0;
+  age = 0;
+  x = 0;
+  y = 0;
+  phase = 0;
+  direction = -1;
+  homeX = 0;
+  floor = 0;
+  height = 160;
+  width = 68;
+  private active = false;
+  private idleSit = 12;
+  private idleWalk = 23;
+  private tripStart = 0;
+  private tripEnd = 0;
+  private tripDuration = 1;
+  private dropFrom = 0;
+  resize(w: number, h: number, bottom = 16) {
+    const oldFloor = this.floor,
+      oldHome = this.homeX;
+    this.height = Math.min(w < 760 ? 164 : 220, h * 0.48);
+    this.width = (this.height * 485) / 1140;
+    this.homeX = Math.max(0, w - this.width - 14);
+    this.floor = Math.max(0, h - this.height - bottom);
+    if (!this.active) return;
+    this.y = clamp(this.y + this.floor - oldFloor, 0, this.floor);
+    this.x = clamp(this.x + this.homeX - oldHome, 0, this.homeX + this.width + 14);
+    if (["enter", "walk", "return"].includes(this.state))
+      this.walkTo(
+        this.state,
+        this.state === "walk" ? Math.max(0, this.homeX - this.width) : this.homeX,
+      );
+  }
+  activate() {
+    if (this.active) return;
+    this.active = true;
+    this.x = this.homeX + this.width + 14;
+    this.y = this.floor;
+    this.walkTo("enter", this.homeX);
+    this.age = -0.5;
+  }
+  private set(state: MascotState) {
+    this.state = state;
+    this.age = 0;
+  }
+  private walkTo(state: MascotState, x: number) {
+    this.set(state);
+    this.tripStart = this.x;
+    this.tripEnd = x;
+    this.direction = Math.sign(x - this.x) || 1;
+    this.tripDuration = Math.max(
+      0.32,
+      Math.abs(x - this.x) / (((stride * this.height) / 1140) * 0.9),
+    );
+  }
+  pick(x: number, y: number) {
+    this.set("drag");
+    this.x = x;
+    this.y = y;
+  }
+  drag(x: number, y: number, w: number, h: number) {
+    this.x = clamp(x, 0, w - this.width);
+    this.y = clamp(y, 0, Math.min(h - this.height, this.floor));
+  }
+  release() {
+    this.dropFrom = this.y;
+    this.set("drop");
+  }
+  step(dt: number, reduced = false) {
+    this.time += dt;
+    this.age += dt;
+    let dust = 0,
+      web = 0;
+    const visible = this.active && this.age >= 0;
+    if (visible) {
+      if (reduced && this.state !== "drag") {
+        this.set("idle");
+        this.x = this.homeX;
+        this.y = this.floor;
+      } else if (["enter", "walk", "return"].includes(this.state)) {
+        const u = clamp(this.age / this.tripDuration),
+          old = this.x;
+        // Short acceleration and braking ramps with a planted-foot cruise between them.
+        const ramp = 0.18;
+        const distance =
+          u < ramp
+            ? (u * u) / (2 * ramp)
+            : u > 1 - ramp
+              ? 1 - ramp - (1 - u) ** 2 / (2 * ramp)
+              : u - ramp / 2;
+        this.x = this.tripStart + ((this.tripEnd - this.tripStart) * distance) / (1 - ramp);
+        this.phase += Math.abs(this.x - old) / ((stride * this.height) / 1140);
+        this.y = this.floor;
+        if (u >= 1) {
+          if (this.state === "walk") this.walkTo("return", this.homeX);
+          else {
+            this.set("idle");
+            this.idleSit = this.time + 12 + Math.random() * 3;
+            this.idleWalk = this.time + 22 + Math.random() * 4;
+          }
+        }
+      } else if (this.state === "idle") {
+        if (this.time >= this.idleSit) {
+          this.set("sit");
+          this.idleSit = Infinity;
+        } else if (this.time >= this.idleWalk)
+          this.walkTo("walk", Math.max(0, this.homeX - ((stride * this.height) / 1140) * 1.15));
+      } else if (this.state === "sit" && this.age >= 4.2) this.set("stand");
+      else if (this.state === "stand" && this.age >= 0.78) this.set("idle");
+      else if (this.state === "drop") {
+        const u = clamp(this.age / 0.48);
+        this.y = this.dropFrom + (this.floor - this.dropFrom) * u * u;
+        web = smooth(this.age / 0.095) * (1 - smooth((u - 0.73) / 0.27));
+        if (u === 1) {
+          this.set("landing");
+          dust = 1;
+        }
+      } else if (this.state === "landing") {
+        dust = clamp(1 - this.age / 0.26);
+        if (this.age > 0.36) this.walkTo("return", this.homeX);
+      }
+    }
+    return {
+      state: this.state,
+      x: this.x,
+      y: this.y,
+      phase: this.phase,
+      age: Math.max(0, this.age),
+      direction: this.direction,
+      web,
+      dust,
+      visible,
+    };
+  }
 }

@@ -1,29 +1,394 @@
-import {neutral,clampPose,type Pose} from './skeleton';
-export const STATES=['hero','descend','hang','wave','clock','swing','landing','hi','change','exit','enter','idle','walk','sit','stand','drag','drop','return'] as const;
-export type MascotState=typeof STATES[number];
-export function poseFor(state:MascotState,time:number,phase=0,yaw=0):Pose {
- const p=neutral();p.yaw=Math.max(-4,Math.min(4,yaw));p.breath=1+Math.sin(time*2.2)*.01;p.pendant=Math.sin(time*2.2-.5)*2;p.hair=Math.sin(time*2-.4)*.7;
- p.blink=(time%4.3>4.13)? .07:1;
- if(['hero','hi','change'].includes(state)){p.hipL=-5;p.hipR=7;p.kneeR=12;p.shoulderR=-55;p.elbowR=120;p.wristR=12;p.shoulderL=8;p.elbowL=12;p.head=-4;}
- if(['descend','hang','wave','clock'].includes(state)){p.shoulderR=-165;p.elbowR=12;p.shoulderL=8;p.elbowL=15;p.hipL=-6;p.hipR=9;p.kneeL=12;p.kneeR=18;p.head=Math.sin(time)*2;
-  if(state==='wave'){p.shoulderL=120;p.elbowL=70+Math.sin(time*8)*14;p.wristL=Math.sin(time*10)*15;}
-  if(state==='clock'){p.shoulderL=65;p.elbowL=95;p.head=8;}
- }
- if(['walk','enter','return'].includes(state)){
-  p.lift=Math.cos(phase*2)*1.4;
-  for(const side of ['L','R'] as const){
-   const v=phase+(side==='R'?Math.PI:0),cycle=((v/(Math.PI*2))%1+1)%1,stance=cycle<.62,u=stance?cycle/.62:(cycle-.62)/.38;
-   const x=stance?22-44*u:-22+44*u*u*(3-2*u),y=107-p.lift-(stance?0:Math.sin(u*Math.PI)**2*15);
-   const distance=Math.min(111.8,Math.hypot(x,y)),knee=Math.acos(Math.max(-1,Math.min(1,(distance*distance-58*58-54*54)/(2*58*54))));
-   const hip=Math.atan2(-x,y)-Math.atan2(54*Math.sin(knee),58+54*Math.cos(knee));
-   p[`hip${side}`]=hip*180/Math.PI;p[`knee${side}`]=knee*180/Math.PI;p[`ankle${side}`]=-(hip+knee)*180/Math.PI;
-   p[`shoulder${side}`]=-Math.sin(v)*16;p[`elbow${side}`]=8+Math.max(0,Math.sin(v))*8;
+import type { Angles, Character } from "./illustration/model";
+import { peter } from "./illustration/peter";
+import { spider } from "./illustration/spider";
+
+export const STATES = [
+  "hero",
+  "descend",
+  "hang",
+  "wave",
+  "clock",
+  "swing",
+  "landing",
+  "hi",
+  "change",
+  "exit",
+  "enter",
+  "idle",
+  "walk",
+  "sit",
+  "stand",
+  "drag",
+  "drop",
+  "return",
+] as const;
+export type MascotState = (typeof STATES)[number];
+export const clamp = (n: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, n));
+export const smooth = (n: number) => {
+  const t = clamp(n);
+  return t * t * (3 - 2 * t);
+};
+const rad = Math.PI / 180;
+const cycle = (n: number) => n - Math.floor(n);
+
+// Each value is an offset from the illustrated rest pose, in local degrees.
+export const limits: Record<string, number> = {
+  pelvis: 10,
+  torso: 16,
+  neck: 5,
+  head: 14,
+  shoulderL: 155,
+  shoulderR: 155,
+  elbowL: 135,
+  elbowR: 135,
+  wristL: 48,
+  wristR: 48,
+  hipL: 85,
+  hipR: 85,
+  kneeL: 134,
+  kneeR: 134,
+  ankleL: 85,
+  ankleR: 85,
+  hair: 3,
+  pendant: 14,
+  bag: 6,
+};
+export interface Frame {
+  angles: Angles;
+  dx: number;
+  dy: number;
+  blink: number;
+  gaze: number;
+  squash: number;
+  fingers: number;
+  pulse: number;
+}
+export function still(): Frame {
+  return { angles: {}, dx: 0, dy: 0, blink: 1, gaze: 0, squash: 0, fingers: 0, pulse: 0 };
+}
+type Key = [number, number];
+function keys(t: number, points: Key[]) {
+  for (let i = 1; i < points.length; i++) {
+    const [end, b] = points[i],
+      [start, a] = points[i - 1];
+    if (t <= end) return a + (b - a) * smooth((t - start) / (end - start));
   }
-  p.torso=Math.sin(phase)*-2;p.head=Math.sin(phase-.3)*1;p.pendant=Math.sin(phase-.6)*5;p.hair=Math.sin(phase-.4)*1.5;
- }
- if(state==='sit'){p.hipL=-65;p.hipR=-60;p.kneeL=110;p.kneeR=105;p.shoulderL=30;p.elbowL=95;p.shoulderR=-25;p.elbowR=95;p.head=5;}
- if(state==='drag'){p.fingers=1;p.shoulderR=-110;p.elbowR=80;p.wristR=-22;p.shoulderL=15;p.elbowL=18;p.hipL=Math.sin(time*4)*9;p.hipR=-Math.sin(time*4+.5)*9;p.kneeL=12;p.kneeR=18;p.glow=(Math.sin(time*8)+1)/2;}
- if(['drop','swing','exit'].includes(state)){p.shoulderL=100;p.shoulderR=-145;p.elbowL=25;p.elbowR=20;p.hipL=-20;p.hipR=20;p.kneeL=35;p.kneeR=45;}
- if(state==='landing'){p.hipL=-30;p.hipR=-25;p.kneeL=55;p.kneeR=50;p.shoulderL=35;p.shoulderR=-35;p.squash=.1;p.head=8;}
- return clampPose(p);
+  return points[points.length - 1][1];
+}
+function mix(a: Angles, b: Angles, t: number): Angles {
+  const result: Angles = { ...a };
+  for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    result[key] = (a[key] || 0) + ((b[key] || 0) - (a[key] || 0)) * t;
+  }
+  return result;
+}
+const reach: Angles = {
+  shoulderR: -76,
+  elbowR: -127,
+  wristR: 14,
+  shoulderL: 17,
+  elbowL: 7,
+  hipL: 19,
+  kneeL: -29,
+  hipR: -12,
+  kneeR: 33,
+  torso: 4,
+  head: -5,
+};
+const crouch: Angles = {
+  hipL: 54,
+  kneeL: -99,
+  ankleL: 43,
+  hipR: 33,
+  kneeR: -65,
+  ankleR: 34,
+  torso: 12,
+  head: -7,
+  shoulderL: -12,
+  shoulderR: 21,
+};
+const seated: Angles = {
+  hipL: 73,
+  kneeL: -103,
+  ankleL: 28,
+  hipR: 64,
+  kneeR: -112,
+  ankleR: 46,
+  torso: 8,
+  head: -5,
+  shoulderR: 23,
+  elbowR: -19,
+  shoulderL: 20,
+  elbowL: -26,
+};
+const suspended: Angles = {
+  shoulderR: -61,
+  elbowR: -71,
+  wristR: 24,
+  shoulderL: 9,
+  elbowL: -10,
+  hipL: 11,
+  kneeL: -21,
+  hipR: -7,
+  kneeR: -11,
+  head: -6,
+  torso: 4,
+};
+export const stride = 440; // Reference-image units per two footfalls.
+const armSwing: Key[] = [
+  [0, -9],
+  [0.16, -12],
+  [0.48, 8],
+  [0.66, 12],
+  [1, -9],
+];
+const bob: Key[] = [
+  [0, 0],
+  [0.17, 8],
+  [0.5, 0],
+  [0.77, -7],
+  [1, 0],
+];
+
+function gait(f: Frame, phase: number, dir: number) {
+  const step = cycle(phase * 2);
+  f.dy = 31 + keys(step, bob);
+  f.dx = keys(cycle(phase), [
+    [0, -5],
+    [0.25, 5],
+    [0.54, 6],
+    [0.76, -4],
+    [1, -5],
+  ]);
+  for (const side of ["L", "R"] as const) {
+    const u = cycle(phase + (side === "L" ? 0 : 0.5));
+    const stance = 0.54,
+      v = clamp((u - stance) / (1 - stance));
+    const fore = dir * stride * stance * (u < stance ? 0.5 - u / stance : smooth(v) - 0.5);
+    const raise = keys(v, [
+      [0, 0],
+      [0.29, 31],
+      [0.57, 48],
+      [0.82, 21],
+      [1, 0],
+    ]);
+    const [, ax, ay] = peter.bones["knee" + side],
+      [, bx, by] = peter.bones["ankle" + side];
+    const l1 = Math.hypot(ax, ay),
+      l2 = Math.hypot(bx, by);
+    const tx = (ax + bx) * 0.45 + fore - f.dx,
+      ty = ay + by - f.dy - raise;
+    const k =
+      -dir * Math.acos(clamp((tx * tx + ty * ty - l1 * l1 - l2 * l2) / (2 * l1 * l2), -1, 1));
+    const upper = Math.atan2(ty, tx) - Math.atan2(l2 * Math.sin(k), l1 + l2 * Math.cos(k));
+    const hip = (upper - Math.atan2(ay, ax)) / rad,
+      knee = k / rad + (Math.atan2(ay, ax) - Math.atan2(by, bx)) / rad;
+    f.angles["hip" + side] = hip;
+    f.angles["knee" + side] = knee;
+    f.angles["ankle" + side] = -hip - knee;
+    f.angles["shoulder" + side] = dir * keys(cycle(u - 0.06), armSwing);
+    f.angles["elbow" + side] = dir * keys(cycle(u - 0.1), armSwing) * 0.38;
+  }
+  f.angles.torso =
+    dir *
+    keys(cycle(phase), [
+      [0, -2],
+      [0.35, 2.4],
+      [0.67, -1],
+      [1, -2],
+    ]);
+  f.angles.head = -(f.angles.torso || 0) * 0.6;
+}
+export function poseFor(
+  character: Character,
+  state: MascotState,
+  age: number,
+  phase = 0,
+  direction = 1,
+  look = 0,
+  clock = age,
+): Frame {
+  const f = still(),
+    breath = keys(cycle(clock / 3.7), [
+      [0, 0],
+      [0.42, 1],
+      [0.62, 0.8],
+      [1, 0],
+    ]);
+  // Uneven blink and weight-shift intervals repeat deterministically for scrubbing.
+  const t = cycle(clock / 18.4) * 18.4;
+  for (const start of [2.8, 8.36, 12.12, 17.63])
+    if (t >= start && t < start + 0.19)
+      f.blink = keys(t - start, [
+        [0, 1],
+        [0.065, 0.06],
+        [0.1, 0.06],
+        [0.19, 1],
+      ]);
+  const sway = keys(cycle(clock / 17) * 17, [
+    [0, 0],
+    [3.7, 0],
+    [4.4, 1],
+    [10, 1],
+    [10.8, -0.7],
+    [16, -0.7],
+    [17, 0],
+  ]);
+  if (state === "hero") return f;
+  if (["enter", "walk", "return"].includes(state)) gait(f, phase, direction);
+  if (["descend", "hang", "wave", "clock"].includes(state)) {
+    f.angles = { ...reach };
+    f.angles.head =
+      -5 +
+      keys(cycle(clock / 6.8), [
+        [0, 0],
+        [0.28, 0],
+        [0.36, 4],
+        [0.65, 4],
+        [0.74, -1],
+        [1, 0],
+      ]);
+    if (state === "wave") {
+      f.angles.shoulderL = 72;
+      f.angles.elbowL = 60;
+      f.angles.wristL = keys(cycle(age / 0.65), [
+        [0, -12],
+        [0.4, 17],
+        [1, -12],
+      ]);
+    }
+    if (state === "clock") {
+      f.angles.shoulderL = -41;
+      f.angles.elbowL = -54;
+      f.angles.head = 10;
+    }
+  }
+  if (state === "swing" || state === "drop" || state === "exit") {
+    f.angles = mix(
+      state === "drop" ? suspended : reach,
+      { ...reach, shoulderL: 42, hipL: 27, kneeL: -57, hipR: -21, kneeR: 42, head: 3 },
+      smooth(age / 0.24),
+    );
+    if (state === "drop") {
+      f.angles.shoulderR = -23;
+      f.angles.elbowR = -31;
+      f.fingers = 1;
+    }
+  }
+  if (state === "hi" || state === "change")
+    f.angles = { head: state === "hi" ? -4 : 6, torso: state === "hi" ? -1 : 2 };
+  if (state === "landing") {
+    const impact = keys(age, [
+      [0, 0.2],
+      [0.055, 1],
+      [0.15, 0.12],
+      [0.23, 0],
+    ]);
+    f.angles = mix({}, crouch, impact);
+    f.squash = impact * 0.1;
+    f.dy = impact * (character === "peter" ? 67 : 40);
+  }
+  if (state === "sit" || state === "stand") {
+    const u = state === "sit" ? smooth(age / 0.72) : 1 - smooth(age / 0.7);
+    f.angles = mix({}, seated, u);
+    f.angles.torso =
+      (f.angles.torso || 0) +
+      keys(age, [
+        [0, 0],
+        [0.18, 6],
+        [0.65, 0],
+      ]);
+    f.angles.ankleR = (f.angles.ankleR || 0) + u * breath * 4;
+    f.dy = u * 175;
+  }
+  if (state === "drag") {
+    f.angles = { ...suspended };
+    const kick = keys(age, [
+      [0, -14],
+      [0.18, 17],
+      [0.39, -6],
+      [0.68, 3],
+      [0.94, 0],
+    ]);
+    f.angles.hipL = 11 + kick;
+    f.angles.hipR = -7 - kick * 0.7;
+    f.fingers = smooth((age - 0.18) / 0.12);
+    f.pulse = age > 0.26 && age < 0.66 ? (age - 0.26) / 0.4 : 0;
+  }
+  f.angles.torso = (f.angles.torso || 0) + breath * 0.55 + sway * 0.8;
+  f.angles.head = (f.angles.head || 0) + clamp(look, -1, 1) * 3.7 - breath * 0.5;
+  f.gaze = clamp(look, -1, 1) * 5;
+  f.angles.pendant = -(f.angles.torso || 0) * 1.4 + (f.angles.shoulderL || 0) * 0.13;
+  f.angles.bag = -(f.angles.torso || 0) * 0.34;
+  f.angles.hair = -(f.angles.head || 0) * 0.15;
+  for (const k of Object.keys(f.angles)) f.angles[k] = clamp(f.angles[k]!, -limits[k], limits[k]);
+  return f;
+}
+// Exact solution of a critically damped spring with a fixed target over dt.
+export class Motion {
+  value = still();
+  private speeds: Record<string, number> = {};
+  private initial = true;
+  next(target: Frame, dt: number, walking = false, staticPose = false) {
+    if (this.initial || staticPose) {
+      this.value = target;
+      this.speeds = {};
+      this.initial = false;
+      return target;
+    }
+    const a = this.value.angles;
+    const follow = (key: string, from: number, to: number, omega: number) => {
+      const delta = from - to,
+        v = this.speeds[key] || 0,
+        b = v + omega * delta,
+        e = Math.exp(-omega * dt);
+      this.speeds[key] = (v - omega * b * dt) * e;
+      return to + (delta + b * dt) * e;
+    };
+    for (const key of Object.keys(limits)) {
+      const fixedFoot = walking && /^(hip|knee|ankle)/.test(key);
+      if (fixedFoot) this.speeds[key] = 0;
+      a[key] = fixedFoot
+        ? target.angles[key] || 0
+        : follow(
+            key,
+            a[key] || 0,
+            target.angles[key] || 0,
+            /^(pendant|hair|bag)/.test(key) ? 16 : key === "head" ? 23 : 32,
+          );
+    }
+    for (const key of ["dx", "dy", "blink", "gaze", "squash", "fingers", "pulse"] as const) {
+      this.value[key] =
+        (walking && (key === "dx" || key === "dy")) || key === "pulse" || key === "blink"
+          ? target[key]
+          : follow(key, this.value[key], target[key], key === "squash" ? 75 : 38);
+    }
+    return this.value;
+  }
+}
+export function jointPoint(
+  character: Character,
+  name: string,
+  f: Frame,
+): { x: number; y: number; angle: number } {
+  const art = character === "peter" ? peter : spider;
+  const [parent, x, y] = art.bones[name];
+  if (!parent) return { x: x + f.dx, y: y + f.dy, angle: (f.angles[name] || 0) * rad };
+  const p = jointPoint(character, parent, f),
+    c = Math.cos(p.angle),
+    s = Math.sin(p.angle);
+  return {
+    x: p.x + x * c - y * s,
+    y: p.y + x * s + y * c,
+    angle: p.angle + (f.angles[name] || 0) * rad,
+  };
+}
+export function wristFraction(character: Character, f: Frame) {
+  const art = character === "peter" ? peter : spider,
+    [x, y, w, h] = art.view;
+  const hand = jointPoint(character, "wristR", f);
+  return {
+    x: 0.5 + ((hand.x - x) / w - 0.5) * (1 + f.squash * 0.45),
+    y: 1 + ((hand.y - y) / h - 1) * (1 - f.squash),
+  };
 }

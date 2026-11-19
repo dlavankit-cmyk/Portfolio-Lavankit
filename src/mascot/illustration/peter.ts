@@ -27,6 +27,7 @@ export const peter: Illustration = {
   },
   layers: [
     [
+      {bone: "pelvis", fill: "solid", shape: "M-10 -34Q-10 -45 1 -45Q12 -45 12 -34Q12 -23 1 -23Q-10 -23 -10 -34Z"},
       {
         bone: "pelvis", fill: "solid",
         shape: "M-98 -28Q-12 -47 96 -29L97 38Q88 73 23 63L2 58Q-28 49 -50 44Q-70 52 -91 39L-98 -28Z",
@@ -38,6 +39,7 @@ export const peter: Illustration = {
         bone: "hipL", fill: "solid",
         shape: "M-48 -4Q-31 -20 12 -19Q41 -17 45 9L51 140Q52 187 27 195Q-14 204 -24 182L-48 -4Z",
       },
+      {bone: "kneeL", fill: "solid", shape: "M-12 127Q-12 116 -1 116Q10 116 10 127Q10 138 -1 138Q-12 138 -12 127Z"},
       {
         bone: "kneeL", fill: "solid",
         shape: "M-34 -21Q-6 -43 35 -22L43 47Q49 62 57 73Q61 84 46 101Q61 125 45 135Q11 141 -27 126Q-52 110 -41 84L-29 63L-34 -21Z",
@@ -104,6 +106,8 @@ export const peter: Illustration = {
       },
     ],
     [
+      {bone: "torso", fill: "paper", shape: "M-12 -266Q-12 -277 -1 -277Q10 -277 10 -266Q10 -255 -1 -255Q-12 -255 -12 -266Z"},
+      {bone: "torso", fill: "paper", shape: "M109 -225Q109 -236 120 -236Q131 -236 131 -225Q131 -214 120 -214Q109 -214 109 -225Z"},
       {
         bone: "torso", fill: "paper",
         shape: "M-62 -269Q-21 -280 18 -265Q76 -292 112 -256Q136 -232 120 -172L109 -94Q121 -38 127 6Q137 25 114 33Q28 59 -62 39Q-96 35 -109 18Q-113 6 -104 -15Q-92 -65 -99 -109Q-97 -211 -86 -244L-62 -269Z",
@@ -144,6 +148,7 @@ export const peter: Illustration = {
         bone: "shoulderR", fill: "paper",
         shape: "M-6 -32Q23 -46 38 -7L62 87Q76 131 55 157Q35 176 -3 157Q-33 139 -30 109Q-30 31 -20 -7Q-19 -23 -6 -32Z",
       },
+      {bone: "elbowR", fill: "paper", shape: "M-67 61Q-67 50 -56 50Q-45 50 -45 61Q-45 72 -56 72Q-67 72 -67 61Z"},
       {
         bone: "elbowR", fill: "paper",
         shape: "M-41 -15Q-15 -42 25 -26Q58 -15 47 22Q43 56 19 69Q-6 87 -37 87L-56 71L-80 40Q-63 5 -41 -15Z",
