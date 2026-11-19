@@ -1,22 +1,66 @@
-import {useEffect,useRef,useState} from 'react';
-import {createRig,type MascotRenderer} from './renderer';
-import {STATES,poseFor} from './poses';
-import {emblemSymbol} from './emblem';
-import './theme.css';
-export default function MascotLab(){
- const container=useRef<HTMLDivElement>(null),renderers=useRef<{renderer:MascotRenderer;state:typeof STATES[number]}[]>([]),time=useRef(0),playing=useRef(false);
- const [skeleton,setSkeleton]=useState(false),[joints,setJoints]=useState(false),[hitbox,setHitbox]=useState(false),[zoom,setZoom]=useState(false);
- useEffect(()=>{
-  const host=container.current!;
-  for(const character of ['peter','spider'] as const)for(const state of STATES)for(const theme of ['light','dark']){
-   const card=document.createElement('section');card.className=`mascot-lab-card mascot-theme-${theme}`;
-   const title=document.createElement('p');title.textContent=`${character} · ${state} · ${theme}`;
-   const rig=document.createElement('div');rig.className='mascot-lab-rig';const renderer=createRig(character);renderer.render(poseFor(state,0));rig.append(renderer.svg);card.append(title,rig);host.append(card);renderers.current.push({renderer,state});
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { makeIllustration, drawings } from './illustration/rig';
+import { readReference, type Reference } from './illustration/reference';
+import type { Character } from './illustration/model';
+import { badge } from './illustration/badge';
+import './illustration/lab.css';
+
+type Controls = { zoom:number; dark:boolean; bones:boolean; joints:boolean; overlay:boolean; opacity:number };
+function CharacterStudy({character, controls}:{character:Character;controls:Controls}){
+  const [source,setSource]=useState<Reference>();
+  const [error,setError]=useState('');
+  const holder=useRef<HTMLDivElement>(null);
+  const drawing=drawings[character];
+  const [x,y,w,h]=drawing.view;
+  const scale=220*controls.zoom/h;
+  const title=character==='peter'?'Peter Parker':'Spider-Man';
+  useEffect(()=>{
+    const rig=makeIllustration(character);
+    holder.current!.replaceChildren(rig.svg);
+    return ()=>rig.svg.remove();
+  },[character]);
+  useEffect(()=>{
+    const svg=holder.current!.firstElementChild!;
+    svg.setAttribute('data-bones',String(controls.bones));
+    svg.setAttribute('data-joints',String(controls.joints));
+  },[controls.bones,controls.joints]);
+  useEffect(()=>()=>{if(source)URL.revokeObjectURL(source.url);},[source]);
+  const pending=useRef(0);
+  useEffect(()=>()=>{pending.current++;},[]);
+  async function load(file?:File){
+    if (!file) return;
+    const version=++pending.current;
+    try {
+      const result=await readReference(file,character==='spider');
+      if(version!==pending.current){URL.revokeObjectURL(result.url);return;}
+      setSource(result);setError('');
+    } catch {if(version===pending.current)setError('This file could not be decoded as an image.');}
   }
-  let frame=0,last=0;const tick=(now:number)=>{if(playing.current&&!document.hidden){time.current+=Math.min(.05,(now-last)/1000);for(const item of renderers.current)item.renderer.render(poseFor(item.state,time.current,time.current*5));}last=now;frame=requestAnimationFrame(tick);};frame=requestAnimationFrame(tick);
-  return()=>{cancelAnimationFrame(frame);for(const item of renderers.current)item.renderer.destroy();renderers.current=[];host.replaceChildren();};
- },[]);
- useEffect(()=>{for(const item of renderers.current)item.renderer.debug({skeleton,joints,hitbox});},[skeleton,joints,hitbox]);
- useEffect(()=>{container.current?.querySelectorAll('.mascot-lab-rig').forEach(el=>el.classList.toggle('zoom',zoom));},[zoom]);
- return <main className="mascot-lab"><h1>Mascot lab</h1><p>One SVG rig per character. Static poses, joint overlays, theme checks, and deterministic scrubbing.</p><div className="mascot-lab-controls"><button onClick={()=>{playing.current=!playing.current;}}>Play / pause</button><label>Time <input aria-label="Time scrubber" type="range" min="0" max="30" step=".02" defaultValue="0" onChange={e=>{playing.current=false;time.current=+e.target.value;for(const item of renderers.current)item.renderer.render(poseFor(item.state,time.current,time.current*5));}}/></label><label><input type="checkbox" checked={skeleton} onChange={e=>setSkeleton(e.target.checked)}/> Show skeleton</label><label><input type="checkbox" checked={joints} onChange={e=>setJoints(e.target.checked)}/> Show joints</label><label><input type="checkbox" checked={hitbox} onChange={e=>setHitbox(e.target.checked)}/> Show hitbox</label><label><input type="checkbox" checked={zoom} onChange={e=>setZoom(e.target.checked)}/> 4× zoom</label></div><details><summary>Chest emblem — 600 px inspection</summary><svg aria-label="Spider emblem inspection" viewBox="0 0 100 120" width="600" height="720" style={{maxWidth:'100%',background:'white'}} dangerouslySetInnerHTML={{__html:`<defs>${emblemSymbol('lab-emblem')}</defs><use href="#lab-emblem" width="100" height="120"/>`}}/></details><div className="mascot-lab-grid" ref={container}/></main>;
+  const box={width:w*scale,height:h*scale};
+  const referenceImage=source && <img src={source.url} alt={title+' original reference'} style={{
+    width:drawing.reference[0]*scale,height:drawing.reference[1]*scale,left:-x*scale,top:-y*scale,
+  }}/>;
+  const palette=Object.fromEntries(Object.entries(source?.colors || {}).map(([name,value])=>['--suit-'+name,value])) as CSSProperties;
+  return <section className="ink-panel"><header><h2>{title}</h2><label>Reference <input aria-label={title+' reference file'} type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>void load(e.target.files?.[0])}/></label></header>
+    {error && <p role="alert">{error}</p>}
+    <div className="ink-study" data-theme={controls.dark?'dark':'light'} style={palette}>
+      <div className="ink-crop" style={box}><div ref={holder} style={box}/>{controls.overlay&&<div style={{opacity:controls.opacity}}>{referenceImage}</div>}</div>
+      {source&&<div className="ink-crop" style={box}>{referenceImage}</div>}
+    </div>
+    {source?.colors&&<p>Sampled suit colors · {Object.entries(source.colors).map(([name,color])=>name+' '+color).join(' · ')}</p>}
+  </section>;
+}
+export default function MascotLab(){
+  const [c,set]=useState<Controls>({zoom:1,dark:false,bones:false,joints:false,overlay:false,opacity:.5});
+  const update=<K extends keyof Controls>(key:K,value:Controls[K])=>set(previous=>({...previous,[key]:value}));
+  return <main className="ink-lab"><h1>Mascot lab</h1><p>Load each reference to compare it beside the drawing or align it over the silhouette.</p>
+    <div className="ink-toolbar">
+      <label>Scale <select value={c.zoom} onChange={e=>update('zoom',+e.target.value)}>{[1,2,4].map(z=><option value={z} key={z}>{z}×</option>)}</select></label>
+      {(['dark','bones','joints','overlay'] as const).map((key,i)=><label key={key}><input type="checkbox" checked={c[key]} onChange={e=>update(key,e.target.checked)}/>{['Dark theme','Skeleton','Joints','Reference overlay'][i]}</label>)}
+      <label>Opacity <input type="range" min={0} max={1} step={.01} value={c.opacity} onChange={e=>update('opacity',+e.target.value)}/></label>
+    </div>
+    <div className="ink-panels">{(['peter','spider'] as const).map(character=><CharacterStudy key={character} character={character} controls={c}/>)}</div>
+    <p><a href="/mascot-lab/static-poses.png">Open the 4× static renders in both themes</a></p>
+    <details><summary>Inspect chest emblem at 600 px</summary><div style={{overflow:'auto'}}><svg width="600" height="720" viewBox="0 0 100 120" role="img" aria-label="Spider chest emblem" style={{minWidth:600,background:'#fff'}} dangerouslySetInnerHTML={{__html:badge('study-badge')}}/></div></details>
+  </main>;
 }

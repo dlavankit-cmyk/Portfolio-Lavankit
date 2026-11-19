@@ -1,0 +1,20 @@
+.ink-character{--ink:#111111;--paper:#FFFFFF;--solid:#111111;height:100%;width:100%;display:block;overflow:visible}
+html.dark .ink-peter,.ink-study[data-theme=dark] .ink-peter{--ink:#F4F4F4;--paper:#151515}
+.ink-study[data-theme=light] .ink-peter{--ink:#111111;--paper:#FFFFFF}
+.ink-character.ink-spider{--ink:#080808;--red:var(--suit-red,#D9302B);--blue:var(--suit-blue,#3B6FD4);--thread:var(--suit-thread,#711918)}
+html.dark .ink-spider,.ink-study[data-theme=dark] .ink-spider{filter:drop-shadow(.5px 0 rgba(255,255,255,.25)) drop-shadow(-.5px 0 rgba(255,255,255,.25))}
+.ink-study[data-theme=light] .ink-spider{filter:none}
+.ink-character .guide-bone,.ink-character .guide-joint{display:none}
+.ink-character[data-bones=true] .guide-bone{display:inline;stroke:#ec5570;stroke-width:3;fill:none}
+.ink-character[data-joints=true] .guide-joint{display:inline;fill:#efc23e;stroke:#211805;stroke-width:1}
+.ink-lab{padding:clamp(1rem,4vw,3rem);min-height:100vh;background:#f8f8f5;color:#171717;font:1rem/1.45 system-ui}
+.ink-lab h1{font-size:2rem;font-weight:650;margin:0 0 1rem}.ink-lab h2{font-size:1.1rem;font-weight:600}
+.ink-lab label,.ink-lab fieldset{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+.ink-lab input[type=file]{max-width:17rem;font-size:.85rem}
+.ink-lab input,.ink-lab button,.ink-lab select{accent-color:#274b44}
+.ink-lab button,.ink-lab select,.ink-lab input::file-selector-button{border:1px solid #aaa;border-radius:.35rem;padding:.35rem .65rem;background:white;color:#111;cursor:pointer}
+.ink-toolbar{display:flex;gap:.75rem 1.5rem;align-items:center;flex-wrap:wrap;margin:1rem 0}
+.ink-panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:1rem}
+.ink-panel{min-width:0}.ink-panel header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;margin:1rem 0 .5rem}
+.ink-study{background:white;overflow:auto;padding:16px;border:1px solid #ccc;display:flex;gap:12px;align-items:flex-end}
+.ink-study[data-theme=dark]{background:#0A0A0A}.ink-crop{flex:none;position:relative;overflow:hidden;margin:auto}.ink-crop img{position:absolute;max-width:none;pointer-events:none}.ink-axis{display:grid;grid-template-columns:repeat(2,1fr)}
