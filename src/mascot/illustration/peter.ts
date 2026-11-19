@@ -172,14 +172,14 @@ export const peter: Illustration = {
     ],
     [
       {
-        bone: "eyes", fill: "white",
+        bone: "eyes", fill: "paper",
         shape: "M-98 -3Q-94 -33 -71 -36Q-47 -38 -35 -9Q-26 20 -40 39Q-54 55 -79 44Q-102 36 -99 8L-98 -3Z",
         marks: [
           ["line", "ink", 6, "M-99 13Q-103 -19 -82 -32Q-59 -46 -41 -23"],
         ],
       },
       {
-        bone: "eyes", fill: "white",
+        bone: "eyes", fill: "paper",
         shape: "M20 0Q22 -25 41 -37Q61 -50 80 -36Q105 -20 101 10Q97 39 79 47Q50 58 28 36Q15 24 20 0Z",
         marks: [
           ["line", "ink", 6, "M20 0Q26 -36 50 -40Q81 -48 96 -19"],
@@ -188,17 +188,17 @@ export const peter: Illustration = {
     ],
     [
       {
-        bone: "pupils", fill: "black",
+        bone: "pupils", fill: "solid",
         shape: "M-77 4Q-76 -19 -58 -25Q-40 -27 -34 -4Q-29 19 -41 33Q-56 48 -69 33Q-79 23 -77 4Z",
         marks: [
-          ["area", "white", 0, "M-53 -10Q-51 -20 -45 -19Q-40 -17 -41 -8Q-41 0 -48 -1Q-54 -1 -53 -10Z"],
+          ["area", "paper", 0, "M-53 -10Q-51 -20 -45 -19Q-40 -17 -41 -8Q-41 0 -48 -1Q-54 -1 -53 -10Z"],
         ],
       },
       {
-        bone: "pupils", fill: "black",
+        bone: "pupils", fill: "solid",
         shape: "M44 3Q42 -19 59 -28Q80 -37 90 -15Q100 16 86 33Q71 50 55 36Q45 26 44 3Z",
         marks: [
-          ["area", "white", 0, "M73 -14Q75 -23 81 -21Q87 -19 86 -11Q85 -2 79 -2Q72 -3 73 -14Z"],
+          ["area", "paper", 0, "M73 -14Q75 -23 81 -21Q87 -19 86 -11Q85 -2 79 -2Q72 -3 73 -14Z"],
         ],
       },
     ],

@@ -41,8 +41,8 @@ export function makeIllustration(character: Character) {
         defs.push('<clipPath id="'+partId+'-clip"><use href="#'+partId+'"/></clipPath>');
       }
       const marks = (part.marks || []).map(([kind,color,width,d]) => path(d,kind === 'line'
-        ? 'fill="none" stroke="' + (character === 'peter' && color === 'paper' ? 'var(--reverse-line)' : paint(color)) + '" stroke-width="' + width + '"'
-        : 'fill="' + paint(color) + '"' + (character === 'peter' && color === 'solid' ? ' stroke="var(--panel-edge)" stroke-width="5"' : ''))).join('');
+        ? 'fill="none" stroke="' + paint(color) + '" stroke-width="' + width + '"'
+        : 'fill="' + paint(color) + '"')).join('');
       fills[part.bone] = (fills[part.bone] || '') + use + 'fill="' + paint(part.fill) + '"/>' + (character === 'spider' && marks ? '<g clip-path="url(#'+partId+'-clip)">'+marks+'</g>' : marks);
       if (character === 'spider' && part.bone === 'torso') {
         fills.torso += '<use href="#'+id+'-badge" transform="translate(-56 -165) rotate(3) scale(.83 .85)"/>';
