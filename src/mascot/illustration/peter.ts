@@ -188,17 +188,17 @@ export const peter: Illustration = {
     ],
     [
       {
-        bone: "pupils", fill: "solid",
+        bone: "pupils", fill: "black",
         shape: "M-77 4Q-76 -19 -58 -25Q-40 -27 -34 -4Q-29 19 -41 33Q-56 48 -69 33Q-79 23 -77 4Z",
         marks: [
-          ["area", "paper", 0, "M-53 -10Q-51 -20 -45 -19Q-40 -17 -41 -8Q-41 0 -48 -1Q-54 -1 -53 -10Z"],
+          ["area", "white", 0, "M-53 -10Q-51 -20 -45 -19Q-40 -17 -41 -8Q-41 0 -48 -1Q-54 -1 -53 -10Z"],
         ],
       },
       {
-        bone: "pupils", fill: "solid",
+        bone: "pupils", fill: "black",
         shape: "M44 3Q42 -19 59 -28Q80 -37 90 -15Q100 16 86 33Q71 50 55 36Q45 26 44 3Z",
         marks: [
-          ["area", "paper", 0, "M73 -14Q75 -23 81 -21Q87 -19 86 -11Q85 -2 79 -2Q72 -3 73 -14Z"],
+          ["area", "white", 0, "M73 -14Q75 -23 81 -21Q87 -19 86 -11Q85 -2 79 -2Q72 -3 73 -14Z"],
         ],
       },
     ],
