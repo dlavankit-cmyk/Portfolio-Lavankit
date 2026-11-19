@@ -1,6 +1,6 @@
-.ink-character{--ink:#111111;--paper:#FFFFFF;--solid:#111111;height:100%;width:100%;display:block;overflow:visible}
-html.dark .ink-peter,.ink-study[data-theme=dark] .ink-peter{--ink:#F4F4F4;--paper:#151515}
-.ink-study[data-theme=light] .ink-peter{--ink:#111111;--paper:#FFFFFF}
+.ink-character{--ink:#111111;--paper:#FFFFFF;--solid:#111111;--reverse-line:#FFFFFF;--panel-edge:none;height:100%;width:100%;display:block;overflow:visible}
+html.dark .ink-peter,.ink-study[data-theme=dark] .ink-peter{--ink:#111111;--paper:#FFFFFF;--solid:#F4F4F4;--reverse-line:#111111;--panel-edge:#111111}
+.ink-study[data-theme=light] .ink-peter{--ink:#111111;--paper:#FFFFFF;--solid:#111111;--reverse-line:#FFFFFF;--panel-edge:none}
 .ink-character.ink-spider{--ink:#080808;--red:var(--suit-red,#D9302B);--blue:var(--suit-blue,#3B6FD4);--thread:var(--suit-thread,#711918)}
 html.dark .ink-spider,.ink-study[data-theme=dark] .ink-spider{filter:drop-shadow(.5px 0 rgba(255,255,255,.25)) drop-shadow(-.5px 0 rgba(255,255,255,.25))}
 .ink-study[data-theme=light] .ink-spider{filter:none}

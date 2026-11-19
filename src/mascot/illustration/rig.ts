@@ -5,7 +5,7 @@ import type { Angles, Character, Paint } from './model';
 
 export const drawings = { peter, spider };
 const ns = 'http://www.w3.org/2000/svg';
-const paint = (color: Paint) => color === 'white' ? '#fff' : color === 'black' ? 'var(--solid)' : 'var(--' + color + ')';
+const paint = (color: Paint) => color === 'white' ? '#fff' : color === 'black' ? '#111111' : 'var(--' + color + ')';
 const fixed = (value: number) => +value.toFixed(2);
 let serial = 0;
 
@@ -41,8 +41,8 @@ export function makeIllustration(character: Character) {
         defs.push('<clipPath id="'+partId+'-clip"><use href="#'+partId+'"/></clipPath>');
       }
       const marks = (part.marks || []).map(([kind,color,width,d]) => path(d,kind === 'line'
-        ? 'fill="none" stroke="' + paint(color) + '" stroke-width="' + width + '"'
-        : 'fill="' + paint(color) + '"')).join('');
+        ? 'fill="none" stroke="' + (character === 'peter' && color === 'paper' ? 'var(--reverse-line)' : paint(color)) + '" stroke-width="' + width + '"'
+        : 'fill="' + paint(color) + '"' + (character === 'peter' && color === 'solid' ? ' stroke="var(--panel-edge)" stroke-width="5"' : ''))).join('');
       fills[part.bone] = (fills[part.bone] || '') + use + 'fill="' + paint(part.fill) + '"/>' + (character === 'spider' && marks ? '<g clip-path="url(#'+partId+'-clip)">'+marks+'</g>' : marks);
       if (character === 'spider' && part.bone === 'torso') {
         fills.torso += '<use href="#'+id+'-badge" transform="translate(-56 -165) rotate(3) scale(.83 .85)"/>';
