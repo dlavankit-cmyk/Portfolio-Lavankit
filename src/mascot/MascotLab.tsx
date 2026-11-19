@@ -46,6 +46,7 @@ function CharacterStudy({ character, controls }: { character: Character; control
     live.current?.render(
       poseFor(character, controls.state, controls.time, controls.time * 0.9, 1, 0, controls.time),
       controls.state,
+      controls.time,
     );
   }, [character, controls.time, controls.state]);
   const pending = useRef(0);
@@ -240,9 +241,46 @@ export default function MascotLab() {
         <a href="/mascot-lab/static-poses.png">Open the 4× static renders in both themes</a>
       </p>
       <details>
+        <summary>Hand sheet and expression grid</summary>
+        {["hands", "expressions"].map((name) => (
+          <figure key={name}>
+            <figcaption>{name}</figcaption>
+            <img
+              loading="lazy"
+              alt={name + " for Peter and Spider-Man"}
+              src={"/mascot-lab/" + name + ".png"}
+            />
+          </figure>
+        ))}
+        <p>
+          Peter in both themes ·{" "}
+          {[1, 2, 4].map((n) => (
+            <a key={n} href={"/mascot-lab/peter-" + n + "x.png"}>
+              {n}×　
+            </a>
+          ))}
+        </p>
+      </details>
+      <details>
         <summary>Animation frame strips</summary>
         <ul>
-          {["loader", "walk", "sit", "drag", "drop"].map((scene) => (
+          {[
+            "loader",
+            "walk",
+            "sit",
+            "drag",
+            "drop",
+            "foot-roll",
+            "hair",
+            "turn",
+            "bag-tuck",
+            "mask-up",
+            "mask-off",
+            "random-webs",
+            "lens-flight",
+            "case-entry",
+            "case-exit",
+          ].map((scene) => (
             <li key={scene}>
               {scene} · <a href={"/mascot-lab/frames/" + scene + "-390.png"}>390 × 844</a> ·{" "}
               <a href={"/mascot-lab/frames/" + scene + "-1440.png"}>1440 × 900</a>

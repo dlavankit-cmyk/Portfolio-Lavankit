@@ -38,7 +38,7 @@ export const spider: Illustration = {
           ["line", "black", 3, "M29 77Q38 63 39 49"],
         ],
       },
-      {bone: "kneeL", fill: "red", shape: "M-11 0Q-11 -11 0 -11Q11 -11 11 0Q11 11 0 11Q-11 11 -11 0Z"},
+      {bone: "kneeL", fill: "blue", shape: "M-11 0Q-11 -11 0 -11Q11 -11 11 0Q11 11 0 11Q-11 11 -11 0Z"},
       {
         bone: "kneeL", fill: "red",
         shape: "M-28 1Q-8 28 28 3Q35 -3 38 18Q44 48 43 75L47 157Q19 178 -25 164Q-58 149 -49 123Q-38 84 -35 39L-28 1Z",
@@ -60,7 +60,7 @@ export const spider: Illustration = {
           ["line", "black", 4, "M36 115Q41 126 60 129"],
         ],
       },
-      {bone: "kneeR", fill: "red", shape: "M-11 0Q-11 -11 0 -11Q11 -11 11 0Q11 11 0 11Q-11 11 -11 0Z"},
+      {bone: "kneeR", fill: "blue", shape: "M-11 0Q-11 -11 0 -11Q11 -11 11 0Q11 11 0 11Q-11 11 -11 0Z"},
       {
         bone: "kneeR", fill: "red",
         shape: "M-30 10Q-2 30 32 -2Q38 -6 43 12L62 49Q74 81 77 102L89 128Q94 149 66 156L18 149Q-12 143 -13 120Q-15 63 -30 10Z",

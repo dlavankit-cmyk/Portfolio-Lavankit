@@ -1,9 +1,11 @@
 .ink-character{--ink:#111111;--paper:#FFFFFF;--solid:#111111;height:100%;width:100%;display:block;overflow:visible}
-html.dark .ink-peter,.ink-study[data-theme=dark] .ink-peter{--ink:#FFFFFF;--paper:#0A0A0A;--solid:#FFFFFF}
-.ink-study[data-theme=light] .ink-peter{--ink:#111111;--paper:#FFFFFF;--solid:#111111}
+html.dark .ink-character,.ink-study[data-theme=dark] .ink-character{--keyline:#F2F2F2}
+.ink-study[data-theme=light] .ink-character{--keyline:none}
+.ink-character{--keyline:none;--eye-white:#fff;--eye-ink:#111}
 .ink-character.ink-spider{--ink:#080808;--red:var(--suit-red,#D9302B);--blue:var(--suit-blue,#3B6FD4);--thread:var(--suit-thread,#711918)}
-html.dark .ink-spider,.ink-study[data-theme=dark] .ink-spider{filter:drop-shadow(.5px 0 rgba(255,255,255,.25)) drop-shadow(-.5px 0 rgba(255,255,255,.25))}
-.ink-study[data-theme=light] .ink-spider{filter:none}
 .ink-character .guide-bone,.ink-character .guide-joint{display:none}
 .ink-character[data-bones=true] .guide-bone{display:inline;stroke:#ec5570;stroke-width:3;fill:none}
 .ink-character[data-joints=true] .guide-joint{display:inline;fill:#efc23e;stroke:#211805;stroke-width:1}
+
+html.dark .ink-character [data-body],.ink-study[data-theme=dark] .ink-character [data-body]{filter:var(--active-rim)}
+.ink-study[data-theme=light] .ink-character [data-body]{filter:none}

@@ -8,8 +8,10 @@ export const peter: Illustration = {
     neck: ["torso", -1, -266],
     head: ["neck", -19, -56],
     hair: ["head", 19, -231],
+    brows: ["head", 0, -171],
     eyes: ["head", -10, -117],
     pupils: ["eyes", 0, 0],
+    pendant: ["torso", -31, -250],
     bag: ["torso", 92, -223],
     shoulderL: ["torso", -78, -221],
     elbowL: ["shoulderL", -60, 127],
@@ -135,6 +137,15 @@ export const peter: Illustration = {
     ],
     [
       {
+        bone: "pendant", fill: "paper",
+        shape: "M-1 92Q3 79 14 80Q27 79 29 95Q30 109 16 115Q0 117 -1 102V92Z",
+        marks: [
+          ["line", "ink", 5, "M-7 -4Q-9 41 3 67L11 82M73 6Q47 58 20 80"],
+        ],
+      },
+    ],
+    [
+      {
         bone: "shoulderR", fill: "paper",
         shape: "M-6 -32Q23 -46 38 -7L62 87Q76 131 55 157Q35 176 -3 157Q-33 139 -30 109Q-30 31 -20 -7Q-19 -23 -6 -32Z",
       },
@@ -161,7 +172,7 @@ export const peter: Illustration = {
         marks: [
           ["line", "ink", 5, "M133 -69Q146 -100 162 -93M-29 -79Q-36 -73 -42 -66Q-39 -59 -30 -56"],
           ["area", "ink", 0, "M29 -48Q32 -54 37 -50Q42 -44 34 -41Q28 -41 29 -48Z"],
-          ["line", "ink", 7, "M-142 -107Q-127 -99 -127 -74L-119 -42M-112 -165Q-90 -179 -64 -173M10 -176Q31 -186 53 -178"],
+          ["line", "ink", 7, "M-142 -107Q-127 -99 -127 -74L-119 -42"],
         ],
       },
     ],

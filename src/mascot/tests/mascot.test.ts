@@ -58,7 +58,7 @@ test("loader shows a suspended pose even on a cached visit, exits on real comple
           assert.equal(f.message, "");
         }
         if (f.done) {
-          assert.ok(complete && seq.time - seq.completeAt! + 0.2 <= 6.6);
+          assert.ok(complete && seq.time - seq.completeAt! + 0.2 <= 2.4);
           ended = true;
           break;
         }
@@ -82,7 +82,7 @@ test("Peter enters after 500ms, sits, stands, wanders, handles drag, web drop, l
     home.activate();
     assert.equal(home.step(0.49).visible, false);
     assert.equal(home.step(0.02).visible, true);
-    assert.ok(home.height === (w < 760 ? 128 : 168));
+    assert.ok(home.height === (w < 760 ? 164 : 220));
     const seen = new Set<string>();
     for (let i = 0; i < 2200; i++) {
       const f = home.step(1 / 60);
@@ -215,4 +215,118 @@ test("integrated system: one loop, loader-to-home replacement, touch capture, th
   assert.equal(frames.size, 0);
   assert.equal(document.querySelectorAll(".ink-character,.mascot-web,.mascot-root").length, 0);
   await w.happyDOM.abort();
+});
+
+import { footDepth, ground } from "../poses";
+import { drawings } from "../illustration/rig";
+import { contactShift, contour } from "../illustration/flex";
+
+test("the rolling sole's floor contact stays planted in both walking directions across 200 frames", () => {
+  for (const character of ["peter", "spider"] as const) {
+    for (const side of ["L", "R"]) {
+      const shoe = drawings[character].layers.flat().find((part) => part.bone === "ankle" + side)!;
+      const outline = [
+        shoe.shape,
+        ...(shoe.marks || []).filter((mark) => mark[0] === "area").map((mark) => mark[3]),
+      ].map(contour);
+      for (const direction of [-1, 1]) {
+        for (let i = 0; i < 200; i++) {
+          if ((i + (side === "L" ? 0 : 100)) % 200 >= 108) continue;
+          const sample = (phase: number) => {
+            const frame = poseFor(character, "walk", 1, phase, direction);
+            const ankle = jointPoint(character, "ankle" + side, frame);
+            return {
+              x: ankle.x + phase * stride * direction,
+              roll: (ankle.angle * 180) / Math.PI,
+              toe: frame.angles["toe" + side]!,
+            };
+          };
+          const a = sample(i / 200),
+            b = sample((i + 1) / 200);
+          const expected = contactShift(outline, side, a.toe, a.roll, b.toe, b.roll);
+          assert.ok(
+            Math.abs(b.x - a.x - expected) < 0.7,
+            [character, side, direction, i, b.x - a.x - expected].join(" "),
+          );
+        }
+      }
+    }
+  }
+});
+import { Director } from "../Director";
+test("200-frame foot cycle clears the floor with a grounded stance", () => {
+  for (const c of ["peter", "spider"] as const)
+    for (const direction of [-1, 1])
+      for (let i = 0; i < 200; i++) {
+        const phase = i / 200,
+          f = poseFor(c, "walk", 1, phase, direction);
+        for (const side of ["L", "R"]) {
+          const a = jointPoint(c, "ankle" + side, f),
+            depth =
+              a.y +
+              footDepth(
+                c,
+                side,
+                f.angles["profile" + side]!,
+                f.angles["toe" + side]!,
+                (a.angle * 180) / Math.PI,
+              );
+          assert.ok(depth <= ground[c] + 1.2, c + " penetration " + (depth - ground[c]));
+          if ((phase + (side === "L" ? 0 : 0.5)) % 1 < 0.54)
+            assert.ok(Math.abs(depth - ground[c]) < 1.2, c + " detached " + (depth - ground[c]));
+        }
+      }
+});
+test("mask swaps, nonrepeating releases and direct case study entry", () => {
+  const d = new Director();
+  d.resize(390, 844, 16, []);
+  d.transition("loaderEnd");
+  const run = (n: number) => {
+    for (let i = 0; i < n; i++) d.step(1 / 60);
+  };
+  run(220);
+  d.transition("maskUp");
+  run(230);
+  assert.equal(d.persona, "spider");
+  let previous = "",
+    anchor = "";
+  for (let i = 0; i < 6; i++) {
+    assert.ok(d.pick());
+    d.drag(200, 380);
+    d.release(300, -20);
+    assert.notEqual(d.outcome, previous);
+    assert.notEqual(d.anchor, anchor);
+    previous = d.outcome;
+    anchor = d.anchor;
+    run(280);
+  }
+  d.transition("enterCaseStudy");
+  run(230);
+  assert.equal(d.stage, "wall");
+  d.transition("leaveCaseStudy");
+  run(230);
+  assert.equal(d.caseStudy, false);
+  assert.equal(d.persona, "spider");
+  d.transition("maskOff");
+  run(220);
+  assert.equal(d.persona, "peter");
+  const direct = new Director();
+  direct.caseStudy = true;
+  direct.resize(390, 844, 16, []);
+  direct.transition("loaderEnd");
+  assert.equal(direct.persona, "spider");
+});
+
+test("persona survives rapid case navigation and reduced-motion transitions", () => {
+  const d = new Director();
+  d.resize(1440, 900, 16, []);
+  d.transition("loaderEnd");
+  d.transition("maskUp");
+  d.step(0.2);
+  d.transition("enterCaseStudy");
+  d.step(0.3);
+  d.transition("leaveCaseStudy");
+  for (let i = 0; i < 40; i++) d.step(0.05, true);
+  assert.equal(d.caseStudy, false);
+  assert.equal(d.persona, "spider");
 });

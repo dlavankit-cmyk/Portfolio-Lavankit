@@ -23,10 +23,10 @@ export class LoaderSequence {
       hangY = h * 0.35 - size.height * 0.55,
       floor = h - size.height - 16;
     // Cached visits still get a readable descent and a short suspended hold.
-    const descentDuration = 1.1;
+    const descentDuration = this.completeAt === null ? 1.1 : Math.min(1.1, this.completeAt + 0.32);
     const arrival = smooth(this.time / descentDuration);
     const ready = progress >= 0.85 || complete;
-    if (this.releaseAt === null && ready && this.time >= descentDuration + 1.75)
+    if (this.releaseAt === null && ready && this.time >= descentDuration + (complete ? 0.1 : 0.25))
       this.releaseAt = this.time;
     let state: MascotState = "descend",
       x = baseX,
@@ -44,7 +44,7 @@ export class LoaderSequence {
         x += sway * 3;
       }
     } else {
-      this.finishTime += dt;
+      this.finishTime += dt * (complete ? 2 : 1);
       const t = this.finishTime;
       if (t < 0.43) {
         const u = t / 0.43;
@@ -90,7 +90,7 @@ export class LoaderSequence {
       message = "";
       done = complete;
     }
-    if (this.completeAt !== null && this.time - this.completeAt >= 6.35) done = true;
+    if (this.completeAt !== null && this.time - this.completeAt >= 2.15) done = true;
     return {
       state,
       x,

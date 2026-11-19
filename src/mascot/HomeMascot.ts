@@ -22,7 +22,7 @@ export class HomeMascot {
   resize(w: number, h: number, bottom = 16) {
     const oldFloor = this.floor,
       oldHome = this.homeX;
-    this.height = Math.min(w < 760 ? 128 : 168, h * 0.48);
+    this.height = Math.min(w < 760 ? 164 : 220, h * 0.48);
     this.width = (this.height * 485) / 1140;
     this.homeX = Math.max(0, w - this.width - 14);
     this.floor = Math.max(0, h - this.height - bottom);
@@ -56,6 +56,11 @@ export class HomeMascot {
       0.32,
       Math.abs(x - this.x) / (((stride * this.height) / 1140) * 0.9),
     );
+  }
+  returnFrom(x: number, y: number) {
+    this.x = x;
+    this.y = y;
+    this.walkTo("return", this.homeX);
   }
   pick(x: number, y: number) {
     this.set("drag");
@@ -103,7 +108,8 @@ export class HomeMascot {
             this.idleWalk = this.time + 22 + Math.random() * 4;
           }
         }
-      } else if (this.state === "greet" && this.age > 2.25) this.set("idle");
+      } else if (this.state === "greet" && this.age > 2.25) this.set("tuck");
+      else if (this.state === "tuck" && this.age > 1.55) this.set("idle");
       else if (this.state === "curious" && this.age > 1.8) this.set("idle");
       else if (this.state === "idle") {
         if (this.time >= this.idleSit) {

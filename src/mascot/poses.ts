@@ -1,9 +1,12 @@
+import { contour, soleDepth, contactShift } from "./illustration/flex";
 import type { Angles, Character } from "./illustration/model";
 import { peter } from "./illustration/peter";
 import { spider } from "./illustration/spider";
 
 export const STATES = [
   "hero",
+  "tuck",
+  "wall",
   "greet",
   "curious",
   "look-around",
@@ -47,14 +50,20 @@ export const limits: Record<string, number> = {
   elbowR: 135,
   wristL: 48,
   wristR: 48,
-  hipL: 85,
-  hipR: 85,
+  hipL: 98,
+  hipR: 98,
   kneeL: 134,
   kneeR: 134,
-  ankleL: 85,
-  ankleR: 85,
+  ankleL: 110,
+  ankleR: 110,
   hair: 3,
+  tuft: 5,
+  profileL: 1,
+  profileR: 1,
+  toeL: 40,
+  toeR: 40,
   bag: 6,
+  pendant: 14,
 };
 export interface Frame {
   angles: Angles;
@@ -153,9 +162,79 @@ const bob: Key[] = [
   [1, 0],
 ];
 
-function gait(f: Frame, phase: number, dir: number) {
+const soles = Object.fromEntries(
+  [peter, spider].flatMap((art, i) =>
+    ["L", "R"].map((side) => {
+      const part = art.layers.flat().find((p) => p.bone === "ankle" + side)!;
+      return [
+        (i ? "spider" : "peter") + side,
+        [part.shape, ...(part.marks || []).filter((m) => m[0] === "area").map((m) => m[3])].map(
+          contour,
+        ),
+      ];
+    }),
+  ),
+) as Record<string, ReturnType<typeof contour>[]>;
+export function footDepth(c: Character, side: string, profile: number, toe: number, roll: number) {
+  return (
+    Math.max(...soles[c + side].map((path) => soleDepth(path, side, profile, toe, roll))) +
+    (c === "peter" ? peter : spider).line * 0.5
+  );
+}
+const rollKeys: Key[] = [
+  [0, -20],
+  [0.12, 0],
+  [0.34, 0],
+  [0.54, 30],
+  [0.73, 10],
+  [0.92, -2],
+  [1, -20],
+];
+const toeKeys: Key[] = [
+  [0, 0],
+  [0.34, 0],
+  [0.54, 34],
+  [0.68, 8],
+  [0.9, 0],
+  [1, 0],
+];
+const rollTables = new Map<string, number[]>();
+function stanceOffset(c: Character, side: string, u: number) {
+  const id = c + side,
+    orient = side === "L" ? -1 : 1;
+  let table = rollTables.get(id);
+  if (!table) {
+    table = [0];
+    for (let i = 0; i < 108; i++) {
+      const a = i / 200,
+        b = (i + 1) / 200;
+      table.push(
+        table[i] +
+          contactShift(
+            soles[id],
+            side,
+            -orient * keys(a, toeKeys),
+            orient * keys(a, rollKeys),
+            -orient * keys(b, toeKeys),
+            orient * keys(b, rollKeys),
+          ),
+      );
+    }
+    rollTables.set(id, table);
+  }
+  if (u >= 0.54)
+    return (
+      (table[108] - table[40]) * (1 - smooth((u - 0.54) / 0.46)) -
+      table[40] * smooth((u - 0.54) / 0.46)
+    );
+  const t = u * 200,
+    i = Math.floor(t);
+  return table[i] + (table[i + 1] - table[i]) * (t - i) - table[40];
+}
+export const ground = { peter: 1140, spider: 970 };
+function gait(f: Frame, phase: number, dir: number, character: Character, age: number) {
   const step = cycle(phase * 2);
-  f.dy = 31 + keys(step, bob);
+  f.dy = (character === "spider" ? 46 : 31) + keys(step, bob);
   f.dx = keys(cycle(phase), [
     [0, -5],
     [0.25, 5],
@@ -175,12 +254,25 @@ function gait(f: Frame, phase: number, dir: number) {
       [0.82, 21],
       [1, 0],
     ]);
-    const [, ax, ay] = peter.bones["knee" + side],
-      [, bx, by] = peter.bones["ankle" + side];
+    const bones = character === "peter" ? peter.bones : spider.bones;
+    const [, ax, ay] = bones["knee" + side],
+      [, bx, by] = bones["ankle" + side];
     const l1 = Math.hypot(ax, ay),
       l2 = Math.hypot(bx, by);
-    const tx = (ax + bx) * 0.45 + fore - f.dx,
-      ty = ay + by - f.dy - raise;
+    const orient = side === "L" ? -1 : 1,
+      entry = smooth(age / 0.15);
+    const roll = keys(u, rollKeys) * entry;
+
+    f.angles["toe" + side] = -orient * keys(u, toeKeys) * entry;
+    f.angles["profile" + side] = entry;
+    const tx = (ax + bx) * 0.45 + fore - f.dx + entry * stanceOffset(character, side, u),
+      ty =
+        ground[character] -
+        bones.pelvis[2] -
+        bones["hip" + side][2] -
+        f.dy -
+        raise -
+        footDepth(character, side, entry, f.angles["toe" + side]!, orient * roll);
     const k =
       -dir * Math.acos(clamp((tx * tx + ty * ty - l1 * l1 - l2 * l2) / (2 * l1 * l2), -1, 1));
     const upper = Math.atan2(ty, tx) - Math.atan2(l2 * Math.sin(k), l1 + l2 * Math.cos(k));
@@ -188,7 +280,7 @@ function gait(f: Frame, phase: number, dir: number) {
       knee = k / rad + (Math.atan2(ay, ax) - Math.atan2(by, bx)) / rad;
     f.angles["hip" + side] = hip;
     f.angles["knee" + side] = knee;
-    f.angles["ankle" + side] = -hip - knee;
+    f.angles["ankle" + side] = -hip - knee + orient * roll;
     f.angles["shoulder" + side] = dir * keys(cycle(u - 0.06), armSwing);
     f.angles["elbow" + side] = dir * keys(cycle(u - 0.1), armSwing) * 0.38;
   }
@@ -238,7 +330,7 @@ export function poseFor(
     [17, 0],
   ]);
   if (state === "hero") return f;
-  if (["enter", "walk", "return"].includes(state)) gait(f, phase, direction);
+  if (["enter", "walk", "return"].includes(state)) gait(f, phase, direction, character, age);
   if (["descend", "hang", "wave", "clock"].includes(state)) {
     f.angles = { ...reach };
     f.angles.head =
@@ -340,24 +432,6 @@ export function poseFor(
   if (character === "peter" && ["walk", "return", "enter"].includes(state)) {
     f.angles.shoulderR = (f.angles.shoulderR || 0) * 1.5 - 11;
     f.angles.elbowR = (f.angles.elbowR || 0) - 22;
-    f.angles.ankleL =
-      (f.angles.ankleL || 0) +
-      keys(cycle(phase), [
-        [0, 0],
-        [0.54, 0],
-        [0.65, -10],
-        [0.9, 6],
-        [1, 0],
-      ]);
-    f.angles.ankleR =
-      (f.angles.ankleR || 0) +
-      keys(cycle(phase + 0.5), [
-        [0, 0],
-        [0.54, 0],
-        [0.65, -10],
-        [0.9, 6],
-        [1, 0],
-      ]);
   }
   f.angles.torso = (f.angles.torso || 0) + breath * 0.55 + sway * 0.8;
   f.angles.head = (f.angles.head || 0) + clamp(look, -1, 1) * 3.7 - breath * 0.5;
@@ -382,8 +456,40 @@ export function poseFor(
     f.gaze -= 6;
   }
   if (character === "spider" && (state === "change" || state === "clock")) f.blink *= 0.69;
+  f.angles.tuft = 1.4 * Math.sin(clock * 2.26) + 0.8 * Math.sin(clock * 3.41);
+  if (state === "tuck") {
+    const push = keys(age, [
+      [0, 0],
+      [0.22, 1],
+      [0.5, 0.64],
+      [0.76, 1],
+      [1, 0.68],
+      [1.18, 1],
+      [1.52, 0],
+    ]);
+    Object.assign(f.angles, {
+      shoulderR: -23 * push,
+      elbowR: -91 * push,
+      wristR: -28 * push,
+      head: 8 * push,
+      bag: 3 * push,
+    });
+  }
+  if (state === "sit") f.angles.profileL = f.angles.profileR = -0.35;
+  if (state === "wall")
+    Object.assign(f.angles, {
+      shoulderL: 74,
+      elbowL: 62,
+      shoulderR: -83,
+      elbowR: -87,
+      hipL: 44,
+      kneeL: -62,
+      head: -8,
+    });
+  f.angles.pendant = -(f.angles.torso || 0) * 1.3;
   f.angles.bag = -(f.angles.torso || 0) * 0.34;
-  f.angles.hair = -(f.angles.head || 0) * 0.15;
+  f.angles.hair =
+    -(f.angles.head || 0) * 0.15 + 0.55 * Math.sin(clock * 2.1) + 0.4 * Math.sin(clock * 3.13);
   for (const k of Object.keys(f.angles)) f.angles[k] = clamp(f.angles[k]!, -limits[k], limits[k]);
   return f;
 }
@@ -409,7 +515,7 @@ export class Motion {
       return to + (delta + b * dt) * e;
     };
     for (const key of Object.keys(limits)) {
-      const fixedFoot = walking && /^(hip|knee|ankle)/.test(key);
+      const fixedFoot = walking && /^(hip|knee|ankle|profile|toe)/.test(key);
       if (fixedFoot) this.speeds[key] = 0;
       a[key] = fixedFoot
         ? target.angles[key] || 0

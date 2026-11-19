@@ -1,3 +1,5 @@
+import { contour, flexFoot, flexPath } from "./flex";
+import { faces, hands, handFor, handMarkup, digit, expressionFor } from "./features";
 import type { Frame } from "../poses";
 import { peter } from "./peter";
 import { badge } from "./badge";
@@ -45,6 +47,12 @@ export function makeIllustration(character: Character, guides = true) {
       })
       .join("");
   }
+  const border = drawing.view[3] * (character === "peter" ? 0.016 : 0.0125);
+  defs.push(
+    `<filter id="${id}-rim" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="${border * 0.58}" result="soft"/><feComponentTransfer in="soft" result="rim"><feFuncA type="linear" slope="85" intercept="-3.5"/></feComponentTransfer><feFlood flood-color="var(--keyline)" result="color"/><feComposite in="color" in2="rim" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>`,
+  );
+  svg.style.setProperty("--active-rim", "url(#" + id + "-rim)");
+  const flexes: { id: string; bone: string; d: string }[] = [];
   let partIndex = 0;
   const layers = drawing.layers
     .map((layer) => {
@@ -53,6 +61,9 @@ export function makeIllustration(character: Character, guides = true) {
       for (const part of layer) {
         const partId = id + "-p" + partIndex++;
         defs.push(path(part.shape, 'id="' + partId + '"'));
+        const flexible =
+          part.bone.startsWith("ankle") || part.bone === "hair" || part.bone === "eyes";
+        if (flexible) flexes.push({ id: partId, bone: part.bone, d: part.shape });
         const use = '<use href="#' + partId + '" ';
         ink[part.bone] =
           (ink[part.bone] || "") +
@@ -64,14 +75,19 @@ export function makeIllustration(character: Character, guides = true) {
           defs.push('<clipPath id="' + partId + '-clip"><use href="#' + partId + '"/></clipPath>');
         }
         const marks = (part.marks || [])
-          .map(([kind, color, width, d]) =>
-            path(
+          .map(([kind, color, width, d], i) => {
+            const mid = partId + "-m" + i;
+            if (flexible) flexes.push({ id: mid, bone: part.bone, d });
+            return path(
               d,
-              kind === "line"
-                ? 'fill="none" stroke="' + paint(color) + '" stroke-width="' + width + '"'
-                : 'fill="' + paint(color) + '"',
-            ),
-          )
+              'id="' +
+                mid +
+                '" ' +
+                (kind === "line"
+                  ? 'fill="none" stroke="' + paint(color) + '" stroke-width="' + width + '"'
+                  : 'fill="' + paint(color) + '"'),
+            );
+          })
           .join("");
         fills[part.bone] =
           (fills[part.bone] || "") +
@@ -89,13 +105,23 @@ export function makeIllustration(character: Character, guides = true) {
             '-badge" transform="translate(-56 -165) rotate(3) scale(.83 .85)"/>';
         }
       }
-      if (character === "peter" && fills.wristR) {
-        fills.wristR +=
-          '<g data-fingers="" transform="scale(0)" stroke="var(--ink)" stroke-width="9" fill="var(--paper)"><path d="M-19 8 Q-37 22 -45 40 Q-47 47 -41 48 Q-37 48 -22 29 L-31 50 Q-33 58 -26 58 Q-20 57 -3 31 L6 19Z"/></g>';
-      }
+      for (const side of ["L", "R"])
+        if (fills["wrist" + side])
+          fills["wrist" + side] +=
+            '<g data-side="' +
+            side +
+            '" transform="translate(-6 12)">' +
+            handMarkup(character === "peter" ? "var(--paper)" : "var(--red)") +
+            "</g>";
+      if (character === "peter" && fills.bag)
+        fills.bag +=
+          '<g transform="translate(84 81)"><g data-suit=""><path d="M-24 31L-36 -31Q-12 -42 8 -19L20 35Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="6"/><path d="M-31 -28L5 28M-15 -33L9 18M-26 -11Q-12 -18 1 -9M-21 3Q-6 -3 9 5" fill="none" stroke="var(--ink)" stroke-width="3"/></g><path d="M-34 26Q-1 16 29 31L25 49Q-2 35 -32 47Z" fill="var(--solid)" stroke="var(--paper)" stroke-width="5"/></g>';
       if (character === "peter" && fills.head)
         fills.head +=
-          '<path data-mouth="" d="M-22 -32Q7 -29 34 -47" fill="none" stroke="var(--ink)" stroke-width="5"/>';
+          '<path data-mouth="" d="M-22 -32Q7 -29 34 -47" fill="var(--paper)" stroke="var(--ink)" stroke-width="5"/><path data-sweat="" opacity="0" d="M103 -112Q80 -83 99 -81Q115 -80 103 -112Z" stroke="var(--ink)" stroke-width="4" fill="var(--paper)"/>';
+      if (character === "peter" && fills.head)
+        fills.brows =
+          '<path d="M-112 6Q-90 -8 -64 -2M10 -5Q31 -15 53 -7" fill="none" stroke="var(--ink)" stroke-width="7"/>';
       return tree(ink) + tree(fills);
     })
     .join("");
@@ -116,6 +142,46 @@ export function makeIllustration(character: Character, guides = true) {
     '</g><g class="rig-guides" pointer-events="none">' +
     tree(bones) +
     "</g>";
+  const bodyLayer = svg.querySelector<SVGGElement>("[data-body]")!;
+  const painting = document.createElementNS(ns, "g");
+  painting.id = id + "-painting";
+  while (bodyLayer.firstChild) painting.append(bodyLayer.firstChild);
+  // At the midpoint the near half is reflected into the far half, leaving
+  // one opaque face with a matching silhouette on either side of the flip.
+  const center = drawing.view[0] + drawing.view[2] / 2;
+  const clip = document.createElementNS(ns, "clipPath");
+  clip.id = id + "-near-half";
+  const half = document.createElementNS(ns, "rect");
+  half.setAttribute("x", String(center - drawing.view[2] * 2));
+  half.setAttribute("y", String(drawing.view[1] - drawing.view[3]));
+  half.setAttribute("width", String(drawing.view[2] * 2));
+  half.setAttribute("height", String(drawing.view[3] * 3));
+  clip.append(half);
+  svg.querySelector("defs")!.append(clip);
+  const turnView = document.createElementNS(ns, "g");
+  turnView.setAttribute("pointer-events", "none");
+  turnView.setAttribute("display", "none");
+  for (const mirror of [false, true]) {
+    const halfView = document.createElementNS(ns, "g");
+    const view = document.createElementNS(ns, "use");
+    view.setAttribute("href", "#" + painting.id);
+    view.setAttribute("clip-path", "url(#" + clip.id + ")");
+    if (mirror) halfView.setAttribute("transform", "translate(" + center * 2 + " 0) scale(-1 1)");
+    halfView.append(view);
+    turnView.append(halfView);
+  }
+  const direct = document.createElementNS(ns, "g");
+  direct.append(painting);
+  bodyLayer.append(direct, turnView);
+  let lastTurn = 0;
+  function front(amount: number) {
+    if (amount === lastTurn) return;
+    lastTurn = amount;
+    const blend = Math.min(1, 2 * amount);
+    direct.setAttribute("opacity", String(1 - blend));
+    turnView.setAttribute("display", blend ? "inline" : "none");
+    turnView.setAttribute("opacity", String(blend));
+  }
   for (const node of svg.querySelectorAll<SVGGElement>("[data-bone]")) {
     const key = node.dataset.bone!;
     if (!index.has(key)) index.set(key, []);
@@ -143,7 +209,7 @@ export function makeIllustration(character: Character, guides = true) {
         " " +
         fixed(y + (pelvis ? dy : 0)) +
         ") rotate(" +
-        fixed(angles[bone] || 0) +
+        fixed((angles[bone] || 0) * (bone === "brows" ? 0.45 : 1)) +
         ")" +
         (bone === "head" && frame
           ? " skewX(" +
@@ -160,19 +226,107 @@ export function makeIllustration(character: Character, guides = true) {
       for (const node of nodes) node.setAttribute("transform", transform);
     }
   }
-  function render(frame: Frame, expression = "") {
-    if (mouth && previous.get("expression") !== expression) {
-      mouth.setAttribute(
-        "d",
-        expression === "greet"
-          ? "M-22 -32Q7 -27 34 -47Q17 -9 -8 -23Z"
-          : expression === "curious"
-            ? "M-10 -30Q12 -45 31 -42"
-            : "M-22 -32Q7 -29 34 -47",
-      );
-      previous.set("expression", expression);
+  const deformations = flexes.map((f) => ({
+    ...f,
+    element: svg.querySelector("#" + f.id)!,
+    points: contour(f.d),
+    last: "",
+  }));
+  let lensRecovery = 1;
+  const footView = { L: 0, R: 0 };
+  const suit = svg.querySelector("[data-suit]"),
+    sweat = svg.querySelector("[data-sweat]");
+  const palms = [...svg.querySelectorAll<SVGGElement>("[data-hand]")].map((node) => ({
+    node,
+    side: node.parentElement!.getAttribute("data-side")!,
+    digits: [...node.querySelectorAll("[data-digit]")],
+    values: [0, 0, 0, 0, 0],
+    exposure: 0,
+  }));
+  const faceValues = [0, 0, 0, 0];
+  function render(frame: Frame, expression = "", age = 0, dt = 1) {
+    const blend = 1 - Math.exp(-Math.max(0, dt) * 32),
+      face = expressionFor(expression),
+      target = faces[face];
+    for (let i = 0; i < 4; i++) faceValues[i] += (target[i] - faceValues[i]) * blend;
+    const [smile, open, brow, asym] = faceValues;
+    for (const side of ["L", "R"] as const) footView[side] = frame.angles["profile" + side] || 0;
+    for (const f of deformations) {
+      const side = f.bone.endsWith("L") ? "L" : "R";
+      const profile = footView[side],
+        toe = frame.angles["toe" + side] || 0;
+      let key = "",
+        map: (x: number, y: number) => number[];
+      if (f.bone === "hair") {
+        const t = frame.angles.tuft || 0;
+        key = "h" + t.toFixed(1);
+        map = (x, y) => [
+          x + Math.sin(x * 0.047 + t * 0.03) * t * Math.min(1, Math.abs(y) / 100),
+          y + 0.35 * t * Math.cos(x * 0.022),
+        ];
+      } else if (f.bone === "eyes") {
+        const mood = face === "grin" || face === "relieved" ? 1 : face === "worried" ? -0.45 : 0;
+        const strength =
+          character === "spider"
+            ? expression === "drag" || expression === "drop"
+              ? -0.9
+              : mood
+            : mood;
+        key = "e" + strength;
+        map = (x, y) => [x, y + (y > 0 ? -strength * Math.min(17, y * 0.25) : 0)];
+      } else {
+        key = "f" + profile.toFixed(2) + ":" + toe.toFixed(1);
+        map = (x, y) => flexFoot(x, y, side, { profile, toe });
+      }
+      if (f.last !== key) {
+        f.element.setAttribute("d", flexPath(f.points, map));
+        f.last = key;
+      }
     }
-    pose(frame.angles, frame.dx, frame.dy, frame);
+    mouth?.setAttribute(
+      "d",
+      `M-22 -32Q7 ${-29 + smile} 34 ${-47 + asym}Q7 ${-29 + smile + open} -22 -32Z`,
+    );
+    sweat?.setAttribute("opacity", face === "worried" || face === "embarrassed" ? ".9" : "0");
+    const fold =
+      expression === "enter" || expression === "greet"
+        ? 1
+        : expression === "tuck"
+          ? Math.max(0, 1 - age / 1.28) + 0.095 * Math.sin(age * 12)
+          : 0;
+    suit?.setAttribute(
+      "transform",
+      `translate(0 ${30 * (1 - fold)}) scale(1 ${Math.max(0, fold)}) rotate(${fold * (frame.angles.bag || 0)})`,
+    );
+    for (const hand of palms) {
+      const form = handFor(expression, hand.side, character),
+        target = hands[form];
+      hand.exposure +=
+        ((form === "pocket" || (form === "fist" && character === "spider") ? 0 : 1) -
+          hand.exposure) *
+        blend;
+      hand.node.setAttribute("transform", `scale(${fixed(hand.exposure)})`);
+      hand.digits.forEach((node, i) => {
+        hand.values[i] += (target[i] - hand.values[i]) * blend;
+        node.setAttribute("d", digit(i, hand.values[i]));
+      });
+    }
+    const airborne = ["drag", "drop", "swing", "wall", "hang"].includes(expression);
+    const lensTarget = airborne ? 0.41 : expression === "hi" ? 1.07 : 1;
+    lensRecovery += (lensTarget - lensRecovery) * (1 - Math.exp(-dt * (airborne ? 22 : 3.5)));
+    const drawFrame = {
+      ...frame,
+      blink:
+        frame.blink *
+        (character === "spider"
+          ? lensRecovery
+          : face === "sleepy"
+            ? 0.58
+            : face === "surprised"
+              ? 1.13
+              : 1),
+    };
+    pose({ ...frame.angles, brows: brow }, frame.dx, frame.dy, drawFrame);
     const cx = vx + vw / 2,
       cy = vy + vh;
     const squash = frame.squash
@@ -200,5 +354,5 @@ export function makeIllustration(character: Character, guides = true) {
       previous.set("fingers", extend);
     }
   }
-  return { svg, pose, render };
+  return { svg, pose, render, front };
 }
