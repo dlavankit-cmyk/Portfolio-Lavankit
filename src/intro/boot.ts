@@ -1,79 +1,27 @@
-/**
- * Intro loader. The stage (gradient, noise and loading bar) is static HTML in
- * index.html, so it is visible on the very first paint. This tiny module then
- * loads the three.js dither scene and mounts it into that shell.
- *
- * Hand-off with the app (window events):
- *  - the app sets `window.__appReady = true` once mounted
- *  - when the loading bar is full the intro fires
- *    `intro:reveal`, fades out, then `intro:done`
- */
-
-declare global {
-  interface Window {
-    __appReady?: boolean;
-    __introActive?: boolean;
-    __portfolioAssetsReady?: Promise<unknown>;
-  }
+import '../mascot/theme.css';
+import {startMascotSystem} from '../mascot/system';
+/** Existing intro shell and dither scene; mascot orchestration adds no loader UI. */
+declare global {interface Window {__appReady?:boolean;__introActive?:boolean;__portfolioAssetsReady?:Promise<unknown>;__portfolioLoadProgress?:number;}}
+const isLab=location.pathname.replace(/\/$/,'')==='/mascot-lab'||location.hash==='#/mascot-lab';
+function boot(){
+ const root=document.getElementById('intro'),host=root?.querySelector<HTMLElement>('[data-intro-stage]'),bar=root?.querySelector<HTMLElement>('[data-intro-bar]'),greeting=root?.querySelector<HTMLElement>('[data-intro-greeting]');
+ let sceneReady=!root,mediaReady=!window.__portfolioAssetsReady,unmount:(()=>void)|undefined,ended=false;
+ window.__portfolioAssetsReady?.then(()=>{mediaReady=true;});
+ const setProgress=(p:number)=>{if(bar)bar.style.transform=`scaleX(${p})`;window.dispatchEvent(new CustomEvent('loader:progress',{detail:{progress:p}}));};
+ const reveal=()=>{
+  if(ended)return;ended=true;setProgress(1);window.dispatchEvent(new Event('intro:reveal'));
+  if(root){root.style.transition='opacity 200ms ease-out';root.style.opacity='0';root.style.pointerEvents='none';}
+  window.setTimeout(()=>{unmount?.();root?.remove();window.__introActive=false;window.dispatchEvent(new Event('intro:done'));},root?200:0);
+ };
+ let wasComplete=false;
+ startMascotSystem({loader:root,load:()=>{
+  const complete=!!window.__appReady&&sceneReady&&mediaReady;
+  if(complete&&!wasComplete){wasComplete=true;window.dispatchEvent(new Event('loader:loadComplete'));}
+  return {progress:complete?1:Math.min(.99,(window.__portfolioLoadProgress??(mediaReady?1:0))*.8+(window.__appReady?.15:0)+(sceneReady?.05:0)),complete};
+ },onProgress:setProgress,onLoaderDone:reveal});
+ if(!root)return;
+ window.addEventListener('keydown',e=>{if(e.key==='Escape'){mediaReady=true;sceneReady=true;}});
+ if(!host){sceneReady=true;return;}
+ import('./mountIntro').then(({mountIntro})=>{if(ended)return;unmount=mountIntro(host,{onProgress:()=>{},onReady:()=>{sceneReady=true;greeting?.classList.add('is-visible');},onComplete:()=>{sceneReady=true;}});}).catch(()=>{sceneReady=true;greeting?.classList.add('is-visible');});
 }
-
-const FADE_MS = 700;
-
-function run(root: HTMLElement) {
-  const host = root.querySelector<HTMLElement>("[data-intro-stage]");
-  const bar = root.querySelector<HTMLElement>("[data-intro-bar]");
-  const greeting = root.querySelector<HTMLElement>("[data-intro-greeting]");
-  const setProgress = (p: number) => {
-    if (bar) bar.style.transform = `scaleX(${p})`;
-  };
-  let unmount: (() => void) | undefined;
-  let ended = false;
-
-  // Waits for the app before revealing, so the fade never shows a blank page.
-  const end = () => {
-    if (ended) return;
-    ended = true;
-    setProgress(1);
-    const reveal = async () => {
-      if (!window.__appReady) {
-        requestAnimationFrame(reveal);
-        return;
-      }
-      // The images and old-interface video have been downloading throughout
-      // the Saturn sequence. Wait for them before exposing the homepage.
-      await Promise.race([
-        window.__portfolioAssetsReady,
-        new Promise((resolve) => window.setTimeout(resolve, 1500)),
-      ]);
-      window.dispatchEvent(new Event("intro:reveal"));
-      root.style.opacity = "0";
-      root.style.pointerEvents = "none";
-      window.setTimeout(() => {
-        unmount?.();
-        root.remove();
-        window.__introActive = false;
-        window.dispatchEvent(new Event("intro:done"));
-      }, FADE_MS);
-    };
-    reveal();
-  };
-  window.addEventListener("keydown", (e) => e.key === "Escape" && end());
-
-  if (!host) return end();
-  import("./mountIntro")
-    .then(({ mountIntro }) => {
-      if (ended) return;
-      unmount = mountIntro(host, {
-        onProgress: setProgress,
-        onReady: () => greeting?.classList.add("is-visible"),
-        // Reaching 100% takes the visitor to the homepage.
-        onComplete: end,
-      });
-    })
-    .catch(end);
-}
-
-const root = document.getElementById("intro");
-if (root) run(root);
-
-export {};
+if(!isLab)boot();

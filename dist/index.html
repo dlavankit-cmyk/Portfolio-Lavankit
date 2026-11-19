@@ -36,8 +36,8 @@
     <link rel="icon" href="/favicon.png">
     <meta property="og:title" content="Figma Make App">
     <meta property="og:description" content="A clinical trial dashboard helps nurses track unfinished work, review lab data, and flag out-of-range values to reduce data entry time and errors.">
-    <script type="module" crossorigin src="/assets/index-CvJdEyFe.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-DUaBvMIK.css">
+    <script type="module" crossorigin src="/assets/index-WhsJ9PPd.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BrzYGjKW.css">
   </head>
   <body>
     
@@ -52,6 +52,7 @@
       // Fetch and decode portfolio media while Saturn is running. The homepage
       // reveal waits for this promise, so images never pop in after transition.
       ;(function () {
+        if (location.pathname.replace(/\/$/, '') === '/mascot-lab' || location.hash === '#/mascot-lab') return
         var hero = 'https://res.cloudinary.com/vwlr2h8r/image/upload/v1794764621/Contemplative_Computer_Beneath_the_Sunset.png'
         var avatar = 'https://res.cloudinary.com/vwlr2h8r/image/upload/v1794764699/ChatGPT_Image_Sep_25_2026_04_58_29_PM.jpg'
         var oldUI = 'https://res.cloudinary.com/vwlr2h8r/video/upload/v1794765266/Old_Interface_UI.mp4'
@@ -99,6 +100,8 @@
             video.load()
           })
         }
+        var assetCount = 0
+        window.__portfolioLoadProgress = 0
         window.__portfolioAssetsReady = Promise.allSettled([
           imageReady(hero),
           imageReady(avatar),
@@ -108,7 +111,7 @@
           imageReady(insight2),
           imageReady(insight3),
           videoReady(oldUI),
-        ])
+        ].map(function (job) { return job.finally(function () { assetCount += 1; window.__portfolioLoadProgress = assetCount / 8 }) }))
       })()
     </script>
     <!--
@@ -171,7 +174,7 @@
           'Good evening there!'
         var onCaseStudy = location.hash.indexOf('#/work/') === 0
         var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches
-        if (onCaseStudy || reduce) el.parentNode.removeChild(el)
+        if (onCaseStudy || reduce || location.pathname.replace(/\/$/, '') === '/mascot-lab' || location.hash === '#/mascot-lab') el.parentNode.removeChild(el)
         else window.__introActive = true
       })()
     </script>
