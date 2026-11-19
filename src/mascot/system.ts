@@ -203,6 +203,7 @@ function createSystem(options: Options) {
         next = f.state;
         thread = f.web;
         visible = f.visible && onHome();
+        if (next === "greet" && visible) message = "Hey! Welcome to my portfolio.";
       }
       state = next;
       wrapper.hidden = !visible;
@@ -211,9 +212,20 @@ function createSystem(options: Options) {
         const walking = state === "enter" || state === "walk" || state === "return";
         const target = reduce.matches
           ? still()
-          : poseFor(character, state, age, phase, direction, look, clock);
+          : poseFor(
+              character,
+              state,
+              age,
+              phase,
+              loading ? direction : -1,
+              !loading && direction > 0 ? -look : look,
+              clock,
+            );
         const frame = motion.next(target, dt, walking, reduce.matches);
-        rig.render(frame);
+        rig.render(frame, state);
+        const mirror = !loading && direction > 0;
+        rig.svg.style.transform = mirror ? "scaleX(-1)" : "";
+
         wrapper.style.transform =
           "translate3d(" +
           x.toFixed(2) +
@@ -224,6 +236,7 @@ function createSystem(options: Options) {
           "deg)";
         const wrist = wristFraction(character, frame),
           a = (tilt * Math.PI) / 180;
+        if (mirror) wrist.x = 1 - wrist.x;
         const wx = x + wrist.x * size.width * Math.cos(a) - wrist.y * size.height * Math.sin(a);
         const wy = y + wrist.x * size.width * Math.sin(a) + wrist.y * size.height * Math.cos(a);
         const effects = !reduce.matches && (thread > 0 || dust > 0 || frame.pulse > 0);

@@ -4,6 +4,10 @@ import { spider } from "./illustration/spider";
 
 export const STATES = [
   "hero",
+  "greet",
+  "curious",
+  "look-around",
+  "look-up",
   "descend",
   "hang",
   "wave",
@@ -50,7 +54,6 @@ export const limits: Record<string, number> = {
   ankleL: 85,
   ankleR: 85,
   hair: 3,
-  pendant: 14,
   bag: 6,
 };
 export interface Frame {
@@ -315,10 +318,70 @@ export function poseFor(
     f.fingers = smooth((age - 0.18) / 0.12);
     f.pulse = age > 0.26 && age < 0.66 ? (age - 0.26) / 0.4 : 0;
   }
+  if (state === "greet" || (state === "hi" && character === "spider")) {
+    const beat = keys(cycle(age / 0.72), [
+      [0, -9],
+      [0.48, 13],
+      [1, -9],
+    ]);
+    Object.assign(f.angles, { shoulderR: -68, elbowR: -100, wristR: beat, head: -7, torso: -4 });
+    f.fingers = 0.9;
+  }
+  if (state === "curious" || state === "change") {
+    Object.assign(f.angles, {
+      head: 10,
+      torso: 6,
+      shoulderL: 32,
+      elbowL: 97,
+      wristL: -22,
+      shoulderR: -14,
+    });
+  }
+  if (character === "peter" && ["walk", "return", "enter"].includes(state)) {
+    f.angles.shoulderR = (f.angles.shoulderR || 0) * 1.5 - 11;
+    f.angles.elbowR = (f.angles.elbowR || 0) - 22;
+    f.angles.ankleL =
+      (f.angles.ankleL || 0) +
+      keys(cycle(phase), [
+        [0, 0],
+        [0.54, 0],
+        [0.65, -10],
+        [0.9, 6],
+        [1, 0],
+      ]);
+    f.angles.ankleR =
+      (f.angles.ankleR || 0) +
+      keys(cycle(phase + 0.5), [
+        [0, 0],
+        [0.54, 0],
+        [0.65, -10],
+        [0.9, 6],
+        [1, 0],
+      ]);
+  }
   f.angles.torso = (f.angles.torso || 0) + breath * 0.55 + sway * 0.8;
   f.angles.head = (f.angles.head || 0) + clamp(look, -1, 1) * 3.7 - breath * 0.5;
-  f.gaze = clamp(look, -1, 1) * 5;
-  f.angles.pendant = -(f.angles.torso || 0) * 1.4 + (f.angles.shoulderL || 0) * 0.13;
+  f.gaze = clamp(look, -1, 1) * 5 + (state === "curious" ? -5 : state === "greet" ? 3 : 0);
+
+  const scan = keys(cycle(age / 3.4), [
+    [0, -1],
+    [0.28, -1],
+    [0.52, 1],
+    [0.83, 1],
+    [1, -1],
+  ]);
+  if (state === "look-around" || state === "hang" || state === "idle") {
+    const amount = state === "idle" ? 0.65 : 1;
+    f.gaze += scan * 8 * amount;
+    f.angles.head = (f.angles.head || 0) + scan * 7 * amount;
+    f.angles.neck = scan * 2;
+  }
+  if (state === "look-up" || state === "descend" || state === "drag") {
+    f.angles.head = -10;
+    f.angles.neck = -3;
+    f.gaze -= 6;
+  }
+  if (character === "spider" && (state === "change" || state === "clock")) f.blink *= 0.69;
   f.angles.bag = -(f.angles.torso || 0) * 0.34;
   f.angles.hair = -(f.angles.head || 0) * 0.15;
   for (const k of Object.keys(f.angles)) f.angles[k] = clamp(f.angles[k]!, -limits[k], limits[k]);
@@ -354,7 +417,7 @@ export class Motion {
             key,
             a[key] || 0,
             target.angles[key] || 0,
-            /^(pendant|hair|bag)/.test(key) ? 16 : key === "head" ? 23 : 32,
+            /^(hair|bag)/.test(key) ? 16 : key === "head" ? 23 : 32,
           );
     }
     for (const key of ["dx", "dy", "blink", "gaze", "squash", "fingers", "pulse"] as const) {

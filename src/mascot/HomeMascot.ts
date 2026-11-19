@@ -22,7 +22,7 @@ export class HomeMascot {
   resize(w: number, h: number, bottom = 16) {
     const oldFloor = this.floor,
       oldHome = this.homeX;
-    this.height = Math.min(w < 760 ? 164 : 220, h * 0.48);
+    this.height = Math.min(w < 760 ? 128 : 168, h * 0.48);
     this.width = (this.height * 485) / 1140;
     this.homeX = Math.max(0, w - this.width - 14);
     this.floor = Math.max(0, h - this.height - bottom);
@@ -98,17 +98,20 @@ export class HomeMascot {
         if (u >= 1) {
           if (this.state === "walk") this.walkTo("return", this.homeX);
           else {
-            this.set("idle");
+            this.set(this.state === "enter" ? "greet" : "idle");
             this.idleSit = this.time + 12 + Math.random() * 3;
             this.idleWalk = this.time + 22 + Math.random() * 4;
           }
         }
-      } else if (this.state === "idle") {
+      } else if (this.state === "greet" && this.age > 2.25) this.set("idle");
+      else if (this.state === "curious" && this.age > 1.8) this.set("idle");
+      else if (this.state === "idle") {
         if (this.time >= this.idleSit) {
           this.set("sit");
           this.idleSit = Infinity;
         } else if (this.time >= this.idleWalk)
           this.walkTo("walk", Math.max(0, this.homeX - ((stride * this.height) / 1140) * 1.15));
+        else if (this.age > 5.4) this.set("curious");
       } else if (this.state === "sit" && this.age >= 4.2) this.set("stand");
       else if (this.state === "stand" && this.age >= 0.78) this.set("idle");
       else if (this.state === "drop") {

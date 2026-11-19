@@ -93,6 +93,9 @@ export function makeIllustration(character: Character, guides = true) {
         fills.wristR +=
           '<g data-fingers="" transform="scale(0)" stroke="var(--ink)" stroke-width="9" fill="var(--paper)"><path d="M-19 8 Q-37 22 -45 40 Q-47 47 -41 48 Q-37 48 -22 29 L-31 50 Q-33 58 -26 58 Q-20 57 -3 31 L6 19Z"/></g>';
       }
+      if (character === "peter" && fills.head)
+        fills.head +=
+          '<path data-mouth="" d="M-22 -32Q7 -29 34 -47" fill="none" stroke="var(--ink)" stroke-width="5"/>';
       return tree(ink) + tree(fills);
     })
     .join("");
@@ -118,6 +121,7 @@ export function makeIllustration(character: Character, guides = true) {
     if (!index.has(key)) index.set(key, []);
     index.get(key)!.push(node);
   }
+  const mouth = svg.querySelector("[data-mouth]");
   const previous = new Map<string, string>();
   const body = svg.querySelector("[data-body]")!;
   const fingers = svg.querySelector("[data-fingers]");
@@ -126,7 +130,13 @@ export function makeIllustration(character: Character, guides = true) {
     for (const [bone, nodes] of index) {
       const [, x, y] = drawing.bones[bone];
       const pelvis = bone === "pelvis";
-      const eyeX = bone === "pupils" ? frame?.gaze || 0 : 0;
+      const gaze = frame?.gaze || 0;
+      const eyeX =
+        bone === "pupils"
+          ? gaze * 0.45
+          : bone === "eyes"
+            ? gaze * (character === "spider" ? 1.15 : 0.8)
+            : 0;
       const transform =
         "translate(" +
         fixed(x + eyeX + (pelvis ? dx : 0)) +
@@ -135,13 +145,33 @@ export function makeIllustration(character: Character, guides = true) {
         ") rotate(" +
         fixed(angles[bone] || 0) +
         ")" +
-        (bone === "eyes" && frame ? " scale(1 " + fixed(frame.blink) + ")" : "");
+        (bone === "head" && frame
+          ? " skewX(" +
+            fixed((angles.head || 0) * 0.24) +
+            ") scale(" +
+            fixed(1 - Math.abs(angles.head || 0) * 0.007) +
+            " 1)"
+          : "") +
+        (bone === "eyes" && frame
+          ? " scale(" + fixed(1 - Math.abs(gaze) * 0.014) + " " + fixed(frame.blink) + ")"
+          : "");
       if (previous.get(bone) === transform) continue;
       previous.set(bone, transform);
       for (const node of nodes) node.setAttribute("transform", transform);
     }
   }
-  function render(frame: Frame) {
+  function render(frame: Frame, expression = "") {
+    if (mouth && previous.get("expression") !== expression) {
+      mouth.setAttribute(
+        "d",
+        expression === "greet"
+          ? "M-22 -32Q7 -27 34 -47Q17 -9 -8 -23Z"
+          : expression === "curious"
+            ? "M-10 -30Q12 -45 31 -42"
+            : "M-22 -32Q7 -29 34 -47",
+      );
+      previous.set("expression", expression);
+    }
     pose(frame.angles, frame.dx, frame.dy, frame);
     const cx = vx + vw / 2,
       cy = vy + vh;

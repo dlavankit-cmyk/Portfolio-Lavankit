@@ -45,6 +45,7 @@ function CharacterStudy({ character, controls }: { character: Character; control
   useEffect(() => {
     live.current?.render(
       poseFor(character, controls.state, controls.time, controls.time * 0.9, 1, 0, controls.time),
+      controls.state,
     );
   }, [character, controls.time, controls.state]);
   const pending = useRef(0);

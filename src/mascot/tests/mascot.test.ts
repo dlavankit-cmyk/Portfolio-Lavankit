@@ -58,7 +58,7 @@ test("loader shows a suspended pose even on a cached visit, exits on real comple
           assert.equal(f.message, "");
         }
         if (f.done) {
-          assert.ok(complete && seq.time - seq.completeAt! + 0.2 <= 2.4);
+          assert.ok(complete && seq.time - seq.completeAt! + 0.2 <= 6.6);
           ended = true;
           break;
         }
@@ -82,7 +82,7 @@ test("Peter enters after 500ms, sits, stands, wanders, handles drag, web drop, l
     home.activate();
     assert.equal(home.step(0.49).visible, false);
     assert.equal(home.step(0.02).visible, true);
-    assert.ok(home.height === (w < 760 ? 164 : 220));
+    assert.ok(home.height === (w < 760 ? 128 : 168));
     const seen = new Set<string>();
     for (let i = 0; i < 2200; i++) {
       const f = home.step(1 / 60);
@@ -176,7 +176,7 @@ test("integrated system: one loop, loader-to-home replacement, touch capture, th
   });
   for (let i = 0; i < 80; i++) tick();
   complete = true;
-  for (let i = 0; i < 160; i++) tick();
+  for (let i = 0; i < 420; i++) tick();
   assert.equal(done, 1);
   window.dispatchEvent(new Event("intro:done"));
   document.getElementById("intro")!.remove();

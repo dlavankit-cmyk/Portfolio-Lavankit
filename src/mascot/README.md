@@ -12,7 +12,7 @@ Peter uses the site's existing `html.dark` switch. The dark palette reverses fil
 
 - `poses.ts` contains the keyed actions, joint limits, damped secondary movement, two-bone walking solver and wrist coordinates. Walking phase follows distance traveled. A planted ankle maintains its world position through the stance.
 - `LoaderSequence.ts` uses the existing asset, app and scene readiness signals. An offset web descent and suspended hold precede the release, landing, greeting, costume-change line and upward exit. Even an immediately completed load shows the entrance. The 200 ms intro fade is included in the completion budget.
-- `HomeMascot.ts` manages Peter's entrance, bounded walks, sit and stand, pointer pickup, web-assisted drop and return. The figure is 164 px tall on phones and 220 px on desktop, subject to a short-viewport cap.
+- `HomeMascot.ts` manages Peter's entrance, bounded walks, sit and stand, pointer pickup, web-assisted drop and return. The figure is 128 px tall on phones and 168 px on desktop, subject to a short-viewport cap.
 - `system.ts` handles pointer capture, the 500 ms entrance delay, safe-area and navigation measurements, the loader handoff and a single animation clock. It pauses in hidden tabs. Reduced motion shows static poses and suspends the clock when settled.
 - `web.ts` draws the anchored curved thread, wrist click marks and landing dust in a preallocated, pointer-transparent SVG overlay.
 
@@ -21,3 +21,5 @@ Peter uses the site's existing `html.dark` switch. The dark palette reverses fil
 Open `/mascot-lab/` for both themes, scale controls, a matching-image overlay, the emblem at 600 px, joint guides, state selection, a time scrubber and mobile/desktop frame strips. The strips render the SVG poses at their scene viewport dimensions.
 
 Run `pnpm test:mascot`, `pnpm exec tsc --noEmit` and `pnpm build`. The tests check actual silhouette overlap around pivots, planted foot travel in either direction, finite joint limits, loader timing, home interactions, visibility and teardown. Frame rates and browser-specific rendering require measurements on those devices.
+
+Peter greets the visitor with a wave, turns toward his walk destination and pauses in a curious pose. The loader reserves about six seconds for the normal-motion entrance and farewell. Reduced motion bypasses that choreography.

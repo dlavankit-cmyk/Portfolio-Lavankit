@@ -3,7 +3,7 @@ import { clamp, smooth, type MascotState } from "./poses";
 export function loaderSize(width: number, height: number) {
   const ring = Math.max(240, Math.min(width * 0.7, height * 0.42, 460));
   const gutter = Math.max(36, (width - ring) / 2 - 12);
-  const h = Math.min(width < 650 ? 120 : 172, (gutter * 922) / 396, height * 0.28);
+  const h = Math.min(width < 650 ? 96 : 132, (gutter * 922) / 396, height * 0.28);
   return { height: h, width: (h * 396) / 922 };
 }
 export class LoaderSequence {
@@ -23,11 +23,10 @@ export class LoaderSequence {
       hangY = h * 0.35 - size.height * 0.55,
       floor = h - size.height - 16;
     // Cached visits still get a readable descent and a short suspended hold.
-    const descentDuration =
-      this.completeAt === null ? 0.84 : Math.min(0.84, this.completeAt + 0.34);
+    const descentDuration = 1.1;
     const arrival = smooth(this.time / descentDuration);
     const ready = progress >= 0.85 || complete;
-    if (this.releaseAt === null && ready && this.time >= descentDuration + 0.1)
+    if (this.releaseAt === null && ready && this.time >= descentDuration + 1.75)
       this.releaseAt = this.time;
     let state: MascotState = "descend",
       x = baseX,
@@ -41,11 +40,11 @@ export class LoaderSequence {
       done = false;
     if (this.releaseAt === null) {
       if (arrival >= 1) {
-        state = this.time % 8 > 6 ? "clock" : this.time % 5 > 3.5 ? "wave" : "hang";
+        state = this.time % 8 > 6 ? "clock" : this.time % 5 > 1.9 ? "wave" : "hang";
         x += sway * 3;
       }
     } else {
-      this.finishTime += dt * (complete ? 1.45 : 1);
+      this.finishTime += dt;
       const t = this.finishTime;
       if (t < 0.43) {
         const u = t / 0.43;
@@ -60,25 +59,25 @@ export class LoaderSequence {
         tilt = 0;
         web = 0;
         dust = 1 - (t - 0.43) / 0.17;
-      } else if (t < 1.22) {
+      } else if (t < 1.65) {
         state = "hi";
         y = floor;
         tilt = 0;
         web = 0;
         message = "Hi! 👋";
-      } else if (t < 2.05) {
+      } else if (t < 2.95) {
         state = "change";
         y = floor;
         tilt = 0;
         web = 0;
         message = "Hold on, gotta change!";
       } else {
-        const u = clamp((t - 2.05) / 0.43);
+        const u = clamp((t - 2.95) / 0.43);
         state = "exit";
         y = floor - (h + size.height) * u * u;
         x += u * 18;
         tilt = -u * 9;
-        web = clamp((t - 2.05) / 0.07) * (1 - u);
+        web = clamp((t - 2.95) / 0.07) * (1 - u);
         done = u >= 1 && complete;
       }
     }
@@ -91,7 +90,7 @@ export class LoaderSequence {
       message = "";
       done = complete;
     }
-    if (this.completeAt !== null && this.time - this.completeAt >= 2.12) done = true;
+    if (this.completeAt !== null && this.time - this.completeAt >= 6.35) done = true;
     return {
       state,
       x,
@@ -102,7 +101,7 @@ export class LoaderSequence {
       dust,
       done,
       anchorX,
-      visible: !(state === "exit" && this.finishTime >= 2.48),
+      visible: !(state === "exit" && this.finishTime >= 3.38),
     };
   }
 }
