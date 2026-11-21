@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { BotAvatar, type BotAvatarHat } from "bot-avatars";
+import { type BotAvatarHat } from "bot-avatars";
+import { SafeBotAvatar as BotAvatar } from "./SafeBotAvatar";
 import { botConfig } from "./config";
 import "./bot.css";
 
@@ -205,8 +206,8 @@ export default function PortfolioBot() {
               <BotAvatar
                 type="ghost"
                 size={44}
-                color={dark ? "white" : "black"}
-                ink={dark ? "black" : "white"}
+                color={dark ? "#ffffff" : "#000000"}
+                ink={dark ? "#000000" : "#ffffff"}
                 hat={item}
                 accessoryColor="#9099b5"
                 shading="smooth"
