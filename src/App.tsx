@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import PortfolioBot from "./bot/PortfolioBot";
 import { CustomCursor } from "./components/CustomCursor";
 import { PageInteractions } from "./components/PageInteractions";
 import CaseStudy from "./pages/CaseStudy";
@@ -30,24 +31,26 @@ export default function App() {
   // without replaying its first-visit reveal.
   const animateEntrance = route !== "home" || !visited.current.has(route);
   useLayoutEffect(() => {
-    if (route === "case-study" || route === "ae-sae-case-study" || showHome) visited.current.add(route);
+    if (route === "case-study" || route === "ae-sae-case-study" || showHome)
+      visited.current.add(route);
     if (route !== "home") setProjectsRevealed(true);
   }, [route, showHome]);
   useEffect(() => initSmoothScroll(), []);
 
-  const page = route === "ae-sae-case-study" ? (
-    <AeSaeCaseStudy animateEntrance={animateEntrance} />
-  ) : route === "case-study" ? (
-    <CaseStudy animateEntrance={animateEntrance} />
-  ) : (
-    showHome && (
-      <Home
-        animateEntrance={animateEntrance}
-        projectsRevealed={projectsRevealed}
-        onRevealProjects={revealProjects}
-      />
-    )
-  );
+  const page =
+    route === "ae-sae-case-study" ? (
+      <AeSaeCaseStudy animateEntrance={animateEntrance} />
+    ) : route === "case-study" ? (
+      <CaseStudy animateEntrance={animateEntrance} />
+    ) : (
+      showHome && (
+        <Home
+          animateEntrance={animateEntrance}
+          projectsRevealed={projectsRevealed}
+          onRevealProjects={revealProjects}
+        />
+      )
+    );
   return (
     <>
       {/* Home is absent while the Saturn intro runs. Include readiness in the
@@ -61,6 +64,7 @@ export default function App() {
       >
         {page}
       </PageInteractions>
+      <PortfolioBot />
       <CustomCursor caseStudy={route !== "home"} />
     </>
   );

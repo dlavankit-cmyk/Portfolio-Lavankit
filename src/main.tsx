@@ -1,12 +1,18 @@
 // Start the WebGL intro first; it is tiny and needs nothing from React.
-import './intro/boot'
-import './index.css'
+import "./intro/boot";
+import "./index.css";
 
 // The app (React, pages, images) loads in a separate chunk while the intro plays.
-Promise.all([import('react'), import('react-dom/client'), (location.pathname.replace(/\/$/, '') === '/mascot-lab' || location.hash === '#/mascot-lab' ? import('./mascot/MascotLab') : import('./App'))]).then(
-  ([{ StrictMode, createElement }, ReactDOM, { default: App }]) => {
-    ReactDOM.createRoot(document.getElementById('root')!).render(
-      createElement(StrictMode, null, createElement(App)),
-    )
-  },
-)
+Promise.all([
+  import("react"),
+  import("react-dom/client"),
+  location.pathname.replace(/\/$/, "") === "/mascot-lab" ||
+  location.hash === "#/mascot-lab" ||
+  location.pathname.replace(/\/$/, "") === "/bot-lab"
+    ? import("./bot/BotLab")
+    : import("./App"),
+]).then(([{ StrictMode, createElement }, ReactDOM, { default: App }]) => {
+  ReactDOM.createRoot(document.getElementById("root")!).render(
+    createElement(StrictMode, null, createElement(App)),
+  );
+});
