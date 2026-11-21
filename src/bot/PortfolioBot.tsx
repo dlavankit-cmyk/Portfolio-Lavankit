@@ -23,8 +23,8 @@ export default function PortfolioBot() {
     initialized: false,
   });
   const grab = useRef({ x: 0, y: 0, px: 0, py: 0, moved: false });
-  const wake = useRef<ReturnType<typeof setTimeout>>();
-  const joy = useRef<ReturnType<typeof setTimeout>>();
+  const wake = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const joy = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   motion.current.paused = hover || sleeping;
   useEffect(() => {
     const reveal = () => setReady(true);
