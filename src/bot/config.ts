@@ -2,11 +2,11 @@ import type { BotAvatarProps } from "bot-avatars";
 
 // Optional undefined values preserve the selected shape's own palette and rig.
 export const botConfig: BotAvatarProps = {
-  type: "clover",
+  type: "ghost",
   path: undefined,
   face: "eyes",
   state: "default",
-  size: "clamp(100px, 11vw, 140px)",
+  size: "clamp(50px, 5.5vw, 70px)",
   color: undefined,
   ink: undefined,
   brightness: 1.2,
@@ -33,7 +33,7 @@ export const botConfig: BotAvatarProps = {
   furClumps: 0.4,
   furCurl: 0.7,
   furGravity: 0.9,
-  hat: "none",
+  hat: "beanie",
   glasses: "none",
   headphones: false,
   bowTie: false,
