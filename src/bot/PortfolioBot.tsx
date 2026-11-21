@@ -18,7 +18,8 @@ export default function PortfolioBot() {
   const messageTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const firstHover = useRef(false);
   const perch = useRef<HTMLElement | null>(null);
-  const caseStudy = useRef(location.hash.startsWith("#/work/"));
+  const [inCaseStudy, setInCaseStudy] = useState(location.hash.startsWith("#/work/"));
+  const caseStudy = useRef(inCaseStudy);
   const say = (text: string) => {
     setMessage(text);
     clearTimeout(messageTimer.current);
@@ -66,7 +67,7 @@ export default function PortfolioBot() {
               say("Check out the first project. It’s really good!");
           }
       },
-      { threshold: 0.5 },
+      { threshold: 0.8, rootMargin: "-25% 0px -40% 0px" },
     );
     const scan = () =>
       document
@@ -77,6 +78,7 @@ export default function PortfolioBot() {
     scan();
     const route = () => {
       caseStudy.current = location.hash.startsWith("#/work/");
+      setInCaseStudy(caseStudy.current);
       perch.current = null;
     };
     window.addEventListener("hashchange", route);
@@ -264,8 +266,14 @@ export default function PortfolioBot() {
           jumpRiseEase="bouncy"
           jumpSpin={0}
           speed={0.85}
-          interactive={!dragging && !sleeping && !hover}
-          pose={hover ? { yaw: picker ? gaze : 0, pitch: picker ? 0.45 : 0, roll: 0 } : undefined}
+          interactive={!inCaseStudy && !dragging && !sleeping && !hover}
+          pose={
+            inCaseStudy
+              ? { yaw: -0.45, pitch: 0.08, roll: 0 }
+              : hover
+                ? { yaw: picker ? gaze : 0, pitch: picker ? 0.45 : 0, roll: 0 }
+                : undefined
+          }
         />
       </div>
       <button
@@ -305,29 +313,32 @@ export default function PortfolioBot() {
                 celebrate();
               }}
             >
-              <svg
-                aria-hidden="true"
-                width="38"
-                height="38"
-                viewBox="0 0 40 40"
-                fill="#9099b5"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinejoin="round"
-              >
-                <path
-                  d={
-                    {
-                      none: "M12 12L28 28M28 12L12 28",
-                      beret: "M6 24Q3 13 18 12Q33 9 35 22L29 27H12ZM20 12L22 7",
-                      beanie: "M9 25V20Q9 8 20 8Q31 8 31 20V25ZM7 25H33V31H7ZM17 6Q20 2 23 6",
-                      party: "M10 31L20 6L31 31ZM15 20L26 23M12 27L29 29",
-                      crown: "M8 29L5 12L15 19L20 8L26 19L35 12L32 29ZM8 29H32V33H8Z",
-                      headphones: "M8 24V18A12 12 0 0 1 32 18V24M6 20H12V32H6ZM28 20H34V32H28Z",
-                    }[item]
+              {item === "none" ? (
+                <span aria-hidden="true" className="ghost-remove-accessory">
+                  ×
+                </span>
+              ) : (
+                <span
+                  className={
+                    "ghost-accessory-crop" + (item === "headphones" ? " ghost-headphones-crop" : "")
                   }
-                />
-              </svg>
+                  aria-hidden="true"
+                >
+                  <BotAvatar
+                    type="ghost"
+                    size={54}
+                    color={dark ? "#ffffff" : "#000000"}
+                    ink={dark ? "#111111" : "#ffffff"}
+                    shading="smooth"
+                    hat={item === "headphones" ? "none" : item}
+                    headphones={item === "headphones"}
+                    accessoryColor="#9099b5"
+                    paused
+                    interactive={false}
+                    pose={{ yaw: 0, pitch: 0, roll: 0 }}
+                  />
+                </span>
+              )}
             </button>
           ))}
         </div>
