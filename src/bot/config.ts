@@ -33,7 +33,7 @@ export const botConfig: BotAvatarProps = {
   furClumps: 0.4,
   furCurl: 0.7,
   furGravity: 0.9,
-  hat: "beanie",
+  hat: "none",
   glasses: "none",
   headphones: false,
   bowTie: false,

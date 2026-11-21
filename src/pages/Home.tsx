@@ -385,6 +385,7 @@ export default function Home({
 
         {/* Projects */}
         <section
+          id="projects"
           ref={projectsRef}
           aria-hidden={!projectsRevealed}
           className={`${projectsRevealed ? "projects-revealed" : "projects-locked"} flex flex-col gap-5 pt-10`}

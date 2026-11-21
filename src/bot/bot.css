@@ -81,3 +81,8 @@
 
 .ghost-fallback{display:block;width:50px;height:55px;background:#000;border-radius:45% 45% 15% 15%}
 .dark .ghost-fallback{background:#fff}
+
+.ghost-speech{position:absolute;bottom:calc(100% + 10px);width:200px;transform:translateX(-50%);padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--page);color:var(--ink);font:14px/1.4 inherit;pointer-events:none}
+.is-shivering .ghost-body{animation:ghost-shiver .035s infinite alternate}
+@keyframes ghost-shiver{from{transform:translateX(-.6px) rotate(-.4deg) scale(1.01,.99)}to{transform:translateX(.6px) rotate(.4deg) scale(.99,1.01)}}
+@media(prefers-reduced-motion:reduce){.is-shivering .ghost-body{animation:none}}
