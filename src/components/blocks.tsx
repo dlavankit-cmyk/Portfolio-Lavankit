@@ -158,15 +158,17 @@ export function Body({ children, style }: { children: ReactNode; style?: CSSProp
 /** Eyebrow, 8px, heading, 8px, body. Spans the full column. */
 export function TextBlock({
   eyebrow,
+  ghostTip,
   heading,
   children,
 }: {
   eyebrow?: ReactNode;
+  ghostTip?:string;
   heading: ReactNode;
   children?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-2">
+    <div data-ghost-tip={ghostTip} className="flex flex-col gap-2">
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
       <Heading>{heading}</Heading>
       {children && <div className="mt-2">{children}</div>}
@@ -177,12 +179,14 @@ export function TextBlock({
 /** Block D: text section + one full-column container + caption. */
 export function TextMedia({
   id,
+  ghostTip,
   eyebrow,
   heading,
   body,
   media,
   caption,
 }: {
+  ghostTip?:string;
   id?: string
   eyebrow?: ReactNode;
   heading: ReactNode;
@@ -192,7 +196,7 @@ export function TextMedia({
 }) {
   return (
     <Block id={id}>
-      <TextBlock eyebrow={eyebrow} heading={heading}>
+      <TextBlock ghostTip={ghostTip} eyebrow={eyebrow} heading={heading}>
         {body && <Body>{body}</Body>}
       </TextBlock>
       <div data-fade className="mt-6">{media}</div>

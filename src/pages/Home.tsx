@@ -1,3 +1,4 @@
+import { ghostLines } from "../bot/personality/ghostLines";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { Mouse } from "lucide-react";
 import { Testimonials } from "../components/Testimonials";
@@ -391,7 +392,7 @@ export default function Home({
           className={`${projectsRevealed ? "projects-revealed" : "projects-locked"} flex flex-col gap-5 pt-10`}
         >
           <div data-fade data-project-reveal className={`${blurClass} flex items-start justify-between gap-6`}>
-            <h2 className="text-[15px] leading-[19.2px] text-ink">Projects</h2>
+            <h2 data-ghost-tip={ghostLines.tips.projects} data-ghost-tip-id="home-projects" className="text-[15px] leading-[19.2px] text-ink">Projects</h2>
             <p
               className="text-right text-[12px] leading-[19.2px] text-label italic"
               style={{ fontFamily: "'Open Sans:Italic', 'Open Sans', sans-serif", fontVariationSettings: '"wdth" 100' }}

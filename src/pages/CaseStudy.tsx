@@ -1,3 +1,4 @@
+import { ghostLines } from "../bot/personality/ghostLines";
 import {
   Block,
   Body,
@@ -100,6 +101,7 @@ export default function CaseStudy({ animateEntrance = true }: { animateEntrance?
         />
 
         <TextMedia
+          ghostTip={ghostLines.tips.oldDesign}
           heading="But the tool they used every day was working against them"
           body="No overview. No priority. A flat list of patients, visits inside each one, forms inside each visit. To know what needed attention, she had to open everything one by one."
           media={<MediaBox label="VIDEO" video={oldInterfaceVideo} />}
@@ -107,6 +109,7 @@ export default function CaseStudy({ animateEntrance = true }: { animateEntrance?
         />
 
         <TextMedia
+          ghostTip={ghostLines.tips.videoSource}
           heading="On top of that, every single value was typed by hand"
           body="Lab report open in one window. Form open in another. Copy each number across, field by field, under time pressure. After that, a monitor spent days checking every value matched the source document."
           media={<MediaBox image={edcVisitInterface} alt="EDC Sandbox Visit 1 interface" />}

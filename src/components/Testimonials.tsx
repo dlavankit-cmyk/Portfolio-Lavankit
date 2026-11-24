@@ -1,3 +1,4 @@
+import { ghostLines } from "../bot/personality/ghostLines";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { testimonials, type Testimonial } from "../content/testimonials";
@@ -249,7 +250,7 @@ export function Testimonials({
       className={`${className} ${visible ? "projects-revealed" : "projects-locked"} flex min-w-0 flex-col gap-5 pt-10`}
     >
       <div data-fade className="flex items-center justify-between gap-6">
-        <h2 id="testimonials-heading" className="text-[15px] leading-[19.2px] text-ink">
+        <h2 data-ghost-tip={ghostLines.tips.testimonials} data-ghost-tip-id="home-testimonials" id="testimonials-heading" className="text-[15px] leading-[19.2px] text-ink">
           Testimonial
         </h2>
         <div className="flex items-center gap-2">
