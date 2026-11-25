@@ -140,6 +140,12 @@ export class GhostPainter {
     outfit: Outfit,
     hem = true,
   ) {
+    // The avatar library clears logical dimensions only. Clear the complete
+    // backing store at identity so high-DPI frames cannot retain old silhouettes.
+    this.ctx.save();
+    this.ctx.setTransform(1, 0, 0, 1, 0, 0);
+    this.ctx.clearRect(0, 0, this.ctx.canvas.width, this.ctx.canvas.height);
+    this.ctx.restore();
     this.box = box;
     this.dpr = dpr;
     this.currentPose = pose;
