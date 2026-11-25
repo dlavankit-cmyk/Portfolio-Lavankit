@@ -51,12 +51,15 @@ test("live controller preserves picker slots, drag, sleep, flights, games, route
     body = w.document.getElementById("body")!,
     bubble = w.document.getElementById("bubble")!;
   let updates = 0;
+  const live = w.document.createElement("canvas");
+  live.getContext = () => null;
   const r = new GhostRuntime(
     root as unknown as HTMLElement,
     body as unknown as HTMLElement,
     bubble as unknown as HTMLElement,
     canvas as unknown as HTMLCanvasElement,
     () => updates++,
+    live as unknown as HTMLCanvasElement,
   );
   const advance = (ms: number) => {
     const end = clock + ms;

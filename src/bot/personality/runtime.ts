@@ -1,3 +1,4 @@
+import { FaceController } from "../face/controller";
 import { ghostConfig as C } from "./ghostConfig";
 import { ghostLines as L } from "./ghostLines";
 import {
@@ -72,6 +73,7 @@ export class GhostRuntime {
   lastActivity = 0;
   resting = true;
   caseStudy = false;
+  private face: FaceController | null = null;
   private raf = 0;
   private timer = 0;
   private last = 0;
@@ -98,6 +100,7 @@ export class GhostRuntime {
   private reactionUntil = 0;
   private aim = { x: 0, y: 0 };
   private pointer = { x: -1000, y: -1000, touch: false };
+  private fledAt = -Infinity;
   private catchTarget: { x: number; y: number } | null = null;
   private gameOrigin: { x: number; y: number } | null = null;
   private hideTarget: { x: number; y: number } | null = null;
@@ -121,8 +124,10 @@ export class GhostRuntime {
     readonly bubble: HTMLElement,
     readonly canvas: HTMLCanvasElement,
     private changed: (view: View) => void,
+    liveCanvas?: HTMLCanvasElement,
   ) {
     const now = performance.now();
+    if (liveCanvas) this.face = new FaceController(liveCanvas, now);
     this.lastActivity = now;
     this.speech.scheduleAmbient(now);
     this.view.dark = document.documentElement.classList.contains("dark");
@@ -133,6 +138,7 @@ export class GhostRuntime {
     this.x = this.width - this.size - C.physics.cornerInset;
     this.y = this.floor;
     this.bus.on((event) => this.react(event));
+    if (this.face) this.bus.on((event) => this.face?.event(event));
     const observer = new ResizeObserver((entries) => {
       for (const entry of entries)
         if (entry.target === bubble && entry.contentRect.width > 0) {
@@ -158,6 +164,7 @@ export class GhostRuntime {
         clearTimeout(this.timer);
       } else {
         const away = time - this.pausedAt;
+        this.face?.pauseFor(away);
         this.games.started += away;
         this.games.nextHop += away;
         for (const task of this.taskQueue) task.at += away;
@@ -266,6 +273,7 @@ export class GhostRuntime {
       this.safe.bottom -
       (this.width < C.physics.mobileBreakpoint ? C.physics.mobileBottom : C.physics.desktopBottom);
     this.refreshNav();
+    this.face?.resize(this.size, typeof devicePixelRatio === "number" ? devicePixelRatio : 1);
     this.canvas.width = this.width;
     this.canvas.height = this.height;
     this.resume();
@@ -468,8 +476,9 @@ export class GhostRuntime {
         const tier = this.pokes.poke(now);
         if (tier) {
           this.effect("squish");
+          if (tier < 5) this.face?.event({ type: "poke", at: now, value: tier });
           if (tier >= 5 || Math.random() < C.pointer.earlyPokeChance)
-            this.emit("poke", { text: L.poke[tier - 1], mandatory: tier >= 5 });
+            this.emit("poke", { text: L.poke[tier - 1], mandatory: tier >= 5, value: tier });
           if (tier === 6) {
             this.view.pose = { yaw: -C.visuals.sulkYaw, pitch: 0, roll: 0 };
             this.effect("sulk");
@@ -626,8 +635,15 @@ export class GhostRuntime {
     this.partyParticles = [];
     this.catchTarget = this.hideTarget = null;
     this.returnGameOrigin();
-    const line = this.speech.choose(pool) + (won ? " · " + (elapsed / 1000).toFixed(1) + "s" : "");
-    this.emit("gameEnd", { text: line });
+    const selected = this.speech.chooseLine(pool),
+      meta = typeof selected === "string" ? { text: selected } : selected;
+    const line = meta.text + (won ? " · " + (elapsed / 1000).toFixed(1) + "s" : "");
+    this.emit("gameEnd", {
+      text: line,
+      expression: meta.expression,
+      intensity: meta.intensity,
+      id: game === "catch" && won ? "catchWin" : game === "hide" && won ? "hideFound" : undefined,
+    });
     this.publish();
   }
   private tick = (now: number) => {
@@ -780,6 +796,7 @@ export class GhostRuntime {
     }
     const floor = this.perch?.top ?? this.floor;
     const moving =
+      (this.face && !matchMedia("(prefers-reduced-motion: reduce)").matches) ||
       this.flight ||
       this.games.active ||
       this.view.dragging ||
@@ -816,6 +833,10 @@ export class GhostRuntime {
         (!this.pointer.touch && near && !this.down)
       ) {
         this.games.nextHop = now + C.games.touchHop;
+        if (now - this.fledAt >= C.games.touchHop) {
+          this.fledAt = now;
+          this.emit("gameStart", { pool: "games.catchFlee", chance: 0 });
+        }
         const dx = this.x + this.size / 2 - this.pointer.x,
           dy = this.y + this.size / 2 - this.pointer.y,
           norm = Math.hypot(dx, dy) || 1;
@@ -864,6 +885,22 @@ export class GhostRuntime {
   }
   private draw(now: number, dt: number) {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this.face?.draw(now, dt, {
+      dark: this.view.dark,
+      hat: this.view.hat,
+      headphones: this.view.headphones,
+      asleep: this.view.sleeping,
+      dragged: this.view.dragging,
+      picker: this.view.picker,
+      hover: this.view.hover,
+      caseStudy: this.caseStudy,
+      pose: this.view.pose,
+      x: this.x,
+      y: this.y,
+      gazeX: this.aim.x,
+      gazeY: this.aim.y,
+      bubble: this.speech.bubble,
+    });
     const party = this.games.active === "party";
     const hop =
       party && !reduced
@@ -875,7 +912,7 @@ export class GhostRuntime {
     this.root.style.opacity = this.games.active === "hide" ? String(C.games.hideOpacity) : "1";
     const impact =
       Math.max(0, 1 - (now - this.impactAt) / C.physics.impactDuration) * this.impactPower;
-    this.body.style.scale = reduced ? "1" : 1 + impact + " " + (1 - impact);
+    this.body.style.scale = reduced || this.face ? "1" : 1 + impact + " " + (1 - impact);
     this.root.dataset.party = party ? "true" : "false";
     if (this.speech.bubble) {
       this.bubble.dataset.fading =
@@ -985,6 +1022,7 @@ export class GhostRuntime {
     for (const fn of this.cleanup) fn();
     this.taskQueue = [];
     this.bus.clear();
+    this.face?.destroy();
     this.effectContext?.clearRect(0, 0, this.width, this.height);
   }
 }

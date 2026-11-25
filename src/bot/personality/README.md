@@ -85,8 +85,8 @@ The frequency script uses production speech code, a deterministic seed and ten-m
 
 ## Rendering and verification limits
 
-The library composites the eyes, hats and headphones into a single canvas. Additional gestures therefore use whole-canvas squash, tilt, hops and wobble. Independent accessory lag, hat straightening and crown-pop physics are skipped to preserve the approved art and picker. The crown pool remains editable for a future separately layered renderer.
+The live ghost now uses the expressive face and gesture passes documented in ../face/README.md. The original body renderer and picker artwork are retained. Crown-pop physics and hat-straightening remain skipped. Front accessories inherit body motion with a small damped rotation offset.
 
-The host uses one requestAnimationFrame loop, stops it on hidden tabs, and uses a low-frequency scheduler when no movement is needed. The library retains its own internal animation scheduler for its existing blink, breathing and rendered poses. All new listeners, observers, timers and host frames are cleaned up. Physics and effects allocate no DOM in the frame loop. Layout reads occur in input/resize/observer callbacks, with cached frame-time bounds.
+The host uses one requestAnimationFrame loop for the live ghost, including its face and breathing, and stops it on hidden tabs. The cropped picker previews are paused. Reduced-motion idle uses the low-frequency scheduler. All new listeners, observers, timers and host frames are cleaned up. Physics and effects allocate no DOM in the frame loop. Layout reads occur in input/resize/observer callbacks, with cached frame-time bounds.
 
 The managed preview relay was unavailable during implementation. Browser screenshots/frame strips, physical-phone 60fps and iOS Safari verification remain pending. Unit tests and the frequency report validate logic and simulated input, not those device/rendering claims.

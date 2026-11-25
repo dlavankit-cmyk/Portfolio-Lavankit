@@ -7,6 +7,7 @@ import { ghostConfig as C } from "./personality/ghostConfig";
 import { eventNames, resetStorage, storageRead } from "./personality/core";
 import "./bot.css";
 import "./personality/personality.css";
+import "./face/face.css";
 
 const initial: View = {
   dark: false,
@@ -34,6 +35,7 @@ export default function PortfolioBot() {
   const bubble = useRef<HTMLDivElement>(null),
     canvas = useRef<HTMLCanvasElement>(null);
   const runtime = useRef<GhostRuntime | null>(null);
+  const liveCanvas = useRef<HTMLCanvasElement>(null);
   const grab = useRef({ x: 0, y: 0 });
   useEffect(() => {
     const reveal = () => setReady(true);
@@ -43,7 +45,14 @@ export default function PortfolioBot() {
   }, []);
   useEffect(() => {
     if (!ready || !root.current || !body.current || !bubble.current || !canvas.current) return;
-    const r = new GhostRuntime(root.current, body.current, bubble.current, canvas.current, setView);
+    const r = new GhostRuntime(
+      root.current,
+      body.current,
+      bubble.current,
+      canvas.current,
+      setView,
+      liveCanvas.current || undefined,
+    );
     runtime.current = r;
     return () => {
       runtime.current = null;
@@ -56,19 +65,6 @@ export default function PortfolioBot() {
     return () => clearInterval(timer);
   }, [view.debug]);
   const r = runtime.current;
-  const caseStudy = location.hash.startsWith("#/work/");
-  const pose =
-    view.effect === "sulk"
-      ? { yaw: -C.visuals.sulkYaw, pitch: 0, roll: 0 }
-      : caseStudy
-        ? { yaw: C.visuals.caseYaw, pitch: C.visuals.casePitch, roll: 0 }
-        : view.hover
-          ? {
-              yaw: view.picker ? view.pose?.yaw || 0 : 0,
-              pitch: view.picker ? C.visuals.pickerPitch : 0,
-              roll: 0,
-            }
-          : view.pose;
   return ready ? (
     <>
       <div
@@ -86,7 +82,7 @@ export default function PortfolioBot() {
       >
         <div
           ref={body}
-          className="ghost-body"
+          className="ghost-body ghost-body--live"
           data-effect={view.effect}
           onPointerDown={(e) => {
             if (e.button !== 0 || !runtime.current) return;
@@ -105,31 +101,7 @@ export default function PortfolioBot() {
           onPointerCancel={(e) => runtime.current?.pointerUp(e.clientX, e.clientY, true)}
           onLostPointerCapture={(e) => runtime.current?.pointerUp(e.clientX, e.clientY, true)}
         >
-          <BotAvatar
-            {...botConfig}
-            type="ghost"
-            size="clamp(50px,5.5vw,70px)"
-            color={view.dark ? "#ffffff" : "#000000"}
-            ink={view.dark ? "#111111" : "#ffffff"}
-            shading="smooth"
-            hat={view.hat}
-            accessoryColor="#9099b5"
-            state={view.sleeping ? "sleeping" : view.happy ? "working" : "default"}
-            face="eyes"
-            headphones={view.headphones}
-            turn={view.hover ? 0 : 1}
-            jumpEvery={0}
-            jumpStretch={1.8}
-            jumpSquash={2}
-            jumpSquashEase="bouncy"
-            jumpRiseEase="bouncy"
-            jumpSpin={0}
-            speed={0.85}
-            paused={document.hidden}
-            interactive={!caseStudy && !view.dragging && !view.sleeping && !view.hover}
-            pose={view.sleeping ? undefined : pose}
-            aria-hidden="true"
-          />
+          <canvas ref={liveCanvas} className="ghost-live-canvas" aria-hidden="true" />
         </div>
         <button
           className="ghost-accessory-target"

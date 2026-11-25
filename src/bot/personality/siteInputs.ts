@@ -170,7 +170,12 @@ export function attachSiteInputs(r: GhostRuntime) {
           id = entry.el.dataset.ghostTipId || hashText(text);
         if (seenTip("tip:" + id)) continue;
         const before = r.speech.last;
-        r.emit("sectionTip", { text });
+        const rect = entry.el.getBoundingClientRect();
+        r.emit("sectionTip", {
+          text,
+          x: rect.left + rect.width / 2,
+          y: rect.top + rect.height / 2,
+        });
         if (r.speech.last !== before) {
           mark("tip:" + id);
           r.view.pose = {
@@ -269,7 +274,8 @@ export function attachSiteInputs(r: GhostRuntime) {
           .find((key) => current.startsWith(key));
       if (!prefix || !L.routes[prefix].length || seenTip("route:" + prefix)) return;
       mark("route:" + prefix);
-      r.emit("routeEnter", { text: r.speech.choose("routes." + prefix) });
+      const line = r.speech.chooseLine("routes." + prefix);
+      r.emit("routeEnter", typeof line === "string" ? { text: line } : line);
     }, C.site.routeDelay);
   };
   const route = () => {

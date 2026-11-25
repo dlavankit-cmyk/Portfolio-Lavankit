@@ -33,12 +33,15 @@ export const eventNames = [
   "easterEgg",
 ] as const;
 export type EventName = (typeof eventNames)[number];
+export type GhostLine = string | { text: string; expression?: string; intensity?: number };
 export type GhostEvent = {
   type: EventName;
   at: number;
   id?: string;
   slot?: string;
   text?: string;
+  expression?: string;
+  intensity?: number;
   value?: number;
   pool?: string;
   force?: boolean;
@@ -97,6 +100,8 @@ export type Bubble = {
   accessory: boolean;
   start: number;
   until: number;
+  expression?: string;
+  intensity?: number;
 };
 export type Context = {
   dragged: boolean;
@@ -120,13 +125,22 @@ export class SpeechEngine {
   scheduleAmbient(now: number) {
     this.nextAmbient = now + C.ambient.min + this.random() * (C.ambient.max - C.ambient.min);
   }
-  pool(path: string): string[] {
+  lines(path: string): GhostLine[] {
     let node: unknown = L;
     for (const key of path.split(".")) node = (node as Record<string, unknown>)?.[key];
-    return Array.isArray(node) ? (node as string[]) : [];
+    return Array.isArray(node) ? (node as GhostLine[]) : [];
+  }
+  pool(path: string): string[] {
+    return this.lines(path).map((line) => (typeof line === "string" ? line : line.text));
   }
   choose(path: string) {
     return this.bag.next(path, this.pool(path));
+  }
+  chooseLine(path: string): GhostLine {
+    const text = this.choose(path);
+    return (
+      this.lines(path).find((line) => (typeof line === "string" ? line : line.text) === text) || ""
+    );
   }
   expire(now: number) {
     if (this.bubble && now >= this.bubble.until) this.bubble = null;
@@ -142,6 +156,8 @@ export class SpeechEngine {
       accessory?: boolean;
       mandatory?: boolean;
       force?: boolean;
+      expression?: string;
+      intensity?: number;
     } = {},
   ) {
     this.expire(now);
@@ -167,6 +183,8 @@ export class SpeechEngine {
       accessory: !!options.accessory,
       start: now,
       until: now + duration,
+      expression: options.expression,
+      intensity: options.intensity,
     };
     this.last = now;
     this.recent.push(now);
@@ -215,13 +233,17 @@ export class SpeechEngine {
               ? C.probability.bounce3
               : 1)));
     if (!event.force && !event.mandatory && !this.force && this.random() > chance) return false;
-    const text = (event.text || this.choose(pool)).split("{n}").join(String(event.value ?? 0));
+    const line = event.text || this.chooseLine(pool);
+    const meta = typeof line === "string" ? { text: line } : line;
+    const text = meta.text.split("{n}").join(String(event.value ?? 0));
     return this.speak(at, text, priority, context, {
       tip,
       offer,
       accessory: type === "accessoryChange",
       mandatory: event.mandatory,
       force: event.force,
+      expression: event.expression || meta.expression,
+      intensity: event.intensity ?? meta.intensity,
     });
   }
   ambient(now: number, context: Context, worn: string[], idleLong = false) {
@@ -242,7 +264,12 @@ export class SpeechEngine {
         : worn.length && this.random() < C.ambient.accessoryChance
           ? "accessory." + worn[Math.floor(this.random() * worn.length)]
           : "ambient";
-    return this.speak(now, this.choose(pool), C.priorities.ambient, context);
+    const line = this.chooseLine(pool),
+      meta = typeof line === "string" ? { text: line } : line;
+    return this.speak(now, meta.text, C.priorities.ambient, context, {
+      expression: meta.expression,
+      intensity: meta.intensity,
+    });
   }
 }
 export type Sample = { x: number; y: number; t: number };

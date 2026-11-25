@@ -1,4 +1,6 @@
 // EDIT ME — plain text pools. Keep quips short. Pools shuffle without repeats.
+import type { GhostLine } from "./core";
+
 export const ghostLines = {
   tips: {
     projects: "Check out the first project. It’s really good!",
@@ -7,7 +9,7 @@ export const ghostLines = {
     videoSource: "You can also check out the YouTube video. The source is there.",
   },
   pickup: [
-    "Please please please",
+    { text: "Please please please", expression: "worried", intensity: 0.9 },
     "Put me down!",
     "Hey! Hands!",
     "This is a lot of trust",
@@ -392,7 +394,7 @@ export const ghostLines = {
   },
   // EDIT ME — empty until you add route-specific copy. Longest prefix wins.
   routes: {
-    "/work/clinical-data-capture": [] as string[],
-    "/work/ae-sae-prediction": [] as string[],
-  } as Record<string, string[]>,
-};
+    "/work/clinical-data-capture": [] as GhostLine[],
+    "/work/ae-sae-prediction": [] as GhostLine[],
+  } as Record<string, GhostLine[]>,
+} satisfies Record<string, unknown>;

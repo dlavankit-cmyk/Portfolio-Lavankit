@@ -1,0 +1,97 @@
+.ghost-lab {
+  max-width: 1200px;
+  margin: auto;
+  padding: 28px 20px;
+  color: var(--ink);
+  font-size: 16px;
+}
+.ghost-lab h1 {
+  font-size: 28px;
+  margin: 20px 0;
+}
+.ghost-lab h2 {
+  font-size: 22px;
+  margin: 28px 0 14px;
+}
+.ghost-lab h3 {
+  margin: 10px;
+  font-size: 14px;
+}
+.ghost-lab p {
+  margin: 16px 0;
+}
+.ghost-lab a {
+  text-decoration: underline;
+}
+.ghost-lab label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+.ghost-lab button,
+.ghost-lab select,
+.ghost-lab input:not([type="range"]):not([type="checkbox"]) {
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--box);
+  color: var(--ink);
+  font: inherit;
+}
+.ghost-lab button {
+  margin: 4px;
+}
+.ghost-lab-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.ghost-lab-preview,
+.ghost-lab-pair {
+  display: flex;
+  overflow: auto;
+}
+.ghost-lab [data-theme="dark"] {
+  background: #0a0a0a;
+  color: #fff;
+}
+.ghost-lab [data-theme="light"] {
+  background: white;
+  color: #111;
+}
+.ghost-lab-preview > div {
+  min-width: 50%;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+}
+.ghost-lab details {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  margin: 14px 0;
+}
+.ghost-lab summary {
+  cursor: pointer;
+}
+.ghost-lab-sheet {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 12px;
+}
+.ghost-lab-sheet article {
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.ghost-lab-parameters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 14px;
+}
+.ghost-lab fieldset {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}

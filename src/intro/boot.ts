@@ -8,6 +8,7 @@ declare global {
   }
 }
 const isLab =
+  location.pathname.replace(/\/$/, "") === "/ghost-lab" ||
   location.pathname.replace(/\/$/, "") === "/mascot-lab" ||
   location.hash === "#/mascot-lab" ||
   location.pathname.replace(/\/$/, "") === "/bot-lab";
