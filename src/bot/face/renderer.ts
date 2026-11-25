@@ -39,6 +39,9 @@ export function bodyConfig(dark: boolean, outfit: Outfit): BotAvatarDrawConfig {
     rim: approvedBody.rim,
     spread: approvedBody.spread,
     depth: approvedBody.depth,
+    // The ghost floats; keep the library's optional whirl trail out of both
+    // the lab and portfolio render so nothing reads as a stray object behind it.
+    whirl: { strength: 0, size: 1, width: 1, length: 1, tilt: 1 },
     roundness: 1,
     wear: {
       hat: outfit.hat,

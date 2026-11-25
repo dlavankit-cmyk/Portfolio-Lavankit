@@ -25,6 +25,12 @@ Start from the neutral pose helper. Neutral has two original oval eyes and zero 
 
 The lab lets you select every expression at 1×, 2× and 4×, against both themes, with any existing hat and optional headphones. Expand Every face parameter for all eye and mouth controls. It also includes reaction buttons, 0.25× motion, freeze, pointer gaze and a talking test.
 
+## Interaction playground
+
+The `/ghost-lab/` page includes a stage that accepts taps, long presses and drags. Its sequence buttons replay pickup/drag/drop, throw/edge/bounce, shake, six poke tiers, sleep/wake, catch, hide-and-seek, party and accessory changes. The event buttons cover the full personality event list, plus the over-text landing and specific game outcomes. Reactions use the same `mapEvent` and `SpeechEngine` pools as the live bot; the speech controls can force a line or preview its configured odds.
+
+The interaction sliders adjust body response, expression intensity, reaction hold, playback speed, blink frequency and quip chance in the lab only. Use the ghost's `ghostConfig.ts` and `face/config.ts` files to change the corresponding production defaults. The lab canvas explicitly disables the optional whirl trail and filter shadows so the ghost has a clean floating silhouette. Its demo movement also stops under `prefers-reduced-motion`.
+
 ## Tuning motion
 
 `fastSpring` is the fast reaction settling time in seconds. `moodSpring` is the gentler mood settling time. Blending uses an analytic critically damped spring with explicit bounds and normalized weights.

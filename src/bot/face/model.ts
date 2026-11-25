@@ -308,9 +308,17 @@ export class FaceModel {
     this.gesture = gesture;
     this.then = then;
   }
-  event(e: GhostEvent) {
+  event(e: GhostEvent, tuning: { holdScale?: number; intensity?: number } = {}) {
     const r = mapEvent(e);
-    if (r) this.set(r.expression, e.at, r.intensity, r.hold, r.gesture, r.then);
+    if (r)
+      this.set(
+        r.expression,
+        e.at,
+        r.intensity * (tuning.intensity ?? 1),
+        r.hold * (tuning.holdScale ?? 1),
+        r.gesture,
+        r.then,
+      );
   }
   step(
     now: number,
@@ -327,6 +335,7 @@ export class FaceModel {
       bubble?: Bubble | null;
       expression?: Expression;
       intensity?: number;
+      blinkRate?: number;
     } = {},
   ): FaceFrame {
     if (
@@ -419,7 +428,11 @@ export class FaceModel {
       ? sleepVisual
         ? 1
         : 0
-      : this.blink.sample(now, chosen === "sleepy", sleepVisual);
+      : this.blink.sample(
+          now * Math.max(0.1, input.blinkRate ?? 1),
+          chosen === "sleepy",
+          sleepVisual,
+        );
     const elapsed = now - this.start,
       u = Math.max(0, Math.min(1, elapsed / F.gestureTime)),
       pulse = Math.sin(Math.PI * u),
