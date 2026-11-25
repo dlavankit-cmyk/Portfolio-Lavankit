@@ -13,7 +13,7 @@ import {
   type Eye,
   type Mouth,
 } from "./expressions";
-import { releaseVelocity, SpeechEngine, type GhostEvent, type Sample } from "../personality/core";
+import { eventNames, releaseVelocity, SpeechEngine, type GhostEvent, type Sample } from "../personality/core";
 import { ghostConfig } from "../personality/ghostConfig";
 import { ghostLines } from "../personality/ghostLines";
 import "./lab.css";
@@ -803,7 +803,7 @@ const limits: Record<string, [number, number, number]> = {
   lidAngle: [-0.6, 0.6, 0.02],
   lidBottom: [0, 1, 0.02],
 };
-export default function GhostLab() {
+function LegacyGhostLab() {
   const [controls, set] = useState<Controls>({
     name: "neutral",
     intensity: 1,
@@ -1100,4 +1100,29 @@ export default function GhostLab() {
       </ul>
     </main>
   );
+}
+
+
+type Scenario = { id: string; category: string; trigger: string; event?: GhostEvent; expression?: Expression; lines: string[] };
+const scenarios: Scenario[] = eventNames.map(type => ({id:type,category:"Actions",trigger:"Event: " + type,event:{type,at:0},lines:[]}));
+function collectLines(value: unknown, path = "") {
+  if (Array.isArray(value)) {
+    const lines = value.map(v => typeof v === "string" ? v : v?.text).filter(Boolean) as string[];
+    if(lines.length) scenarios.push({id:path,category:"Messages",trigger:path.startsWith("tips.") ? "Section visible for 2 seconds: " + path.slice(5) : "Speech pool: " + path,event:{type:path.startsWith("tips.")?"sectionTip":"routeEnter",pool:path,at:0},lines});
+  } else if(typeof value === "string") scenarios.push({id:path,category:"Section tips",trigger:"Section visible: " + path,event:{type:"sectionTip",at:0},lines:[value]});
+  else if(value && typeof value === "object") Object.entries(value).forEach(([key,v])=>collectLines(v,path?path+"."+key:key));
+}
+collectLines(ghostLines);
+expressionNames.forEach(expression=>scenarios.push({id:expression,category:"Expressions",trigger:"Expression: " + expression,expression,lines:[]}));
+const defaults: Controls = {name:"neutral",intensity:1,scale:1,outfit:{hat:"none",headphones:false},slow:false,freeze:false,gaze:true,motion:1,speed:1,reactionHold:1,blinkRate:1,speechChance:1,forceSpeech:true,talk:"",talkId:0,custom:null};
+function ScenarioCard({item,dark}:{item:Scenario;dark:boolean}) {
+ const host=useRef<HTMLElement>(null); const [visible,setVisible]=useState(false); const [run,replay]=useState(0); const [line,setLine]=useState(item.lines[0]||""); const [speed,setSpeed]=useState(1);
+ useEffect(()=>{const observer=new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting),{rootMargin:"80px"});if(host.current)observer.observe(host.current);return ()=>observer.disconnect();},[]);
+ return <article ref={host} className="scenario-card"><div className="scenario-stage">{visible&&<Preview key={run} dark={dark} controls={{...defaults,name:item.expression||"neutral",speed,talk:line,talkId:run}} activeEvent={item.event}/>} {line&&<div className="scenario-speech">{line}</div>}</div><div className="scenario-copy"><small>{item.category}</small><h2>{item.id}</h2><p>{item.trigger}</p><button onClick={()=>replay(n=>n+1)}>Replay</button><details><summary>Text and preview settings</summary>{item.lines.length>0&&<select aria-label="Choose line" value={line} onChange={e=>{setLine(e.target.value);replay(n=>n+1)}}>{item.lines.map(text=><option key={text}>{text}</option>)}</select>}<textarea aria-label="Preview message" value={line} onChange={e=>setLine(e.target.value)}/><label>Playback speed <input type="range" min="0.25" max="2" step="0.25" value={speed} onChange={e=>setSpeed(+e.target.value)}/></label><p>Edits apply to this preview.</p></details></div></article>;
+}
+export default function GhostLab(){
+ const [dark,setDark]=useState(true),[query,setQuery]=useState("");
+ useEffect(()=>{document.getElementById("intro")?.remove();document.body.style.overflow="auto";window.__appReady=true;},[]);
+ const items=scenarios.filter(item=>(item.id+item.category+item.trigger+item.lines.join(" ")).toLowerCase().includes(query.toLowerCase()));
+ return <main className={"scenario-lab"+(dark?" scenario-dark":"")}><header><a href="/">Back to portfolio</a><h1>Ghost moments</h1><p>Every event, expression and speech pool. Replay a moment, read its trigger, and try different lines.</p><input aria-label="Search scenarios" placeholder="Search actions, text or expressions…" value={query} onChange={e=>setQuery(e.target.value)}/><button onClick={()=>setDark(v=>!v)}>{dark?"Light":"Dark"} background</button><p>{items.length} scenarios</p></header><div className="scenario-grid">{items.map(item=><ScenarioCard key={item.category+item.id} item={item} dark={dark}/>)}</div><details><summary>Full interaction playground and advanced controls</summary><LegacyGhostLab/></details></main>;
 }
