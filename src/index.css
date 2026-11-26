@@ -167,9 +167,9 @@ html.has-custom-cursor * {
   justify-content: center;
   gap: 2px;
   white-space: nowrap;
-  font-size: 11.16px;
+  font-size: 10.16px;
   font-weight: 600;
-  color: var(--ink);
+  color: var(--label);
   text-shadow: 0 1px 4px var(--page);
   opacity: 0;
   transition: opacity 140ms ease 70ms;
