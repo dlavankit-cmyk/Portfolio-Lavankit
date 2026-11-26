@@ -1,5 +1,5 @@
 import { ghostLines } from "../bot/personality/ghostLines";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { Mouse } from "lucide-react";
 import { Testimonials } from "../components/Testimonials";
 import { HoverReveal } from "../components/HoverReveal";
@@ -15,8 +15,6 @@ import { aeSaeProject } from "../content/aeSaeProject";
 import { nurseProject } from "../content/nurseProject";
 import { aeSaeCaseStudyHref, caseStudyHref } from "../router";
 import { lockSmoothScroll, scrollToId, unlockSmoothScroll } from "../smoothScroll";
-
-const projectIcon = `${import.meta.env.BASE_URL}assets/projects/icon.png`;
 
 const img = {
   banner:
@@ -74,25 +72,25 @@ function scrollTo(e: MouseEvent, id: string) {
   scrollToId(id);
 }
 
-type Project = { label: string; title: string; description?: string; href?: string; planet: PlanetKind };
+type Project = { title: string; description?: string; href?: string; planet: PlanetKind; tags: string[] };
 
 const projects: Project[] = [
   {
-    label: "Clinical Trials",
+    tags: ["Clinical Trial", "Product Design", "Solo Product Designer"],
     title: nurseProject.title,
     description: nurseProject.description,
     href: caseStudyHref,
     planet: "earth",
   },
   {
-    label: "Clinical Trials",
+    tags: ["Clinical Trial", "Product Design", "Solo Product Designer", "System Design"],
     title: aeSaeProject.title,
     description: aeSaeProject.description,
     href: aeSaeCaseStudyHref,
     planet: "moon",
   },
   {
-    label: "Passion Project",
+    tags: ["Passion Project", "Vibe Coding"],
     title: "Memory Palace",
     description: "Creating a app to help me learn and remember more concepts with the help of Spaced Repetation",
     planet: "mars",
@@ -104,109 +102,38 @@ const projects: Project[] = [
  * spilling past the card edge as in the design. Hovering speeds the planet up;
  * linked cards also show the View cursor and open their case study.
  */
-function ProjectCard({
-  label,
-  title,
-  description,
-  href,
-  planet,
-  focused,
-  blurred,
-  onFocus,
-  onClose,
-  closing,
-}: Project & {
-  focused: boolean;
-  blurred: boolean;
-  onFocus: () => void;
-  onClose: () => void;
-  closing: boolean;
-}) {
+function ProjectCard({ title, description, href, planet, tags }: Project) {
   const [hover, setHover] = useState(false);
-  const className =
-    "relative flex min-h-[244px] flex-col justify-between overflow-hidden rounded-[20px] border border-card-border bg-card px-[19px] pt-[19px] pb-[22px]";
-  const content = (
-    <>
-      <div className="relative z-10 flex items-center gap-2">
-        <div className="size-6 shrink-0 overflow-hidden rounded-[5px] border border-[#d9d9d9]">
-          <img src={projectIcon} alt="" className="size-full object-cover" />
-        </div>
-        <p className="text-[14px] leading-[21.6px] text-ink">{label}</p>
-      </div>
+  const className = "relative flex min-h-[244px] cursor-pointer flex-col overflow-hidden rounded-[20px] border border-card-border bg-card px-[19px] pt-[20px] pb-[18px]";
+  const openCaseStudy = () => { if (href) window.location.hash = href; };
+  return (
+    <div
+      data-fade data-project-reveal data-clover-ledge
+      role="link" tabIndex={0} aria-label={`Open case study: ${title}`}
+      onClick={openCaseStudy}
+      onKeyDown={(event) => { if ((event.key === "Enter" || event.key === " ") && href) { event.preventDefault(); openCaseStudy(); } }}
+      onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
+      onFocus={() => setHover(true)} onBlur={() => setHover(false)}
+      className={`${className} ${hover ? "project-focus-selected" : ""}`}
+    >
       <div className="relative z-10 flex w-[68%] max-w-[520px] flex-col gap-[10px]">
         <p className="text-[17px] leading-[28px] text-ink">{title}</p>
         {description && <p className="max-w-[392px] text-[14px] leading-[22px] text-body">{description}</p>}
       </div>
-      {/* Updated Figma placement: 340×309 at x=544/y=48 in the 768×244 card. */}
-      <div className={`project-card-planet pointer-events-none absolute top-[48px] right-[-116px] h-[309px] w-[340px] max-sm:top-[35px] max-sm:right-[-85px] max-sm:h-[227px] max-sm:w-[250px] ${focused ? "project-card-planet-hidden" : ""}`}>
+      <div className="relative z-10 mt-auto flex flex-wrap gap-2 pt-5 pr-24">
+        {tags.map((tag) => <span key={tag} className="rounded-full border border-line px-2.5 py-1 text-[11px] leading-none text-label">{tag}</span>)}
+      </div>
+      <div className="project-card-planet pointer-events-none absolute top-[48px] right-[-116px] h-[309px] w-[340px] max-sm:top-[35px] max-sm:right-[-85px] max-sm:h-[227px] max-sm:w-[250px]">
         <PlanetCanvas planet={planet} fast={hover} />
       </div>
-      {focused && (
-        <div
-          className={`project-focus-menu absolute top-[19px] right-[19px] z-30 flex max-w-[62%] flex-col items-end gap-3 ${closing ? "is-closing" : ""}`}
-          onClick={(event) => event.stopPropagation()}
-          onContextMenu={(event) => event.preventDefault()}
-        >
-          <p className="text-[14px] font-medium text-ink">Show me</p>
-          <div className="flex flex-col items-end gap-2">
-            <button type="button" className="project-action-chip">Screens</button>
-            <button
-              type="button"
-              disabled={!href}
-              className="project-action-chip disabled:cursor-not-allowed disabled:opacity-35"
-              onClick={() => {
-                if (href) window.location.hash = href;
-              }}
-            >
-              Case Study
-            </button>
-            <button
-              type="button"
-              className="project-action-chip"
-              onClick={() => {
-                window.location.href = `mailto:?subject=${encodeURIComponent(`Feedback on ${title}`)}`;
-              }}
-            >
-              Send Feedback
-            </button>
-          </div>
-          <button type="button" onClick={onClose} className="sr-only">Close quick actions</button>
+      {hover && <div className="project-focus-menu absolute top-[19px] right-[19px] z-30 flex max-w-[62%] flex-col items-end gap-2" onClick={(event) => event.stopPropagation()}>
+        <p className="text-[12px] font-medium text-label">Show me</p>
+        <div className="flex flex-col items-end gap-2">
+          <button type="button" className="project-action-chip" onClick={() => {}}>Screens</button>
+          <button type="button" className="project-action-chip" onClick={openCaseStudy}>Case Study</button>
+          <button type="button" className="project-action-chip" onClick={() => {}}>See Process</button>
         </div>
-      )}
-    </>
-  );
-  const hoverProps = { onMouseEnter: () => setHover(true), onMouseLeave: () => setHover(false) };
-  const focusClass = focused ? "project-focus-selected" : blurred ? "project-focus-blur" : "";
-  return (
-    <div
-      data-fade
-      data-cursor-view={focused ? undefined : ""}
-      data-project-focused={focused ? "" : undefined}
-      data-project-reveal
-      role="button"
-      tabIndex={0}
-      aria-label={`Right click for quick actions: ${title}`}
-      onClick={() => {
-        if (focused) onClose();
-      }}
-      onContextMenu={(event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        onFocus();
-      }}
-      onKeyDown={(event) => {
-        if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
-          event.preventDefault();
-          onFocus();
-        } else if (event.key === "Enter" && focused) {
-          onClose();
-        }
-      }}
-      data-clover-ledge
-      className={`${className} ${focusClass}`}
-      {...hoverProps}
-    >
-      {content}
+      </div>}
     </div>
   );
 }
@@ -223,52 +150,9 @@ export default function Home({
   onRevealProjects: () => void;
 }) {
   const [dark, toggleTheme] = useTheme();
-  const [focusedProject, setFocusedProject] = useState<number | null>(null);
-  const [focusClosing, setFocusClosing] = useState(false);
-  const focusTimer = useRef<number | null>(null);
   const initiallyHidden = useRef(!projectsRevealed);
   const [showScrollHint, setShowScrollHint] = useState(false);
   const projectsRef = useRef<HTMLElement>(null);
-
-  const openFocus = useCallback((index: number) => {
-    if (focusTimer.current !== null) window.clearTimeout(focusTimer.current);
-    lockSmoothScroll();
-    setFocusClosing(false);
-    setFocusedProject(index);
-  }, []);
-  const closeFocus = useCallback(() => {
-    if (focusedProject === null || focusClosing) return;
-    setFocusClosing(true);
-    focusTimer.current = window.setTimeout(() => {
-      setFocusedProject(null);
-      setFocusClosing(false);
-      unlockSmoothScroll();
-      focusTimer.current = null;
-    }, 720);
-  }, [focusedProject, focusClosing]);
-
-  useEffect(
-    () => () => {
-      if (focusTimer.current !== null) window.clearTimeout(focusTimer.current);
-      unlockSmoothScroll();
-    },
-    [],
-  );
-  useEffect(() => {
-    if (focusedProject === null) return;
-    const closeOutside = (event: PointerEvent) => {
-      if (!(event.target as Element | null)?.closest("[data-project-focused]")) closeFocus();
-    };
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closeFocus();
-    };
-    document.addEventListener("pointerdown", closeOutside);
-    window.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.removeEventListener("pointerdown", closeOutside);
-      window.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [focusedProject, closeFocus]);
 
   useEffect(() => {
     if (projectsRevealed) return;
@@ -312,7 +196,7 @@ export default function Home({
     );
     return () => animations.forEach((animation) => animation.cancel());
   }, [projectsRevealed]);
-  const blurClass = focusedProject === null ? "" : "project-focus-blur";
+  const blurClass = "";
   return (
     <div id="home-top" className="relative isolate min-h-screen overflow-x-clip font-sans text-body">
       <NoiseTexture />
@@ -321,11 +205,11 @@ export default function Home({
         <a href="#/" onClick={(e) => scrollTo(e, "home-top")} className={navItem}>
           Home
         </a>
-        <a href="#/" onClick={(e) => scrollTo(e, "playground")} className={navItem}>
-          Playground
+        <a href="#/" onClick={(e) => scrollTo(e, "playground")} className={`${navItem} group relative`}>
+          Playground<span className="pointer-events-none absolute left-1/2 top-full mt-2 -translate-x-1/2 whitespace-nowrap rounded-full border border-line bg-card px-2 py-1 text-[11px] text-label opacity-0 transition-opacity group-hover:opacity-100">Coming soon</span>
         </a>
-        <a href="#/" onClick={(e) => scrollTo(e, "about")} className={navItem}>
-          About
+        <a href="#/" onClick={(e) => scrollTo(e, "about")} className={`${navItem} group relative`}>
+          About<span className="pointer-events-none absolute left-1/2 top-full mt-2 -translate-x-1/2 whitespace-nowrap rounded-full border border-line bg-card px-2 py-1 text-[11px] text-label opacity-0 transition-opacity group-hover:opacity-100">Coming soon</span>
         </a>
       </FloatingHeader>
 
@@ -397,7 +281,7 @@ export default function Home({
               className="text-right text-[12px] leading-[19.2px] text-label italic"
               style={{ fontFamily: "'Open Sans:Italic', 'Open Sans', sans-serif", fontVariationSettings: '"wdth" 100' }}
             >
-              Right Click on Card for quick actions
+Hover on a card to explore
             </p>
           </div>
           <div className="flex flex-col gap-5">
@@ -405,11 +289,6 @@ export default function Home({
               <ProjectCard
                 key={project.title}
                 {...project}
-                focused={focusedProject === index}
-                blurred={focusedProject !== null && focusedProject !== index}
-                onFocus={() => openFocus(index)}
-                onClose={closeFocus}
-                closing={focusedProject === index && focusClosing}
               />
             ))}
           </div>
