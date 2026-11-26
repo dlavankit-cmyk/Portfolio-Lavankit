@@ -64,7 +64,7 @@ export default function App() {
       >
         {page}
       </PageInteractions>
-      <PortfolioBot />
+      <PortfolioBot firstScrollGate={route === "home" && !projectsRevealed} />
       <CustomCursor caseStudy={route !== "home"} />
     </>
   );

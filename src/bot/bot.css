@@ -8,6 +8,23 @@
 .portfolio-bot canvas {
   pointer-events: auto;
 }
+.portfolio-bot[data-teleport] .ghost-body--live {
+  transform-origin: center;
+  transition: transform 105ms cubic-bezier(.2,.8,.2,1), opacity 65ms ease, filter 105ms ease;
+}
+.portfolio-bot[data-teleport="collapse"] .ghost-body--live,
+.portfolio-bot[data-teleport="vanish"] .ghost-body--live,
+.portfolio-bot[data-teleport="reappear"] .ghost-body--live {
+  transform: scale(.055);
+  filter: blur(1px);
+}
+.portfolio-bot[data-teleport="collapse"] .ghost-body--live,
+.portfolio-bot[data-teleport="reappear"] .ghost-body--live { opacity: .9; }
+.portfolio-bot[data-teleport="vanish"] .ghost-body--live { opacity: 0; }
+.portfolio-bot[data-teleport="expand"] .ghost-body--live { transform: scale(1); opacity: 1; filter: blur(0); }
+.portfolio-bot[data-teleport] .ghost-accessory-target,
+.portfolio-bot[data-teleport] .ghost-accessories { visibility: hidden; }
+.ghost-personality-bubble[data-teleport="true"] { opacity: 0; transition: opacity 80ms ease; }
 @media (max-width: 640px) {
   .portfolio-bot {
     right: 8px;
@@ -77,7 +94,7 @@
 .is-shivering .ghost-body{animation:ghost-shiver .075s infinite alternate}
 @keyframes ghost-shiver{from{transform:translateX(-2px) rotate(-4deg) scale(1.1,.9)}to{transform:translateX(2px) rotate(4deg) scale(.9,1.1)}}
 @keyframes ghost-reveal{from{opacity:0;filter:blur(8px);translate:0 6px}to{opacity:1;filter:blur(0);translate:0 0}}
-@media(prefers-reduced-motion:reduce){.is-shivering .ghost-body,.ghost-accessories{animation:none}}
+@media(prefers-reduced-motion:reduce){.is-shivering .ghost-body,.ghost-accessories{animation:none}.portfolio-bot[data-teleport] .ghost-body--live{transition:none}}
 
 .ghost-fallback{display:block;width:50px;height:55px;background:#000;border-radius:45% 45% 15% 15%}
 .dark .ghost-fallback{background:#fff}

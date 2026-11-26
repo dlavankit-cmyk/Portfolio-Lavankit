@@ -26,7 +26,7 @@ const initial: View = {
   force: false,
 };
 
-export default function PortfolioBot() {
+export default function PortfolioBot({ firstScrollGate = false }: { firstScrollGate?: boolean }) {
   const [ready, setReady] = useState(() => !window.__introActive);
   const [view, setView] = useState(initial);
   const [debugTick, setDebugTick] = useState(0);
@@ -37,6 +37,9 @@ export default function PortfolioBot() {
   const runtime = useRef<GhostRuntime | null>(null);
   const liveCanvas = useRef<HTMLCanvasElement>(null);
   const grab = useRef({ x: 0, y: 0 });
+  const wasFirstScrollGate = useRef(firstScrollGate);
+  const teleportTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const [teleport, setTeleport] = useState<"collapse" | "vanish" | "reappear" | "expand" | null>(null);
   useEffect(() => {
     const reveal = () => setReady(true);
     window.addEventListener("intro:done", reveal);
@@ -60,6 +63,52 @@ export default function PortfolioBot() {
     };
   }, [ready]);
   useEffect(() => {
+    if (!ready || !firstScrollGate || !runtime.current) return;
+    const positionForLanding = () => {
+      const ghost = runtime.current;
+      if (!ghost) return;
+      const intro = document.getElementById("about");
+      const size = ghost.size;
+      const target = {
+        left: (innerWidth - size) / 2,
+        top: ghost.floor - 24,
+        right: (innerWidth + size) / 2,
+        bottom: ghost.floor - 24 + size,
+      };
+      const text = intro?.getBoundingClientRect();
+      const overlapsText = !!text && target.right > text.left && target.left < text.right && target.bottom > text.top - 12 && target.top < text.bottom + 12;
+      const center = innerHeight >= 840 && !overlapsText;
+      ghost.setLandingCenter(center);
+    };
+    positionForLanding();
+    window.addEventListener("resize", positionForLanding);
+    const intro = document.getElementById("about");
+    const observer = intro ? new ResizeObserver(positionForLanding) : undefined;
+    if (intro) observer?.observe(intro);
+    return () => {
+      window.removeEventListener("resize", positionForLanding);
+      observer?.disconnect();
+    };
+  }, [firstScrollGate, ready]);
+  useEffect(() => {
+    if (wasFirstScrollGate.current && !firstScrollGate && runtime.current?.landingCenter) {
+      const ghost = runtime.current;
+      teleportTimers.current.forEach(clearTimeout);
+      setTeleport("collapse");
+      teleportTimers.current = [
+        setTimeout(() => setTeleport("vanish"), 105),
+        setTimeout(() => {
+          ghost?.setLandingCenter(false);
+          setTeleport("reappear");
+        }, 165),
+        setTimeout(() => setTeleport("expand"), 205),
+        setTimeout(() => setTeleport(null), 365),
+      ];
+    }
+    wasFirstScrollGate.current = firstScrollGate;
+  }, [firstScrollGate]);
+  useEffect(() => () => teleportTimers.current.forEach(clearTimeout), []);
+  useEffect(() => {
     if (!view.debug) return;
     const timer = setInterval(() => setDebugTick((t) => t + 1), C.idle.activityCheck);
     return () => clearInterval(timer);
@@ -75,6 +124,7 @@ export default function PortfolioBot() {
           (view.picker ? " picker-open" : "")
         }
         data-sleeping={view.sleeping}
+        data-teleport={teleport || undefined}
         onPointerEnter={() => runtime.current?.hover(true)}
         onPointerLeave={() => {
           if (!runtime.current?.view.dragging) runtime.current?.hover(false);
@@ -167,6 +217,7 @@ export default function PortfolioBot() {
         ref={bubble}
         hidden={!view.bubble}
         className={"ghost-personality-bubble" + (view.bubble?.offer ? " ghost-game-offer" : "")}
+        data-teleport={teleport ? "true" : undefined}
         aria-hidden={view.bubble?.offer ? undefined : true}
       >
         <div className="ghost-bubble-content" key={view.bubble?.start}>

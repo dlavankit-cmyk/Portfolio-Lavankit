@@ -68,6 +68,7 @@ export class GhostRuntime {
   width = 0;
   height = 0;
   floor = 0;
+  landingCenter = false;
   log: GhostEvent[] = [];
   throws = 0;
   lastActivity = 0;
@@ -311,6 +312,12 @@ export class GhostRuntime {
     this.publish();
     this.resume();
   }
+  setLandingCenter(center: boolean) {
+    this.landingCenter = center;
+    this.x = center ? (this.width - this.size) / 2 : this.width - this.size - C.physics.cornerInset;
+    this.y = center ? Math.max(0, this.floor - 24) : this.floor;
+    this.resume();
+  }
   activity(kind: "pointer" | "scroll" | "key", x?: number, y?: number, touch = false) {
     this.lastActivity = this.now();
     if (x !== undefined && y !== undefined) {
@@ -382,6 +389,7 @@ export class GhostRuntime {
     });
   }
   pointerDown(x: number, y: number) {
+    this.landingCenter = false;
     this.activity("pointer", x, y);
     this.down = { x, y, t: this.now() };
     this.samples = [this.down];
@@ -765,21 +773,26 @@ export class GhostRuntime {
         this.x = this.width - this.size - C.physics.cornerInset;
         this.y = floor;
       } else {
-        if (
-          !this.view.hover &&
-          !this.view.picker &&
-          !this.view.sleeping &&
-          !this.down &&
-          !matchMedia("(prefers-reduced-motion: reduce)").matches
-        ) {
-          this.x += this.direction * C.physics.roamSpeed * dt;
-          if (this.x <= left || this.x >= right) {
-            this.x = clamp(this.x, left, right);
-            this.direction *= -1;
-            this.emit("edgeHit");
+        if (this.landingCenter) {
+          this.x = (this.width - this.size) / 2;
+          this.y = Math.max(0, this.floor - 24);
+        } else {
+          if (
+            !this.view.hover &&
+            !this.view.picker &&
+            !this.view.sleeping &&
+            !this.down &&
+            !matchMedia("(prefers-reduced-motion: reduce)").matches
+          ) {
+            this.x += this.direction * C.physics.roamSpeed * dt;
+            if (this.x <= left || this.x >= right) {
+              this.x = clamp(this.x, left, right);
+              this.direction *= -1;
+              this.emit("edgeHit");
+            }
           }
+          this.y += (floor - this.y) * Math.min(1, dt * C.physics.returnSpring);
         }
-        this.y += (floor - this.y) * Math.min(1, dt * C.physics.returnSpring);
       }
     }
     if (this.view.headphones && !this.view.sleeping && !this.view.dragging && now >= this.noteAt) {
