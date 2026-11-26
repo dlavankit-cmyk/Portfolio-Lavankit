@@ -104,16 +104,30 @@ const projects: Project[] = [
  */
 function ProjectCard({ title, description, href, planet, tags }: Project) {
   const [hover, setHover] = useState(false);
+  const [menuVisible, setMenuVisible] = useState(false);
+  const menuCloseTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const className = "relative flex min-h-[244px] cursor-pointer flex-col overflow-hidden rounded-[20px] border border-card-border bg-card px-[19px] pt-[20px] pb-[18px]";
   const openCaseStudy = () => { if (href) window.location.hash = href; };
+  const activate = () => {
+    clearTimeout(menuCloseTimer.current);
+    setHover(true);
+    setMenuVisible(true);
+  };
+  const deactivate = () => {
+    setHover(false);
+    clearTimeout(menuCloseTimer.current);
+    menuCloseTimer.current = setTimeout(() => setMenuVisible(false), 700);
+  };
+  useEffect(() => () => clearTimeout(menuCloseTimer.current), []);
   return (
     <div
       data-fade data-project-reveal data-clover-ledge
       role="link" tabIndex={0} aria-label={`Open case study: ${title}`}
       onClick={openCaseStudy}
       onKeyDown={(event) => { if ((event.key === "Enter" || event.key === " ") && href) { event.preventDefault(); openCaseStudy(); } }}
-      onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
-      onFocus={() => setHover(true)} onBlur={() => setHover(false)}
+      onMouseEnter={activate} onMouseLeave={deactivate}
+      onFocus={activate}
+      onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) deactivate(); }}
       className={`${className} ${hover ? "project-focus-selected" : ""}`}
     >
       <div className="relative z-10 flex w-[68%] max-w-[520px] flex-col gap-[10px]">
@@ -123,11 +137,11 @@ function ProjectCard({ title, description, href, planet, tags }: Project) {
       <div className="relative z-10 mt-auto flex flex-wrap gap-2 pt-5 pr-24">
         {tags.map((tag) => <span key={tag} className="rounded-full border border-line px-2.5 py-1 text-[11px] leading-none text-label">{tag}</span>)}
       </div>
-      <div className="project-card-planet pointer-events-none absolute top-[48px] right-[-116px] h-[309px] w-[340px] max-sm:top-[35px] max-sm:right-[-85px] max-sm:h-[227px] max-sm:w-[250px]">
+      <div className={`project-card-planet pointer-events-none absolute top-[48px] right-[-116px] h-[309px] w-[340px] max-sm:top-[35px] max-sm:right-[-85px] max-sm:h-[227px] max-sm:w-[250px] ${hover ? "project-card-planet-hidden" : ""}`}>
         <PlanetCanvas planet={planet} fast={hover} />
       </div>
-      {hover && <div className="project-focus-menu absolute top-[19px] right-[19px] z-30 flex max-w-[62%] flex-col items-end gap-2" onClick={(event) => event.stopPropagation()}>
-        <p className="text-[12px] font-medium text-label">Show me</p>
+      {menuVisible && <div className={`project-focus-menu absolute top-[19px] right-[19px] z-30 flex max-w-[62%] flex-col items-end gap-2 ${hover ? "" : "is-closing"}`} onClick={(event) => event.stopPropagation()}>
+        <p className="text-[12px] font-medium text-label opacity-65">Show me</p>
         <div className="flex flex-col items-end gap-2">
           <button type="button" className="project-action-chip" onClick={() => {}}>Screens</button>
           <button type="button" className="project-action-chip" onClick={openCaseStudy}>Case Study</button>
