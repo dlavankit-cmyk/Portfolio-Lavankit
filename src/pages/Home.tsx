@@ -137,7 +137,7 @@ function ProjectCard({ title, description, href, planet, tags }: Project) {
       <div className="relative z-10 mt-auto flex flex-wrap gap-2 pt-5 pr-24">
         {tags.map((tag) => <span key={tag} className="rounded-full border border-line px-2.5 py-1 text-[11px] leading-none text-label">{tag}</span>)}
       </div>
-      <div className={`project-card-planet pointer-events-none absolute top-[48px] right-[-116px] h-[309px] w-[340px] max-sm:top-[35px] max-sm:right-[-85px] max-sm:h-[227px] max-sm:w-[250px] ${hover ? "project-card-planet-hidden" : ""}`}>
+      <div className={`project-card-planet pointer-events-none absolute top-[48px] right-[-116px] h-[309px] w-[340px] max-sm:top-[35px] max-sm:right-[-85px] max-sm:h-[227px] max-sm:w-[250px] ${menuVisible ? "project-card-planet-hidden" : ""}`}>
         <PlanetCanvas planet={planet} fast={hover} />
       </div>
       {menuVisible && <div className={`project-focus-menu absolute top-[19px] right-[19px] z-30 flex max-w-[62%] flex-col items-end gap-2 ${hover ? "" : "is-closing"}`} onClick={(event) => event.stopPropagation()}>
