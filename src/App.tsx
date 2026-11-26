@@ -13,7 +13,11 @@ export default function App() {
   // Keep the first-scroll gate for the initial Home visit only. Case-study
   // navigation must not re-hide Projects when the visitor returns.
   const [projectsRevealed, setProjectsRevealed] = useState(() => route !== "home");
-  const revealProjects = useCallback(() => setProjectsRevealed(true), []);
+  const [firstHomeScroll, setFirstHomeScroll] = useState(false);
+  const revealProjects = useCallback(() => {
+    setProjectsRevealed(true);
+    setFirstHomeScroll(true);
+  }, []);
   // The black WebGL intro (index.html + src/intro/boot.ts) plays when a visit
   // starts on the homepage; Home mounts when it begins to fade away.
   const [homeReady, setHomeReady] = useState(() => !window.__introActive);
@@ -64,7 +68,11 @@ export default function App() {
       >
         {page}
       </PageInteractions>
-      <PortfolioBot firstScrollGate={route === "home" && !projectsRevealed} />
+      <PortfolioBot
+        firstScrollGate={route === "home" && !firstHomeScroll}
+        firstScrollTriggered={firstHomeScroll}
+        isHome={route === "home"}
+      />
       <CustomCursor caseStudy={route !== "home"} />
     </>
   );

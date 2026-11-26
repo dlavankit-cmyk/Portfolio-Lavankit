@@ -23,6 +23,7 @@ import {
 } from "./core";
 import type { AccessoryId } from "../accessories";
 import { attachSiteInputs } from "./siteInputs";
+import type { Expression } from "../face/expressions";
 
 export type View = {
   dark: boolean;
@@ -69,6 +70,7 @@ export class GhostRuntime {
   height = 0;
   floor = 0;
   landingCenter = false;
+  private landingWait = false;
   log: GhostEvent[] = [];
   throws = 0;
   lastActivity = 0;
@@ -219,8 +221,8 @@ export class GhostRuntime {
       (this.view.sleeping || this.view.dragging || this.games.active || this.view.picker)
     )
       return;
-    const did = this.speech.react(event, this.context());
-    if (event.mandatory && !did) this.pendingMandatory.push(event);
+    const did = this.landingWait ? false : this.speech.react(event, this.context());
+    if (!this.landingWait && event.mandatory && !did) this.pendingMandatory.push(event);
     if (did && (event.type === "sectionTip" || event.type === "hoverTip")) this.effect("hop");
     const reactions: Partial<Record<EventName, string>> = {
       pickup: "sag",
@@ -317,6 +319,24 @@ export class GhostRuntime {
     this.x = center ? (this.width - this.size) / 2 : this.width - this.size - C.physics.cornerInset;
     this.y = center ? Math.max(0, this.floor - 24) : this.floor;
     this.resume();
+  }
+  setLandingWait(wait: boolean) {
+    this.landingWait = wait;
+    if (wait) {
+      this.speech.bubble = null;
+      this.pendingMandatory = [];
+      this.offerRequested = false;
+      this.view.happy = true;
+    } else this.view.happy = false;
+    this.publish();
+    this.resume();
+  }
+  sayFirstProject() {
+    this.emit("routeEnter", {
+      text: "Check out the first project. It's really good.",
+      chance: 1,
+      force: true,
+    });
   }
   activity(kind: "pointer" | "scroll" | "key", x?: number, y?: number, touch = false) {
     this.lastActivity = this.now();
@@ -540,7 +560,7 @@ export class GhostRuntime {
   }
   offer() {
     const now = this.now();
-    if (this.view.picker || this.view.dragging || this.view.sleeping) return false;
+    if (this.landingWait || this.view.picker || this.view.dragging || this.view.sleeping) return false;
     if (!this.games.offer(now)) return false;
     const did = this.speech.react({ type: "gameOffer", at: now, mandatory: true }, this.context());
     if (!did) this.games.offerUntil = 0;
@@ -665,6 +685,7 @@ export class GhostRuntime {
     this.speech.expire(now);
     if (
       this.pendingMandatory.length &&
+      !this.landingWait &&
       !this.view.picker &&
       now - this.speech.last >= C.speech.gap
     ) {
@@ -695,6 +716,7 @@ export class GhostRuntime {
     }
     if (
       this.offerRequested &&
+      !this.landingWait &&
       !this.down &&
       !this.view.dragging &&
       !this.view.picker &&
@@ -725,6 +747,7 @@ export class GhostRuntime {
       !this.view.sleeping &&
       !this.down &&
       !this.games.active &&
+      !this.landingWait &&
       now - this.lastActivity >= C.idle.sleep
     ) {
       this.view.sleeping = true;
@@ -737,6 +760,7 @@ export class GhostRuntime {
     }
     if (
       !this.offeredAmbient &&
+      !this.landingWait &&
       now - this.born >= C.games.offerAfter &&
       now >= this.speech.nextAmbient
     ) {
@@ -747,7 +771,8 @@ export class GhostRuntime {
       ...(this.view.hat !== "none" ? [this.view.hat] : []),
       ...(this.view.headphones ? ["headphones"] : []),
     ];
-    this.speech.ambient(now, this.context(), worn, now - this.lastActivity >= C.ambient.longIdle);
+    if (!this.landingWait)
+      this.speech.ambient(now, this.context(), worn, now - this.lastActivity >= C.ambient.longIdle);
     if (this.flight) {
       const previousBounces = this.flight.bounces;
       const hit = advanceFlight(this.flight, dt, this.bounds(), now);
@@ -913,6 +938,7 @@ export class GhostRuntime {
       gazeX: this.aim.x,
       gazeY: this.aim.y,
       bubble: this.speech.bubble,
+      expression: this.landingWait ? "happy" as Expression : undefined,
     });
     const party = this.games.active === "party";
     const hop =

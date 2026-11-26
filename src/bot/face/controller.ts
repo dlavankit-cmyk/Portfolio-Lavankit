@@ -2,6 +2,7 @@ import type { GhostEvent, Bubble } from "../personality/core";
 import { FaceModel } from "./model";
 import { GhostPainter, basePose, type Outfit } from "./renderer";
 import { faceConfig as F } from "./config";
+import type { Expression } from "./expressions";
 
 export type RenderInput = {
   dark: boolean;
@@ -18,6 +19,7 @@ export type RenderInput = {
   gazeX: number;
   gazeY: number;
   bubble: Bubble | null;
+  expression?: Expression;
 };
 export class FaceController {
   readonly model = new FaceModel();
@@ -103,6 +105,7 @@ export class FaceController {
       asleep: input.asleep,
       reduced,
       bubble: this.bubble,
+      expression: input.expression,
     });
     // Picker and case-study orientation retain their existing rules.
     let yaw = input.caseStudy

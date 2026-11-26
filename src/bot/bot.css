@@ -10,7 +10,7 @@
 }
 .portfolio-bot[data-teleport] .ghost-body--live {
   transform-origin: center;
-  transition: transform 105ms cubic-bezier(.2,.8,.2,1), opacity 65ms ease, filter 105ms ease;
+  transition: transform 165ms cubic-bezier(.2,.8,.2,1), opacity 105ms ease, filter 165ms ease;
 }
 .portfolio-bot[data-teleport="collapse"] .ghost-body--live,
 .portfolio-bot[data-teleport="vanish"] .ghost-body--live,
