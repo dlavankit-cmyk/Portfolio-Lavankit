@@ -10,7 +10,7 @@
 }
 .portfolio-bot[data-teleport] .ghost-body--live {
   transform-origin: center;
-  transition: transform 165ms cubic-bezier(.2,.8,.2,1), opacity 105ms ease, filter 165ms ease;
+  transition: transform 330ms cubic-bezier(.2,.8,.2,1), opacity 210ms ease, filter 330ms ease;
 }
 .portfolio-bot[data-teleport="collapse"] .ghost-body--live,
 .portfolio-bot[data-teleport="vanish"] .ghost-body--live,
@@ -24,7 +24,7 @@
 .portfolio-bot[data-teleport="expand"] .ghost-body--live { transform: scale(1); opacity: 1; filter: blur(0); }
 .portfolio-bot[data-teleport] .ghost-accessory-target,
 .portfolio-bot[data-teleport] .ghost-accessories { visibility: hidden; }
-.ghost-personality-bubble[data-teleport="true"] { opacity: 0; transition: opacity 80ms ease; }
+.ghost-personality-bubble[data-teleport="true"] { opacity: 0; transition: opacity 160ms ease; }
 @media (max-width: 640px) {
   .portfolio-bot {
     right: 8px;
