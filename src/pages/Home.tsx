@@ -72,7 +72,7 @@ function scrollTo(e: MouseEvent, id: string) {
   scrollToId(id);
 }
 
-type Project = { title: string; description?: string; href?: string; planet: PlanetKind; tags: string[] };
+type Project = { title: string; description?: string; href?: string; id?: string; planet: PlanetKind; tags: string[] };
 
 const projects: Project[] = [
   {
@@ -91,6 +91,7 @@ const projects: Project[] = [
   },
   {
     tags: ["Passion Project", "Vibe Coding"],
+    id: "project-memory-palace",
     title: "Memory Palace",
     description: "Creating a app to help me learn and remember more concepts with the help of Spaced Repetation",
     planet: "mars",
@@ -102,7 +103,7 @@ const projects: Project[] = [
  * spilling past the card edge as in the design. Hovering speeds the planet up;
  * linked cards also show the View cursor and open their case study.
  */
-function ProjectCard({ title, description, href, planet, tags }: Project) {
+function ProjectCard({ title, description, href, id, planet, tags }: Project) {
   const [hover, setHover] = useState(false);
   const [menuVisible, setMenuVisible] = useState(false);
   const menuCloseTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -121,6 +122,7 @@ function ProjectCard({ title, description, href, planet, tags }: Project) {
   useEffect(() => () => clearTimeout(menuCloseTimer.current), []);
   return (
     <div
+      id={id}
       data-fade data-project-reveal data-clover-ledge
       role="link" tabIndex={0} aria-label={`Open case study: ${title}`}
       onClick={openCaseStudy}

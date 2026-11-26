@@ -4,6 +4,7 @@ import {
   Block,
   Body,
   MediaBox,
+  RequestFullProcess,
   BreadcrumbPill,
   Sidebar,
   TextBlock,
@@ -266,6 +267,8 @@ export default function AeSaeCaseStudy({ animateEntrance = true }: { animateEntr
             ))}
           </div>
         </Block>
+
+        <RequestFullProcess />
 
       </main>
     </div>
