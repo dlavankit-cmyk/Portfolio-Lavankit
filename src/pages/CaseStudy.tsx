@@ -126,7 +126,7 @@ export default function CaseStudy({ animateEntrance = true }: { animateEntrance?
         />
 
         <TextMedia
-          heading="And one wrong value could put the whole study on hold, at $8,00,000 a day"
+          heading="And one wrong value could put the whole study on hold, at $800,000 a day"
           body="Every day of delay costs the pharmaceutical sponsor in lost sales and operating costs. A mistyped value triggers a query. A query triggers a correction. A correction delays the study."
           media={<MediaBox image={delayCostImage} alt="Cost of one day of clinical trial delay" />}
           caption={

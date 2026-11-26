@@ -264,25 +264,31 @@ function scrollToId(e: MouseEvent, id: string) {
 }
 
 export function Sidebar({ chapters, active }: { chapters: Chapter[]; active: string | null }) {
-  const sidebarItems = [
-    { label: "Home", href: homeHref },
-    ...chapters.map((chapter) => ({ label: chapter.label, href: `#${chapter.id}` })),
-  ];
+  const [visible, setVisible] = useState(false);
+  const itemCount = chapters.length + 1;
+  useEffect(() => {
+    const update = () => setVisible(window.scrollY > 80);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
   return (
     <nav
       aria-label="Chapters"
-      data-entrance="last"
+      aria-hidden={!visible}
+      inert={!visible}
+      data-sidebar-visible={visible}
       className="fixed top-28 left-[3vw] z-30 hidden w-[15vw] flex-col gap-6 md:flex"
     >
-      <a data-sidebar-item style={{ animationDelay: "0ms" }} href={homeHref} className="text-[13px] text-label transition-[color,translate] duration-200 hover:translate-x-1 hover:text-ink motion-reduce:transition-none motion-reduce:hover:translate-x-0">
+      <a data-sidebar-item style={{ transitionDelay: visible ? "0ms" : `${(itemCount - 1) * 45}ms` }} href={homeHref} className="text-[13px] text-label transition-[color,translate] duration-200 hover:translate-x-1 hover:text-ink motion-reduce:transition-none motion-reduce:hover:translate-x-0">
         ← Home
       </a>
       <ul className="flex flex-col gap-2.5">
-        {chapters.map((c) => (
+        {chapters.map((c, index) => (
           <li key={c.id}>
             <a
               data-sidebar-item
-              style={{ animationDelay: `${sidebarItems.findIndex((item) => item.label === c.label) * 130}ms` }}
+              style={{ transitionDelay: visible ? `${(index + 1) * 45}ms` : `${(itemCount - index - 2) * 45}ms` }}
               href={`#${c.id}`}
               onClick={(e) => scrollToId(e, c.id)}
               aria-current={active === c.id ? "true" : undefined}
@@ -342,7 +348,6 @@ export function BreadcrumbPill({
   const [mounted, setMounted] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
   const items = [
     { label: "Nurse Workflow", href: caseStudyHref },
     { label: "AESA Prediction", href: aeSaeCaseStudyHref },
@@ -383,14 +388,7 @@ export function BreadcrumbPill({
             type="button"
             aria-expanded={open}
             aria-haspopup="menu"
-            onMouseEnter={show}
-            onMouseLeave={() => { closeTimer.current = setTimeout(hide, 180); }}
-            onFocus={show}
-            onClick={show}
-            onBlur={(event) => {
-              const next = event.relatedTarget as Node | null;
-              if (!panelRef.current?.contains(next)) closeTimer.current = setTimeout(hide, 120);
-            }}
+            onClick={() => open ? hide() : show()}
             className="flex min-w-0 items-center gap-1 text-[12px] text-ink"
           >
             <span className="truncate">{current}</span>
@@ -410,16 +408,10 @@ export function BreadcrumbPill({
             onClick={hide}
           />
           <div
-            ref={panelRef}
             role="menu"
             aria-label="Other projects"
             data-open={open}
             className="project-switcher-panel fixed top-[92px] left-1/2 z-50 flex w-[min(360px,calc(100vw-32px))] -translate-x-1/2 flex-col gap-1 rounded-2xl border border-card-border bg-pill/95 p-3 shadow-2xl backdrop-blur-xl"
-            onMouseEnter={show}
-            onMouseLeave={hide}
-            onBlur={(event) => {
-              if (!event.currentTarget.contains(event.relatedTarget as Node | null) && !triggerRef.current?.contains(event.relatedTarget as Node | null)) hide();
-            }}
           >
             <p className="px-3 pb-1 text-[11px] font-medium uppercase tracking-[0.12em] text-label">Other projects</p>
             {items.map((item, index) => (
