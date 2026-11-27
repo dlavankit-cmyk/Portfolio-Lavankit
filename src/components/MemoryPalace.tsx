@@ -5,7 +5,7 @@ import "./memory-palace.css";
 
 // Edit the story here. Optional transparent PNGs live in public/assets/memory-palace/.
 export const palaceHalls = [
-  { title: "Memory Palace", sub: "A concept app for retaining what you learn.", kind: "title", assets: ["statue", "clouds"] },
+  { title: "Memory Palace", sub: "A concept app for retaining what you learn.", kind: "title", assets: ["statue-clouds"] },
   { title: "You forget most of what you learn.", sub: "Research on the forgetting curve suggests most new information fades within days. Books, courses and workshops rarely survive the week.", kind: "forget", assets: [] },
   { title: "Memory fades on a curve.", sub: "Revisit at the right moment and the curve resets higher.", kind: "review", assets: ["arch"] },
   { title: "Explain it. Don't reread it.", sub: "Rereading gives you recognition. Explaining gives you retrieval. The recall box is the most important moment in the product.", kind: "recall", assets: [] },
