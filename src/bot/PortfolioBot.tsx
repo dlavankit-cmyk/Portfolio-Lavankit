@@ -122,15 +122,15 @@ export default function PortfolioBot({
       setTeleport("collapse");
       teleportTimers.current = [
         setTimeout(() => {
-          ghost.moveLandingToSide(400);
+          ghost.moveLandingToSide(250);
           setTeleport("reappear");
-        }, 520),
-        setTimeout(() => setTeleport("expand"), 920),
-        setTimeout(() => setTeleport(null), 1600),
+        }, 370),
+        setTimeout(() => setTeleport("expand"), 620),
+        setTimeout(() => setTeleport(null), 1050),
         setTimeout(() => {
           ghost.setLandingWait(false);
           ghost.sayFirstProject();
-        }, 1900),
+        }, 1300),
       ];
     } else {
       ghost.setLandingWait(false);

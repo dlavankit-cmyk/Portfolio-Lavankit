@@ -10,7 +10,7 @@
 }
 .portfolio-bot[data-teleport] .ghost-body--live {
   transform-origin: center;
-  transition: transform 660ms cubic-bezier(.2,.8,.2,1), opacity 420ms ease, filter 660ms ease;
+  transition: transform 420ms cubic-bezier(.7,0,.3,1), opacity 260ms ease, filter 420ms cubic-bezier(.7,0,.3,1);
 }
 .portfolio-bot[data-teleport="collapse"] .ghost-body--live,
 .portfolio-bot[data-teleport="vanish"] .ghost-body--live,
@@ -19,7 +19,7 @@
   filter: blur(1px);
 }
 .portfolio-bot[data-teleport="collapse"] .ghost-body--live {
-  transition-duration: 500ms;
+  transition-duration: 350ms;
 }
 .portfolio-bot[data-teleport="collapse"] .ghost-body--live,
 .portfolio-bot[data-teleport="reappear"] .ghost-body--live { opacity: .9; }
