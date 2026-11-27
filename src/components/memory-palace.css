@@ -64,7 +64,7 @@ html:has(.palace-dialog[open]) .custom-cursor { visibility:hidden; }html.has-cus
 .memory-project-card.project-focus-selected { border-color:rgb(111 85 50 / .18); box-shadow:0 5px 16px rgb(111 85 50 / .09); }
 
 .memory-title { display:inline-block; min-height:28px; }
-.memory-title[data-editorial="true"] { font-family:'Bodoni Moda',Georgia,serif; font-style:italic; font-size:26px; }
+.memory-title[data-editorial="true"] { font-family:'Bodoni Moda',Georgia,serif; font-style:italic; font-size:inherit; }
 .memory-hover-arch { width:180px; height:210px; object-fit:contain; object-position:right bottom; opacity:0; transform:translateY(5px); transition:opacity 420ms ease,transform 500ms cubic-bezier(.22,1,.36,1); }
 .memory-project-card.project-focus-selected .memory-hover-arch { opacity:1; transform:translateY(0); }
 .memory-project-card.project-focus-selected .project-card-planet { opacity:0; visibility:hidden; filter:none; }
