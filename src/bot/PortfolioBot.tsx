@@ -70,7 +70,10 @@ export default function PortfolioBot({
       runtime.current = null;
       r.destroy();
     };
-  }, [ready, firstScrollGate]);
+  // Keep the runtime alive as the first-scroll gate opens. Recreating it here
+  // cancels the center-to-side teleport before its animation can run.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
   useEffect(() => {
     if (!ready || !firstScrollGate || !runtime.current) return;
     const positionForLanding = () => {
