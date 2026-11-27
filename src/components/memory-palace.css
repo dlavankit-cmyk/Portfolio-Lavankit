@@ -1,11 +1,11 @@
 @import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@1,400&display=swap');
-.palace-dialog { position:fixed; inset:0; width:95vw; max-width:95vw; height:95dvh; max-height:95dvh; margin:auto; padding:0; border:0; border-radius:28px; background:#EDE5D4; color:#6F5532; overflow:hidden; box-shadow:0 20px 70px rgb(111 85 50 / .12); }
+.palace-dialog { position:fixed; inset:0; width:86vw; max-width:1200px; height:86dvh; max-height:86dvh; margin:auto; padding:0; border:0; border-radius:28px; background:#EDE5D4; color:#6F5532; overflow:hidden; box-shadow:0 20px 70px rgb(111 85 50 / .12); }
 .palace-dialog::backdrop { background:rgb(224 213 189 / 0); backdrop-filter:blur(0); transition:background 200ms,backdrop-filter 200ms; }
-.palace-dialog[data-visible="true"]::backdrop { background:rgb(224 213 189 / .65); backdrop-filter:blur(14px); }
+.palace-dialog[data-visible="true"]::backdrop { background:rgb(0 0 0 / .28); backdrop-filter:blur(5px); }
 .palace-shell { width:100%; height:100%; display:flex; flex-direction:column; justify-content:center; opacity:0; transform:scale(.96); transition:opacity 350ms,transform 350ms cubic-bezier(.22,1,.36,1); }
 .palace-dialog[data-visible="true"] .palace-shell { opacity:1; transform:scale(1); }
 .palace-x { position:absolute; top:16px; right:24px; border:0; background:none; font:300 34px/1 Arial; z-index:2; width:40px; height:40px; }
-.palace-rail { --palace-drift:0px; position:relative; display:flex; align-items:center; gap:24px; overflow-x:auto; overflow-y:hidden; padding:20px calc((100% - var(--hall-width))/2); flex:none; scrollbar-width:none; scroll-snap-type:x mandatory; overscroll-behavior-x:contain; touch-action:pan-x; --hall-width:min(360px,calc((95dvh - 150px)*9/19),calc(95vw - 64px)); }
+.palace-rail { --palace-drift:0px; position:relative; display:flex; align-items:center; gap:24px; overflow-x:auto; overflow-y:hidden; padding:20px calc((100% - var(--hall-width))/2); flex:none; scrollbar-width:none; scroll-snap-type:x mandatory; overscroll-behavior-x:contain; touch-action:pan-x; --hall-width:min(360px,calc((86dvh - 100px)*9/19),calc(86vw - 48px)); }
 .palace-rail::-webkit-scrollbar { display:none; }
 .palace-rail[data-dragging="true"] { scroll-snap-type:none; user-select:none; }
 .palace-card { flex:0 0 var(--hall-width); width:var(--hall-width); aspect-ratio:9/19; box-sizing:border-box; position:relative; overflow:hidden; border-radius:40px; background:#E0D5BD; box-shadow:0 14px 45px rgb(111 85 50 / .12); scroll-snap-align:center; transform:scale(.85); opacity:.6; transition:transform 350ms cubic-bezier(.22,1,.36,1),opacity 350ms; }
@@ -43,3 +43,20 @@ html:has(.palace-dialog[open]) .custom-cursor { visibility:hidden; }html.has-cus
 .palace-art-arch { right:-5%; bottom:0; width:105%; height:48%; }
 .palace-art-head { right:-9%; bottom:-3%; width:95%; height:47%; }
 .palace-x { border-radius:50%; background:rgb(224 213 189 / .7); font-weight:200; }
+
+/* A bounded overlay leaves the homepage visible around all four edges. */
+.palace-dialog { opacity:0; transition:opacity 300ms ease; }
+.palace-dialog[data-visible="true"] { opacity:1; }
+.palace-card { filter:blur(5px); transition:transform 350ms cubic-bezier(.22,1,.36,1),opacity 350ms,filter 350ms; }
+.palace-card[data-active="true"] { filter:blur(0); }
+.palace-recall { border:0; padding:0; border-radius:0; background:none; }
+.palace-progress button { padding:8px 0; }
+.palace-progress span { margin-bottom:0; }
+.memory-project-card { transition:background-color 350ms,border-color 350ms; }
+.memory-project-card.project-focus-selected { background:#E0D5BD; border-color:#C4B596; }
+.memory-project-card.project-focus-selected .text-ink { color:#6F5532; }
+.memory-project-card.project-focus-selected .text-body,.memory-project-card.project-focus-selected .text-label,.memory-project-card .project-focus-menu { color:#8B704C; }
+.memory-project-card.project-focus-selected .relative>p:first-child { font-family:'Bodoni Moda',Georgia,serif; font-style:italic; font-size:26px; }
+.memory-project-card .project-action-chip { background:#E0D5BD; color:#6F5532; border-color:#BFA986; }
+@media(max-width:600px) { .palace-dialog { width:90vw; height:86dvh; } .palace-rail { --hall-width:min(360px,calc((86dvh - 100px)*9/19),calc(90vw - 48px)); } }
+@media(prefers-reduced-motion:reduce) { .palace-card { transition:opacity 200ms; } }

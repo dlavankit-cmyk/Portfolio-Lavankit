@@ -121,7 +121,7 @@ function ProjectCard({ title, description, href, id, planet, tags }: Project) {
     setMenuVisible(true);
   };
   const deactivate = () => {
-    if (screensOpen) return;
+    if (screensOpen || palaceOpen) return;
     setHover(false);
     clearTimeout(menuCloseTimer.current);
     menuCloseTimer.current = setTimeout(() => setMenuVisible(false), 700);
@@ -131,13 +131,13 @@ function ProjectCard({ title, description, href, id, planet, tags }: Project) {
     <div
       id={id}
       data-fade data-project-reveal data-clover-ledge
-      role="link" tabIndex={0} aria-label={`Open case study: ${title}`}
+      role={title === "Memory Palace" ? "button" : "link"} tabIndex={0} aria-haspopup={title === "Memory Palace" ? "dialog" : undefined} aria-label={title === "Memory Palace" ? "Open Memory Palace concept" : `Open case study: ${title}`}
       onClick={openCaseStudy}
       onKeyDown={(event) => { if (event.target !== event.currentTarget) return; if ((event.key === "Enter" || event.key === " ") && (href || title === "Memory Palace")) { event.preventDefault(); openCaseStudy(); } }}
       onMouseEnter={activate} onMouseLeave={deactivate}
       onFocus={activate}
       onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) deactivate(); }}
-      className={`${className} ${hover ? "project-focus-selected" : ""}`}
+      className={`${className} ${title === "Memory Palace" ? "memory-project-card" : ""} ${hover ? "project-focus-selected" : ""}`}
     >
       <div className="relative z-10 flex w-[68%] max-w-[520px] flex-col gap-[10px]">
         <p className="text-[17px] leading-[28px] text-ink">{title}</p>
@@ -152,12 +152,14 @@ function ProjectCard({ title, description, href, id, planet, tags }: Project) {
       {title === "Memory Palace" && <MemoryPalace open={palaceOpen} onClose={() => setPalaceOpen(false)} />}
       {screenVideos && <ProjectScreens open={screensOpen} onClose={() => setScreensOpen(false)} videos={screenVideos} />}
       {menuVisible && <div className={`project-focus-menu absolute top-[19px] right-[19px] z-30 flex max-w-[62%] flex-col items-end gap-2 ${hover ? "" : "is-closing"}`} onClick={(event) => event.stopPropagation()}>
+        {title === "Memory Palace" ? <div className="flex flex-col items-end gap-2"><button type="button" className="project-action-chip" onClick={() => setPalaceOpen(true)}>Concept</button><p className="text-[12px] italic">App will launch soon</p></div> : <>
         <p className="text-[12px] font-medium text-label opacity-65">Show me</p>
         <div className="flex flex-col items-end gap-2">
           <button type="button" className="project-action-chip disabled:cursor-not-allowed disabled:opacity-40" disabled={!screenVideos?.length} aria-haspopup="dialog" onClick={() => setScreensOpen(true)}>Screens</button>
           <button type="button" className="project-action-chip" onClick={openCaseStudy}>Case Study</button>
           <button type="button" className="project-action-chip" onClick={() => {}}>See Process</button>
         </div>
+        </>}
       </div>}
     </div>
   );
