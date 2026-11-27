@@ -1,3 +1,5 @@
+import { ProjectScreens } from "../components/ProjectScreens";
+import { projectScreens } from "../content/projectScreens";
 import { ghostLines } from "../bot/personality/ghostLines";
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { Mouse } from "lucide-react";
@@ -104,6 +106,8 @@ const projects: Project[] = [
  * linked cards also show the View cursor and open their case study.
  */
 function ProjectCard({ title, description, href, id, planet, tags }: Project) {
+  const [screensOpen, setScreensOpen] = useState(false);
+  const screenVideos = href ? projectScreens[href] : undefined;
   const [hover, setHover] = useState(false);
   const [menuVisible, setMenuVisible] = useState(false);
   const menuCloseTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -115,6 +119,7 @@ function ProjectCard({ title, description, href, id, planet, tags }: Project) {
     setMenuVisible(true);
   };
   const deactivate = () => {
+    if (screensOpen) return;
     setHover(false);
     clearTimeout(menuCloseTimer.current);
     menuCloseTimer.current = setTimeout(() => setMenuVisible(false), 700);
@@ -126,7 +131,7 @@ function ProjectCard({ title, description, href, id, planet, tags }: Project) {
       data-fade data-project-reveal data-clover-ledge
       role="link" tabIndex={0} aria-label={`Open case study: ${title}`}
       onClick={openCaseStudy}
-      onKeyDown={(event) => { if ((event.key === "Enter" || event.key === " ") && href) { event.preventDefault(); openCaseStudy(); } }}
+      onKeyDown={(event) => { if (event.target !== event.currentTarget) return; if ((event.key === "Enter" || event.key === " ") && href) { event.preventDefault(); openCaseStudy(); } }}
       onMouseEnter={activate} onMouseLeave={deactivate}
       onFocus={activate}
       onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) deactivate(); }}
@@ -142,10 +147,11 @@ function ProjectCard({ title, description, href, id, planet, tags }: Project) {
       <div className={`project-card-planet pointer-events-none absolute top-[48px] right-[-116px] h-[309px] w-[340px] max-sm:top-[35px] max-sm:right-[-85px] max-sm:h-[227px] max-sm:w-[250px] ${menuVisible ? "project-card-planet-hidden" : ""}`}>
         <PlanetCanvas planet={planet} fast={hover} />
       </div>
+      {screenVideos && <ProjectScreens open={screensOpen} onClose={() => setScreensOpen(false)} videos={screenVideos} />}
       {menuVisible && <div className={`project-focus-menu absolute top-[19px] right-[19px] z-30 flex max-w-[62%] flex-col items-end gap-2 ${hover ? "" : "is-closing"}`} onClick={(event) => event.stopPropagation()}>
         <p className="text-[12px] font-medium text-label opacity-65">Show me</p>
         <div className="flex flex-col items-end gap-2">
-          <button type="button" className="project-action-chip" onClick={() => {}}>Screens</button>
+          <button type="button" className="project-action-chip disabled:cursor-not-allowed disabled:opacity-40" disabled={!screenVideos?.length} aria-haspopup="dialog" onClick={() => setScreensOpen(true)}>Screens</button>
           <button type="button" className="project-action-chip" onClick={openCaseStudy}>Case Study</button>
           <button type="button" className="project-action-chip" onClick={() => {}}>See Process</button>
         </div>
