@@ -118,17 +118,16 @@ export default function PortfolioBot({
     if (previousGate.current && firstScrollTriggered && ghost.landingCenter) {
       setTeleport("collapse");
       teleportTimers.current = [
-        setTimeout(() => setTeleport("vanish"), 660),
         setTimeout(() => {
-          ghost.setLandingCenter(false);
+          ghost.moveLandingToSide(1600);
           setTeleport("reappear");
-        }, 1060),
-        setTimeout(() => setTeleport("expand"), 1340),
-        setTimeout(() => setTeleport(null), 2220),
+        }, 1320),
+        setTimeout(() => setTeleport("expand"), 2920),
+        setTimeout(() => setTeleport(null), 3700),
         setTimeout(() => {
           ghost.setLandingWait(false);
           ghost.sayFirstProject();
-        }, 2440),
+        }, 4100),
       ];
     } else {
       ghost.setLandingWait(false);

@@ -71,6 +71,7 @@ export class GhostRuntime {
   floor = 0;
   landingCenter = false;
   private landingWait = false;
+  private landingMove: { fromX: number; fromY: number; startedAt: number; duration: number } | null = null;
   log: GhostEvent[] = [];
   throws = 0;
   lastActivity = 0;
@@ -316,8 +317,19 @@ export class GhostRuntime {
   }
   setLandingCenter(center: boolean) {
     this.landingCenter = center;
+    this.landingMove = null;
     this.x = center ? (this.width - this.size) / 2 : this.width - this.size - C.physics.cornerInset;
     this.y = center ? Math.max(0, this.floor - 24) : this.floor;
+    this.resume();
+  }
+  moveLandingToSide(duration: number) {
+    this.landingCenter = false;
+    this.landingMove = {
+      fromX: this.x,
+      fromY: this.y,
+      startedAt: this.now(),
+      duration: Math.max(1, duration),
+    };
     this.resume();
   }
   setLandingWait(wait: boolean) {
@@ -410,6 +422,7 @@ export class GhostRuntime {
   }
   pointerDown(x: number, y: number) {
     this.landingCenter = false;
+    this.landingMove = null;
     this.activity("pointer", x, y);
     this.down = { x, y, t: this.now() };
     this.samples = [this.down];
@@ -797,6 +810,13 @@ export class GhostRuntime {
       if (this.caseStudy) {
         this.x = this.width - this.size - C.physics.cornerInset;
         this.y = floor;
+      } else if (this.landingMove) {
+        const progress = clamp((now - this.landingMove.startedAt) / this.landingMove.duration, 0, 1);
+        const eased = progress * progress * (3 - 2 * progress);
+        const targetX = this.width - this.size - C.physics.cornerInset;
+        this.x = this.landingMove.fromX + (targetX - this.landingMove.fromX) * eased;
+        this.y = this.landingMove.fromY + (floor - this.landingMove.fromY) * eased;
+        if (progress >= 1) this.landingMove = null;
       } else {
         if (this.landingCenter) {
           this.x = (this.width - this.size) / 2;
@@ -835,6 +855,7 @@ export class GhostRuntime {
     const floor = this.perch?.top ?? this.floor;
     const moving =
       (this.face && !matchMedia("(prefers-reduced-motion: reduce)").matches) ||
+      this.landingMove ||
       this.flight ||
       this.games.active ||
       this.view.dragging ||
