@@ -40,3 +40,21 @@
 .screens-stage[data-changing="true"] { opacity: 0; filter: blur(7px); transform: translateY(5px); }
 @media (max-width: 640px) { .screens-dialog { width: 92vw; height: 80dvh; } .screens-stage { margin: 0 12px 12px; } }
 @media (prefers-reduced-motion: reduce) { .screens-panel, .screens-stage, .screens-dialog::backdrop { transition: none; filter: none; transform: none; } }
+
+/* A modal lives in the browser top layer, so its cursor must live there too. */
+html:has(.screens-dialog[open]) .custom-cursor { visibility: hidden; }
+html:has(.screens-dialog[open]) .screens-dialog .screens-cursor { visibility: visible; }
+.screens-dialog::backdrop { cursor: auto !important; }
+.screens-previews { flex: none; min-width: 0; padding: 0 20px 16px; }
+.screens-preview-strip { display: flex; gap: 12px; overflow-x: auto; padding: 3px 3px 8px; }
+.screens-preview { flex: 0 0 130px; padding: 0; border: 0; background: transparent; text-align: left; color: var(--label); }
+.screens-preview-image { position: relative; display: block; aspect-ratio: 16/9; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--box); opacity: .65; transition: opacity 220ms ease, border-color 220ms ease; }
+.screens-preview-image img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.screens-preview[aria-pressed="true"] .screens-preview-image { border-color: var(--accent); opacity: 1; box-shadow: 0 0 0 1px var(--accent); }
+.screens-preview:hover .screens-preview-image, .screens-preview:focus-visible .screens-preview-image { opacity: 1; }
+.screens-preview:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+.screens-preview-title { display: block; margin-top: 6px; font-size: 12px; line-height: 1.4; color: var(--label); }
+.screens-preview-play { position: absolute; right: 6px; bottom: 6px; padding: 3px; box-sizing: content-box; border-radius: 50%; color: white; background: rgb(0 0 0 / .5); }
+.screens-stage { margin-top: 16px; margin-bottom: 12px; }
+@media (max-width: 640px) { .screens-previews { padding: 0 12px 12px; } .screens-preview { flex-basis: 112px; } }
+@media (prefers-reduced-motion: reduce) { .screens-preview-image { transition: none; } }
