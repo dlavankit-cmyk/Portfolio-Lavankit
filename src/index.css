@@ -454,3 +454,8 @@ html.has-custom-cursor * {
   .hover-photo-gallery, .hover-photo-gallery > *, .hover-photo-card { transition: none; }
   .hover-photo-gallery > * { translate: none; filter: none; }
 }
+
+/* Gentle shared project hover elevation, also available to keyboard users. */
+[data-project-reveal] { transition:box-shadow 250ms ease,border-color 250ms ease,background-color 350ms ease; }
+[data-project-reveal].project-focus-selected { border-color:color-mix(in srgb, var(--ink) 12%, transparent); box-shadow:0 5px 16px rgb(0 0 0 / .06); }
+.dark [data-project-reveal].project-focus-selected { border-color:rgb(255 255 255 / .13); box-shadow:0 5px 18px rgb(0 0 0 / .2); }

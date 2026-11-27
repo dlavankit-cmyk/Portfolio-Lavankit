@@ -82,7 +82,7 @@ export function MemoryPalace({ open, onClose }: { open: boolean; onClose: () => 
         {palaceHalls.map((hall, i) => <article key={hall.title} className={`palace-card palace-${hall.kind}`} data-active={active === i} aria-label={`Hall ${i + 1}: ${hall.title}`} onClick={() => { if (suppressClick.current) { suppressClick.current = false; return; } if (active !== i) go(i); }}>
           <div className="palace-copy"><h3>{hall.title}</h3><p>{hall.sub}</p></div>
           {(hall.kind === "forget" || hall.kind === "review") && <Curve review={hall.kind === "review"} active={active === i} />}
-          {hall.kind === "recall" && <div className="palace-recall"><span>In your own words</span><p>{typed ? sample.slice(0, typed) : " "}<b aria-hidden="true" /></p></div>}
+          {hall.kind === "recall" && <div className="palace-recall-box"><span>In your own words</span><p>{typed ? sample.slice(0, typed) : " "}<b aria-hidden="true" /></p></div>}
           {hall.assets.map(name => <Illustration key={name} name={name} />)}
           {hall.chip && <div className="palace-ending"><span>{hall.chip}</span></div>}
         </article>)}
