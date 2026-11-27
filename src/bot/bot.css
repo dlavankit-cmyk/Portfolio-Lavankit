@@ -18,6 +18,9 @@
   transform: scale(.055);
   filter: blur(1px);
 }
+.portfolio-bot[data-teleport="collapse"] .ghost-body--live {
+  transition-duration: 500ms;
+}
 .portfolio-bot[data-teleport="collapse"] .ghost-body--live,
 .portfolio-bot[data-teleport="reappear"] .ghost-body--live { opacity: .9; }
 .portfolio-bot[data-teleport="vanish"] .ghost-body--live { opacity: 0; }

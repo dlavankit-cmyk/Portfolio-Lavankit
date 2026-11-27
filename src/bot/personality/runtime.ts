@@ -812,7 +812,9 @@ export class GhostRuntime {
         this.y = floor;
       } else if (this.landingMove) {
         const progress = clamp((now - this.landingMove.startedAt) / this.landingMove.duration, 0, 1);
-        const eased = progress * progress * (3 - 2 * progress);
+        const eased = progress < 0.5
+          ? 16 * progress * progress * progress * progress * progress
+          : 1 - Math.pow(-2 * progress + 2, 5) / 2;
         const targetX = this.width - this.size - C.physics.cornerInset;
         this.x = this.landingMove.fromX + (targetX - this.landingMove.fromX) * eased;
         this.y = this.landingMove.fromY + (floor - this.landingMove.fromY) * eased;
