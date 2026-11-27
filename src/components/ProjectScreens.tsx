@@ -4,12 +4,15 @@ import { Play, X } from "lucide-react";
 import type { ScreenVideo } from "../content/projectScreens";
 import { lockSmoothScroll, unlockSmoothScroll } from "../smoothScroll";
 import "./project-screens.css";
+import { VideoControls } from "./MediaAsset";
 
 export function ProjectScreens({ open, onClose, videos }: {
   open: boolean; onClose: () => void; videos: ScreenVideo[];
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const player = useRef<HTMLVideoElement>(null);
+  const [paused, setPaused] = useState(true);
+  const [progress, setProgress] = useState(0);
   const [visible, setVisible] = useState(false);
   const [selected, setSelected] = useState(0);
   const [playing, setPlaying] = useState(0);
@@ -27,7 +30,7 @@ export function ProjectScreens({ open, onClose, videos }: {
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     lockSmoothScroll();
-    setSelected(0); setPlaying(0); setFailed(false); setChanging(false); setMounted(true);
+    setProgress(0); setPaused(true); setSelected(0); setPlaying(0); setFailed(false); setChanging(false); setMounted(true);
     el.showModal();
     let second = 0;
     const first = requestAnimationFrame(() => { second = requestAnimationFrame(() => setVisible(true)); });
@@ -50,7 +53,7 @@ export function ProjectScreens({ open, onClose, videos }: {
     if (selected === playing) { setChanging(false); return; }
     setChanging(true);
     player.current?.pause();
-    const timer = setTimeout(() => { setFailed(false); setPlaying(selected); setChanging(false); }, reduceMotion() ? 0 : 200);
+    const timer = setTimeout(() => { setFailed(false); setProgress(0); setPaused(true); setPlaying(selected); setChanging(false); }, reduceMotion() ? 0 : 200);
     return () => clearTimeout(timer);
   }, [selected, playing]);
 
@@ -83,7 +86,11 @@ export function ProjectScreens({ open, onClose, videos }: {
           <button type="button" autoFocus onClick={close} aria-label="Close UI screens" className="grid size-9 place-items-center rounded-full text-label hover:bg-box hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"><X size={20} /></button>
         </header>
         <div className="screens-stage" data-changing={changing}>
-          {mounted && current && <video key={current.src} ref={player} src={current.src} aria-label={current.title} controls autoPlay muted playsInline preload="metadata" onError={() => setFailed(true)} className="size-full object-contain" />}
+          {mounted && current && <video key={current.src} ref={player} src={current.src} aria-label={current.title} autoPlay muted playsInline preload="metadata" onPlay={() => setPaused(false)} onPause={() => setPaused(true)} onEnded={() => setPaused(true)} onTimeUpdate={(e) => { const v = e.currentTarget; setProgress(Number.isFinite(v.duration) && v.duration > 0 ? v.currentTime / v.duration : 0); }} onError={() => setFailed(true)} className="size-full object-contain" />}
+          {mounted && !failed && <>
+            <VideoControls videoRef={player} paused={paused} onPausedChange={setPaused} showRestart={false} />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[2px] bg-white/20"><div className="h-full bg-white/80 transition-[width] duration-100" style={{ width: `${Math.max(0, Math.min(1, progress)) * 100}%` }} /></div>
+          </>}
           {failed && <p role="alert" className="absolute inset-0 grid place-content-center gap-3 bg-card p-5 text-center text-[14px] text-body">This video could not load.<button type="button" className="underline" onClick={() => { setFailed(false); player.current?.load(); }}>Try again</button></p>}
         </div>
         <footer className="screens-previews">

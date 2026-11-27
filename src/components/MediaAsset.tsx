@@ -4,13 +4,15 @@ import { createPortal } from "react-dom";
 
 type MediaType = "image" | "video";
 
-function VideoControls({
+export function VideoControls({
   videoRef,
   paused,
   onPausedChange,
+  showRestart = true,
 }: {
   videoRef: React.RefObject<HTMLVideoElement | null>;
   paused: boolean;
+  showRestart?: boolean;
   onPausedChange: (paused: boolean) => void;
 }) {
   const stop = (event: MouseEvent) => event.stopPropagation();
@@ -50,9 +52,9 @@ function VideoControls({
       <button type="button" aria-label={paused ? "Play video" : "Pause video"} onClick={toggle} className={`${button} top-3 right-3`}>
         {paused ? <Play size={14} fill="currentColor" /> : <Pause size={14} fill="currentColor" />}
       </button>
-      <button type="button" aria-label="Restart video" onClick={restart} className={`${button} right-3 bottom-3`}>
+      {showRestart && <button type="button" aria-label="Restart video" onClick={restart} className={`${button} right-3 bottom-3`}>
         <RotateCcw size={15} />
-      </button>
+      </button>}
     </>
   );
 }
