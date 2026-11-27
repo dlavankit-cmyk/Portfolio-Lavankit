@@ -1,0 +1,39 @@
+@import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@1,400&display=swap');
+.palace-dialog { position:fixed; inset:0; width:100vw; max-width:none; height:100dvh; max-height:none; margin:0; padding:0; border:0; background:transparent; color:#6F5532; overflow:hidden; }
+.palace-dialog::backdrop { background:rgb(224 213 189 / 0); backdrop-filter:blur(0); transition:background 200ms,backdrop-filter 200ms; }
+.palace-dialog[data-visible="true"]::backdrop { background:rgb(224 213 189 / .65); backdrop-filter:blur(14px); }
+.palace-shell { width:100%; height:100%; display:flex; flex-direction:column; justify-content:center; opacity:0; transform:scale(.96); transition:opacity 350ms,transform 350ms cubic-bezier(.22,1,.36,1); }
+.palace-dialog[data-visible="true"] .palace-shell { opacity:1; transform:scale(1); }
+.palace-x { position:absolute; top:16px; right:24px; border:0; background:none; font:300 34px/1 Arial; z-index:2; width:40px; height:40px; }
+.palace-rail { --palace-drift:0px; position:relative; display:flex; align-items:center; gap:24px; overflow-x:auto; overflow-y:hidden; padding:20px calc((100% - var(--hall-width))/2); flex:none; scrollbar-width:none; scroll-snap-type:x mandatory; overscroll-behavior-x:contain; touch-action:pan-x; --hall-width:min(360px,calc((100dvh - 145px)*9/19),calc(100vw - 64px)); }
+.palace-rail::-webkit-scrollbar { display:none; }
+.palace-rail[data-dragging="true"] { scroll-snap-type:none; user-select:none; }
+.palace-card { flex:0 0 var(--hall-width); width:var(--hall-width); aspect-ratio:9/19; box-sizing:border-box; position:relative; overflow:hidden; border-radius:40px; background:#E0D5BD; box-shadow:0 14px 45px rgb(111 85 50 / .12); scroll-snap-align:center; transform:scale(.85); opacity:.6; transition:transform 350ms cubic-bezier(.22,1,.36,1),opacity 350ms; }
+.palace-card[data-active="true"] { transform:scale(1); opacity:1; }
+.palace-copy { position:relative; z-index:2; padding:12% 7% 0; }
+.palace-copy h3 { font-family:'Bodoni Moda',Georgia,serif; font-size:clamp(36px,4vw,52px); font-weight:400; font-style:italic; line-height:1.05; letter-spacing:-.035em; margin:0 0 20px; }
+.palace-copy p { font-family:'Helvetica Neue',Inter,Arial,sans-serif; font-style:italic; font-weight:300; font-size:18px; line-height:1.4; color:#A88A62; margin:0; }
+.palace-title .palace-copy { padding-top:36%; text-align:center; }
+.palace-title h3 { font-size:clamp(48px,5vw,64px); }
+.palace-title .palace-copy p { font-size:18px; }
+.palace-card[data-active="true"] .palace-copy h3 { animation:palace-up 350ms both; }
+.palace-card[data-active="true"] .palace-copy p { animation:palace-up 350ms 60ms both; }
+@keyframes palace-up { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+.palace-art { position:absolute; bottom:-2%; width:85%; height:46%; transform:translateX(var(--palace-drift)); transition:transform 350ms; pointer-events:none; }
+.palace-art img { width:100%; height:100%; object-fit:contain; object-position:bottom; }
+.palace-art-statue { left:-12%; z-index:1; }.palace-art-clouds { right:-16%; width:110%; height:38%; }.palace-art-arch { right:-6%; width:105%; height:49%; }.palace-art-head { right:-15%; width:95%; height:45%; }
+.palace-placeholder { width:100%; height:100%; background:radial-gradient(ellipse at 50% 90%,rgb(168 138 98 / .20),rgb(168 138 98 / .03) 65%,transparent 75%); border-radius:50% 50% 0 0; }
+.palace-card[data-active="true"] .palace-art img,.palace-card[data-active="true"] .palace-placeholder { animation:palace-up 600ms 120ms both; }
+.palace-curve { position:relative; z-index:2; display:block; width:84%; height:auto; margin:9% auto 0; }
+.palace-review .palace-curve { margin-top:6%; }
+.palace-card[data-active="true"] .palace-curve-line { stroke-dasharray:1; animation:palace-draw 900ms ease-out both; }
+@keyframes palace-draw { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+.palace-recall { margin:12% 7%; padding:20px 16px; border:1px solid rgb(111 85 50 / .2); border-radius:12px; font:italic 18px/1.5 'Helvetica Neue',Arial,sans-serif; }
+.palace-recall span { font-size:12px; color:#A88A62; }.palace-recall p { min-height:110px; margin:12px 0 0; }.palace-recall b { display:inline-block; width:1px; height:1em; background:#6F5532; animation:palace-caret 1s steps(1) infinite; }
+@keyframes palace-caret { 50% { opacity:0; } }
+.palace-ending { position:absolute; z-index:3; bottom:4%; left:7%; right:7%; font:12px/1.4 Arial,sans-serif; }.palace-ending>span { background:rgb(224 213 189 / .88); padding:7px 10px; border-radius:20px; }.palace-ending>div { display:flex; gap:8px; margin-top:18px; }.palace-ending button { border:1px solid rgb(111 85 50 / .35); background:#E0D5BD; border-radius:20px; padding:9px 14px; }
+.palace-nav { display:flex; justify-content:center; align-items:center; gap:18px; padding:12px 16px; font:12px/1.5 Arial,sans-serif; }.palace-nav>button { border:0; background:none; font-size:24px; }.palace-nav button:disabled { opacity:.25; }.palace-progress { display:flex; gap:12px; }.palace-progress button { padding:0; border:0; background:none; color:#6F5532; opacity:.5; }.palace-progress button[aria-current] { opacity:1; }.palace-progress span { display:block; width:40px; height:2px; margin-bottom:7px; background:currentColor; }
+.palace-dialog button { cursor:pointer; color:inherit; }.palace-dialog button:focus-visible { outline:2px solid #6F5532; outline-offset:4px; }.palace-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+html:has(.palace-dialog[open]) .custom-cursor { visibility:hidden; }html.has-custom-cursor .palace-dialog,html.has-custom-cursor .palace-dialog * { cursor:auto!important; }html.has-custom-cursor .palace-dialog button { cursor:pointer!important; }
+@media(max-width:600px) { .palace-rail { gap:64px; }.palace-copy h3 { font-size:36px; }.palace-title h3 { font-size:52px; }.palace-progress { gap:8px; }.palace-progress span { width:34px; }.palace-nav { gap:10px; }.palace-x { top:8px; right:10px; } }
+@media(prefers-reduced-motion:reduce) { .palace-dialog * { animation:none!important; }.palace-art { transform:none; }.palace-shell,.palace-card { transition:opacity 200ms; } }

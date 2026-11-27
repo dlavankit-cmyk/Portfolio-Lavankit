@@ -1,3 +1,4 @@
+import { MemoryPalace } from "../components/MemoryPalace";
 import { ProjectScreens } from "../components/ProjectScreens";
 import { projectScreens } from "../content/projectScreens";
 import { ghostLines } from "../bot/personality/ghostLines";
@@ -106,13 +107,14 @@ const projects: Project[] = [
  * linked cards also show the View cursor and open their case study.
  */
 function ProjectCard({ title, description, href, id, planet, tags }: Project) {
+  const [palaceOpen, setPalaceOpen] = useState(false);
   const [screensOpen, setScreensOpen] = useState(false);
   const screenVideos = href ? projectScreens[href] : undefined;
   const [hover, setHover] = useState(false);
   const [menuVisible, setMenuVisible] = useState(false);
   const menuCloseTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const className = "relative flex min-h-[244px] cursor-pointer flex-col overflow-hidden rounded-[20px] border border-card-border bg-card px-[19px] pt-[20px] pb-[18px]";
-  const openCaseStudy = () => { if (href) window.location.hash = href; };
+  const openCaseStudy = () => { if (title === "Memory Palace") setPalaceOpen(true); else if (href) window.location.hash = href; };
   const activate = () => {
     clearTimeout(menuCloseTimer.current);
     setHover(true);
@@ -131,7 +133,7 @@ function ProjectCard({ title, description, href, id, planet, tags }: Project) {
       data-fade data-project-reveal data-clover-ledge
       role="link" tabIndex={0} aria-label={`Open case study: ${title}`}
       onClick={openCaseStudy}
-      onKeyDown={(event) => { if (event.target !== event.currentTarget) return; if ((event.key === "Enter" || event.key === " ") && href) { event.preventDefault(); openCaseStudy(); } }}
+      onKeyDown={(event) => { if (event.target !== event.currentTarget) return; if ((event.key === "Enter" || event.key === " ") && (href || title === "Memory Palace")) { event.preventDefault(); openCaseStudy(); } }}
       onMouseEnter={activate} onMouseLeave={deactivate}
       onFocus={activate}
       onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) deactivate(); }}
@@ -147,6 +149,7 @@ function ProjectCard({ title, description, href, id, planet, tags }: Project) {
       <div className={`project-card-planet pointer-events-none absolute top-[48px] right-[-116px] h-[309px] w-[340px] max-sm:top-[35px] max-sm:right-[-85px] max-sm:h-[227px] max-sm:w-[250px] ${menuVisible ? "project-card-planet-hidden" : ""}`}>
         <PlanetCanvas planet={planet} fast={hover} />
       </div>
+      {title === "Memory Palace" && <MemoryPalace open={palaceOpen} onClose={() => setPalaceOpen(false)} />}
       {screenVideos && <ProjectScreens open={screensOpen} onClose={() => setScreensOpen(false)} videos={screenVideos} />}
       {menuVisible && <div className={`project-focus-menu absolute top-[19px] right-[19px] z-30 flex max-w-[62%] flex-col items-end gap-2 ${hover ? "" : "is-closing"}`} onClick={(event) => event.stopPropagation()}>
         <p className="text-[12px] font-medium text-label opacity-65">Show me</p>
