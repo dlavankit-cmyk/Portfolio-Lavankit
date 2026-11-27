@@ -22,7 +22,7 @@ export function MemoryTitle({ active }: { active: boolean }) {
         if (current.current === title) clearInterval(timer);
       }
       setText(current.current);
-    }, 10);
+    }, 26);
     return () => clearInterval(timer);
   }, [active]);
   return <span className="memory-title" data-editorial={editorial}><span className="sr-only">{title}</span><span aria-hidden="true">{text || "\u200b"}</span></span>;
