@@ -56,9 +56,22 @@ html:has(.palace-dialog[open]) .custom-cursor { visibility:hidden; }html.has-cus
 .memory-project-card.project-focus-selected { background:#E0D5BD; border-color:#C4B596; }
 .memory-project-card.project-focus-selected .text-ink { color:#6F5532; }
 .memory-project-card.project-focus-selected .text-body,.memory-project-card.project-focus-selected .text-label,.memory-project-card .project-focus-menu { color:#8B704C; }
-.memory-project-card.project-focus-selected .relative>p:first-child { font-family:'Bodoni Moda',Georgia,serif; font-style:italic; font-size:26px; }
+
 .memory-project-card .project-action-chip { background:#E0D5BD; color:#6F5532; border-color:#BFA986; }
 @media(max-width:600px) { .palace-dialog { width:90vw; height:86dvh; } .palace-rail { --hall-width:min(360px,calc((86dvh - 100px)*9/19),calc(90vw - 48px)); } }
 @media(prefers-reduced-motion:reduce) { .palace-card { transition:opacity 200ms; } }
 
 .memory-project-card.project-focus-selected { border-color:rgb(111 85 50 / .18); box-shadow:0 5px 16px rgb(111 85 50 / .09); }
+
+.memory-title { display:inline-block; min-height:28px; }
+.memory-title[data-editorial="true"] { font-family:'Bodoni Moda',Georgia,serif; font-style:italic; font-size:26px; }
+.memory-hover-arch { width:180px; height:210px; object-fit:contain; object-position:right bottom; opacity:0; transform:translateY(5px); transition:opacity 160ms ease,transform 200ms ease; }
+.memory-project-card.project-focus-selected .memory-hover-arch { opacity:1; transform:translateY(0); }
+.memory-project-card.project-focus-selected .project-card-planet { opacity:0; visibility:hidden; filter:none; }
+.memory-project-card .project-focus-menu.is-closing { opacity:0; pointer-events:none; transition:none; }
+.memory-project-card .project-focus-menu.is-closing * { animation:none!important; opacity:0!important; transition:none!important; }
+.memory-project-card .memory-tags span { border-color:rgb(0 0 0 / .17); color:#55545A; }
+.dark .memory-project-card .memory-tags span { border-color:rgb(255 255 255 / .25); color:#D6D4DC; }
+.memory-project-card.project-focus-selected .memory-tags span,.dark .memory-project-card.project-focus-selected .memory-tags span { border-color:rgb(111 85 50 / .35); color:#6F5532; }
+@media(max-width:600px) { .memory-hover-arch { width:130px; height:175px; } }
+@media(prefers-reduced-motion:reduce) { .memory-hover-arch { transition:none; transform:none; } }

@@ -1,3 +1,4 @@
+import { MemoryTitle } from "../components/MemoryTitle";
 import { MemoryPalace } from "../components/MemoryPalace";
 import { ProjectScreens } from "../components/ProjectScreens";
 import { projectScreens } from "../content/projectScreens";
@@ -124,7 +125,7 @@ function ProjectCard({ title, description, href, id, planet, tags }: Project) {
     if (screensOpen || palaceOpen) return;
     setHover(false);
     clearTimeout(menuCloseTimer.current);
-    menuCloseTimer.current = setTimeout(() => setMenuVisible(false), 700);
+    menuCloseTimer.current = setTimeout(() => setMenuVisible(false), title === "Memory Palace" ? 80 : 700);
   };
   useEffect(() => () => clearTimeout(menuCloseTimer.current), []);
   return (
@@ -140,19 +141,20 @@ function ProjectCard({ title, description, href, id, planet, tags }: Project) {
       className={`${className} ${title === "Memory Palace" ? "memory-project-card" : ""} ${hover ? "project-focus-selected" : ""}`}
     >
       <div className="relative z-10 flex w-[68%] max-w-[520px] flex-col gap-[10px]">
-        <p className="text-[17px] leading-[28px] text-ink">{title}</p>
+        <p className="text-[17px] leading-[28px] text-ink">{title === "Memory Palace" ? <MemoryTitle active={hover} /> : title}</p>
         {description && <p className="max-w-[392px] text-[14px] leading-[22px] text-body">{description}</p>}
       </div>
-      <div className="relative z-10 mt-auto flex flex-wrap gap-2 pt-5 pr-24">
+      <div className={`relative z-10 mt-auto flex flex-wrap gap-2 pt-5 pr-24 ${title === "Memory Palace" ? "memory-tags" : ""}`}>
         {tags.map((tag) => <span key={tag} className="rounded-full border border-line px-2.5 py-1 text-[11px] leading-none text-label">{tag}</span>)}
       </div>
       <div className={`project-card-planet pointer-events-none absolute top-[48px] right-[-116px] h-[309px] w-[340px] max-sm:top-[35px] max-sm:right-[-85px] max-sm:h-[227px] max-sm:w-[250px] ${menuVisible ? "project-card-planet-hidden" : ""}`}>
         <PlanetCanvas planet={planet} fast={hover} />
       </div>
+      {title === "Memory Palace" && <img className="memory-hover-arch pointer-events-none absolute right-0 bottom-0" src={`${import.meta.env.BASE_URL}assets/memory-palace/arch.png`} alt="" aria-hidden="true" />}
       {title === "Memory Palace" && <MemoryPalace open={palaceOpen} onClose={() => setPalaceOpen(false)} />}
       {screenVideos && <ProjectScreens open={screensOpen} onClose={() => setScreensOpen(false)} videos={screenVideos} />}
       {menuVisible && <div className={`project-focus-menu absolute top-[19px] right-[19px] z-30 flex max-w-[62%] flex-col items-end gap-2 ${hover ? "" : "is-closing"}`} onClick={(event) => event.stopPropagation()}>
-        {title === "Memory Palace" ? <div className="flex flex-col items-end gap-2"><button type="button" className="project-action-chip" onClick={() => setPalaceOpen(true)}>Concept</button><p className="text-[12px] italic">App will launch soon</p></div> : <>
+        {title === "Memory Palace" ? <div className="flex flex-col items-end gap-2"><button type="button" className="project-action-chip" onClick={() => setPalaceOpen(true)}>Click to view concept</button><p className="text-[12px] italic">App will launch soon</p></div> : <>
         <p className="text-[12px] font-medium text-label opacity-65">Show me</p>
         <div className="flex flex-col items-end gap-2">
           <button type="button" className="project-action-chip disabled:cursor-not-allowed disabled:opacity-40" disabled={!screenVideos?.length} aria-haspopup="dialog" onClick={() => setScreensOpen(true)}>Screens</button>
