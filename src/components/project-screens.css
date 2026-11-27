@@ -1,0 +1,42 @@
+.screens-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: 80vw;
+  height: 80dvh;
+  max-width: none;
+  max-height: 80dvh;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+  color: var(--ink);
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 340ms ease;
+  box-shadow: 0 24px 90px rgb(0 0 0 / .24);
+}
+.screens-dialog[data-visible="true"] { opacity: 1; }
+.screens-dialog::backdrop {
+  background: rgb(0 0 0 / 0);
+  backdrop-filter: blur(0);
+  transition: background 340ms ease, backdrop-filter 340ms ease;
+}
+.screens-dialog[data-visible="true"]::backdrop {
+  background: rgb(0 0 0 / .42);
+  backdrop-filter: blur(8px);
+}
+.screens-panel {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  filter: blur(9px);
+  transform: translateY(8px);
+  transition: opacity 340ms ease, filter 420ms cubic-bezier(.22,1,.36,1), transform 420ms cubic-bezier(.22,1,.36,1);
+}
+.screens-dialog[data-visible="true"] .screens-panel { opacity: 1; filter: blur(0); transform: translateY(0); }
+.screens-stage { position: relative; flex: 1; min-height: 0; margin: 0 20px 20px; overflow: hidden; border-radius: 12px; background: var(--box); opacity: 1; filter: blur(0); transform: translateY(0); transition: opacity 200ms ease, filter 200ms ease, transform 240ms ease; }
+.screens-stage[data-changing="true"] { opacity: 0; filter: blur(7px); transform: translateY(5px); }
+@media (max-width: 640px) { .screens-dialog { width: 92vw; height: 80dvh; } .screens-stage { margin: 0 12px 12px; } }
+@media (prefers-reduced-motion: reduce) { .screens-panel, .screens-stage, .screens-dialog::backdrop { transition: none; filter: none; transform: none; } }
