@@ -1,3 +1,4 @@
+import { SiteFooter } from "../components/SiteFooter";
 import { FrameworkPopup } from "../components/FrameworkPopup";
 import { MemoryTitle } from "../components/MemoryTitle";
 import { MemoryPalace } from "../components/MemoryPalace";
@@ -68,7 +69,7 @@ const hoverImg = {
 };
 
 /** Fill these in to activate the footer links. */
-const social = { twitter: "", linkedin: "", gmail: "" };
+
 
 const roles = ["Product designer", "Builder", "Footballer", "Human"];
 
@@ -130,7 +131,7 @@ function ProjectCard({ title, description, href, id, planet, tags }: Project) {
   };
   useEffect(() => () => clearTimeout(menuCloseTimer.current), []);
   useEffect(() => { const sync = () => { if(location.hash === '#framework') { setPalaceOpen(false); setScreensOpen(false); } }; window.addEventListener('hashchange',sync); window.addEventListener('open-framework',sync); return () => { window.removeEventListener('hashchange',sync); window.removeEventListener('open-framework',sync); }; }, []);
-  const showFramework = (event: React.MouseEvent<HTMLButtonElement>) => { event.stopPropagation(); window.dispatchEvent(new CustomEvent('open-framework', { detail: event.currentTarget })); };
+
   return (
     <div
       id={id}
@@ -157,12 +158,12 @@ function ProjectCard({ title, description, href, id, planet, tags }: Project) {
       {title === "Memory Palace" && <MemoryPalace open={palaceOpen} onClose={() => setPalaceOpen(false)} />}
       {screenVideos && <ProjectScreens open={screensOpen} onClose={() => setScreensOpen(false)} videos={screenVideos} />}
       {menuVisible && <div className={`project-focus-menu absolute top-[19px] right-[19px] z-30 flex max-w-[62%] flex-col items-end gap-2 ${hover ? "" : "is-closing"}`} onClick={(event) => event.stopPropagation()}>
-        {title === "Memory Palace" ? <div className="flex flex-col items-end gap-2"><button type="button" className="project-action-chip" onClick={() => setPalaceOpen(true)}>Click to view concept</button><p className="text-[12px] italic">App will launch soon</p><button type="button" className="project-action-chip" onClick={showFramework}>See framework</button></div> : <>
+        {title === "Memory Palace" ? <div className="flex flex-col items-end gap-2"><button type="button" className="project-action-chip" onClick={() => setPalaceOpen(true)}>Click to view concept</button><p className="text-[12px] italic">App will launch soon</p></div> : <>
         <p className="text-[12px] font-medium text-label opacity-65">Show me</p>
         <div className="flex flex-col items-end gap-2">
           <button type="button" className="project-action-chip disabled:cursor-not-allowed disabled:opacity-40" disabled={!screenVideos?.length} aria-haspopup="dialog" onClick={() => setScreensOpen(true)}>Screens</button>
           <button type="button" className="project-action-chip" onClick={openCaseStudy}>Case Study</button>
-          <button type="button" className="project-action-chip" onClick={showFramework}>See framework</button>
+          
         </div>
         </>}
       </div>}
@@ -228,7 +229,7 @@ export default function Home({
     );
     return () => animations.forEach((animation) => animation.cancel());
   }, [projectsRevealed]);
-  const blurClass = "";
+  const blurClass = "home-surround";
   return (
     <div id="home-top" className="relative isolate min-h-screen overflow-x-clip font-sans text-body">
       <NoiseTexture />
@@ -329,22 +330,9 @@ Hover on a card to explore
 
         <Testimonials className={blurClass} visible={projectsRevealed} />
 
-        {/* Footer */}
-        <footer data-fade className={`${blurClass} flex flex-col gap-5 pt-[30px]`}>
-          <div className="h-px bg-line" />
-          <div className="flex items-center justify-end gap-10 text-[16px] leading-[19.2px] text-ink">
-            <a href={social.twitter || undefined} target="_blank" rel="noreferrer" className="text-[14px] hover:opacity-70">
-              Twitter
-            </a>
-            <a href={social.linkedin || undefined} target="_blank" rel="noreferrer" className="text-[14px] hover:opacity-70">
-              Linkdhin
-            </a>
-            <a href={social.gmail || undefined} target="_blank" rel="noreferrer" className="text-[14px] hover:opacity-70">
-              Gmail
-            </a>
-          </div>
-        </footer>
+
       </main>
+      <SiteFooter />
       {!projectsRevealed && (
         <div
           aria-hidden

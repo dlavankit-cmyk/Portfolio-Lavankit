@@ -459,3 +459,9 @@ html.has-custom-cursor * {
 [data-project-reveal] { transition:box-shadow 250ms ease,border-color 250ms ease,background-color 350ms ease; }
 [data-project-reveal].project-focus-selected { border-color:color-mix(in srgb, var(--ink) 12%, transparent); box-shadow:0 5px 16px rgb(0 0 0 / .06); }
 .dark [data-project-reveal].project-focus-selected { border-color:rgb(255 255 255 / .13); box-shadow:0 5px 18px rgb(0 0 0 / .2); }
+
+/* Keep the hovered project sharp while the surrounding page recedes. */
+.home-surround { transition:filter 260ms ease,opacity 260ms ease; }
+#home-top:has([data-project-reveal].project-focus-selected) .home-surround,
+#home-top:has([data-project-reveal].project-focus-selected) [data-project-reveal]:not(.project-focus-selected) { filter:blur(3px)!important; opacity:.6; }
+@media(prefers-reduced-motion:reduce) { .home-surround { transition:none; } }
