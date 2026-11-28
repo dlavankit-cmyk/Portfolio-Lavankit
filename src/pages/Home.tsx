@@ -1,4 +1,4 @@
-import { ProcessPopup } from "../components/ProcessPopup";
+import { FrameworkPopup } from "../components/FrameworkPopup";
 import { MemoryTitle } from "../components/MemoryTitle";
 import { MemoryPalace } from "../components/MemoryPalace";
 import { ProjectScreens } from "../components/ProjectScreens";
@@ -123,14 +123,14 @@ function ProjectCard({ title, description, href, id, planet, tags }: Project) {
     setMenuVisible(true);
   };
   const deactivate = () => {
-    if (screensOpen || palaceOpen || location.hash.startsWith('#process-')) return;
+    if (screensOpen || palaceOpen || location.hash === '#framework') return;
     setHover(false);
     clearTimeout(menuCloseTimer.current);
     menuCloseTimer.current = setTimeout(() => setMenuVisible(false), title === "Memory Palace" ? 80 : 700);
   };
   useEffect(() => () => clearTimeout(menuCloseTimer.current), []);
-  useEffect(() => { const sync = () => { if(location.hash.startsWith('#process-')) { setPalaceOpen(false); setScreensOpen(false); } }; window.addEventListener('hashchange',sync); window.addEventListener('open-process',sync); return () => { window.removeEventListener('hashchange',sync); window.removeEventListener('open-process',sync); }; }, []);
-  const showProcess = (event: React.MouseEvent) => { event.stopPropagation(); const projectId = title === 'Memory Palace' ? 'memory-palace' : href?.split('/').pop() ?? id ?? 'project'; window.dispatchEvent(new CustomEvent('open-process', { detail: projectId })); };
+  useEffect(() => { const sync = () => { if(location.hash === '#framework') { setPalaceOpen(false); setScreensOpen(false); } }; window.addEventListener('hashchange',sync); window.addEventListener('open-framework',sync); return () => { window.removeEventListener('hashchange',sync); window.removeEventListener('open-framework',sync); }; }, []);
+  const showFramework = (event: React.MouseEvent<HTMLButtonElement>) => { event.stopPropagation(); window.dispatchEvent(new CustomEvent('open-framework', { detail: event.currentTarget })); };
   return (
     <div
       id={id}
@@ -157,12 +157,12 @@ function ProjectCard({ title, description, href, id, planet, tags }: Project) {
       {title === "Memory Palace" && <MemoryPalace open={palaceOpen} onClose={() => setPalaceOpen(false)} />}
       {screenVideos && <ProjectScreens open={screensOpen} onClose={() => setScreensOpen(false)} videos={screenVideos} />}
       {menuVisible && <div className={`project-focus-menu absolute top-[19px] right-[19px] z-30 flex max-w-[62%] flex-col items-end gap-2 ${hover ? "" : "is-closing"}`} onClick={(event) => event.stopPropagation()}>
-        {title === "Memory Palace" ? <div className="flex flex-col items-end gap-2"><button type="button" className="project-action-chip" onClick={() => setPalaceOpen(true)}>Click to view concept</button><p className="text-[12px] italic">App will launch soon</p><button type="button" className="project-action-chip" onClick={showProcess}>See Process</button></div> : <>
+        {title === "Memory Palace" ? <div className="flex flex-col items-end gap-2"><button type="button" className="project-action-chip" onClick={() => setPalaceOpen(true)}>Click to view concept</button><p className="text-[12px] italic">App will launch soon</p><button type="button" className="project-action-chip" onClick={showFramework}>See framework</button></div> : <>
         <p className="text-[12px] font-medium text-label opacity-65">Show me</p>
         <div className="flex flex-col items-end gap-2">
           <button type="button" className="project-action-chip disabled:cursor-not-allowed disabled:opacity-40" disabled={!screenVideos?.length} aria-haspopup="dialog" onClick={() => setScreensOpen(true)}>Screens</button>
           <button type="button" className="project-action-chip" onClick={openCaseStudy}>Case Study</button>
-          <button type="button" className="project-action-chip" onClick={showProcess}>See Process</button>
+          <button type="button" className="project-action-chip" onClick={showFramework}>See framework</button>
         </div>
         </>}
       </div>}
@@ -232,7 +232,7 @@ export default function Home({
   return (
     <div id="home-top" className="relative isolate min-h-screen overflow-x-clip font-sans text-body">
       <NoiseTexture />
-      <ProcessPopup />
+      <FrameworkPopup />
       {/* Floating nav */}
       <FloatingHeader className={blurClass} label="Main" themeToggle={<ThemeToggle dark={dark} onToggle={toggleTheme} />}>
         <a href="#/" onClick={(e) => scrollTo(e, "home-top")} className={navItem}>
