@@ -1,4 +1,4 @@
-import { FooterReveal } from "../components/FooterReveal";
+import { FooterTransition } from "../components/FooterTransition";
 import { FrameworkPopup } from "../components/FrameworkPopup";
 import { MemoryTitle } from "../components/MemoryTitle";
 import { MemoryPalace } from "../components/MemoryPalace";
@@ -9,7 +9,6 @@ import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "r
 import { Mouse } from "lucide-react";
 import { Testimonials } from "../components/Testimonials";
 import { HoverReveal } from "../components/HoverReveal";
-import { PageBackground } from "../components/PageBackground";
 import { PlanetCanvas } from "../components/PlanetCanvas";
 import { InkHero } from "../components/InkHero";
 import { MediaAsset } from "../components/MediaAsset";
@@ -231,8 +230,7 @@ export default function Home({
   }, [projectsRevealed]);
   const blurClass = "home-surround";
   return (
-    <FooterReveal><div id="home-top" className="relative isolate min-h-screen overflow-x-clip font-sans text-body">
-      <PageBackground />
+    <FooterTransition><div id="home-top" className="relative isolate min-h-screen overflow-x-clip font-sans text-body">
       <FrameworkPopup />
       {/* Floating nav */}
       <FloatingHeader className={blurClass} label="Main" themeToggle={<ThemeToggle dark={dark} onToggle={toggleTheme} />}>
@@ -247,7 +245,7 @@ export default function Home({
         </a>
       </FloatingHeader>
 
-      <main className="relative z-10 mx-auto flex w-full flex-col gap-10 px-5 pt-[130px] pb-10 md:w-[60%] md:px-0">
+      <main className="relative z-10 mx-auto flex w-full flex-col gap-10 px-5 pt-[130px] md:w-[60%] md:px-0">
         {/* Banner */}
         <div data-fade className={`${blurClass} flex h-[120px] items-center overflow-hidden rounded-[12px] bg-box sm:h-[190px]`}>
           <InkHero src={img.banner} alt="A person at a desk with a computer in a grassy landscape at sunset" />
@@ -341,6 +339,6 @@ Hover on a card to explore
           <span>Scroll</span>
         </div>
       )}
-    </div></FooterReveal>
+    </div></FooterTransition>
   );
 }
