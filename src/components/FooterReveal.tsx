@@ -27,6 +27,7 @@ export function FooterReveal({ children }: { children: ReactNode }) {
       layer = main.current!,
       tail = spacer.current!;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let wrapperTop = 0;
     let start = 0,
       distance = 1,
       scroll = window.scrollY,
@@ -37,6 +38,7 @@ export function FooterReveal({ children }: { children: ReactNode }) {
     const write = (p: number) => {
       const eased = easeReveal(p);
       el.style.setProperty("--p", String(eased));
+      el.style.setProperty("--mask-y", `${scroll - wrapperTop}px`);
       el.style.setProperty(
         "--ry",
         `${FOOTER_REVEAL.RY_START_VH + (FOOTER_REVEAL.RY_END_VH - FOOTER_REVEAL.RY_START_VH) * eased}vh`,
@@ -68,9 +70,10 @@ export function FooterReveal({ children }: { children: ReactNode }) {
       scroll = window.scrollY;
       const viewport = window.innerHeight;
       // Geometry is cached here, never read in the animation loop.
+      wrapperTop = el.getBoundingClientRect().top + scroll;
       start = tail.getBoundingClientRect().top + scroll - viewport;
       distance = tail.getBoundingClientRect().height;
-      el.style.setProperty("--main-height", `${layer.getBoundingClientRect().height}px`);
+
       wake();
     };
     const observer = new ResizeObserver(measure);
@@ -104,6 +107,7 @@ export function FooterReveal({ children }: { children: ReactNode }) {
     <div ref={wrapper} className="footer-reveal" style={style}>
       <SiteFooter />
       <div className="footer-reveal-edge" aria-hidden="true" />
+      <div className="footer-reveal-cover" aria-hidden="true" />
       <div ref={main} className="footer-reveal-main">
         {children}
       </div>
