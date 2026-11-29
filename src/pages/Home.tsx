@@ -133,8 +133,8 @@ function ProjectCard({
         <p className="text-[14px] leading-[21.6px] text-ink">{label}</p>
       </div>
       <div className="relative z-10 flex w-[68%] max-w-[520px] flex-col gap-[10px]">
-        <p className="text-[17px] leading-[28px] text-ink">{title}</p>
-        {description && <p className="max-w-[392px] text-[14px] leading-[22px] text-body">{description}</p>}
+        <p className="text-[14px] leading-[28px] text-ink">{title}</p>
+        {description && <p className="max-w-[392px] text-[12px] leading-[22px] text-body">{description}</p>}
       </div>
       {/* Updated Figma placement: 340×309 at x=544/y=48 in the 768×244 card. */}
       <div className={`project-card-planet pointer-events-none absolute top-[48px] right-[-116px] h-[309px] w-[340px] max-sm:top-[35px] max-sm:right-[-85px] max-sm:h-[227px] max-sm:w-[250px] ${focused ? "project-card-planet-hidden" : ""}`}>
