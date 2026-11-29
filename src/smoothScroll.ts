@@ -5,15 +5,21 @@ export const SCROLL_WHEEL_MULTIPLIER = 0.8;
 
 let lenis: Lenis | null = null;
 const scrollSubscribers = new Set<(scroll: number) => void>();
-/** Uses Lenis when active; native scroll is only the reduced-motion fallback. */
+/** Reports both Lenis and native scroll updates, including scrollbar dragging. */
 export function subscribePageScroll(callback: (scroll: number) => void) {
-  scrollSubscribers.add(callback);
+  let last = window.scrollY;
+  const emit = (scroll: number) => {
+    if (Math.abs(scroll - last) < 0.5) return;
+    last = scroll;
+    callback(scroll);
+  };
+  scrollSubscribers.add(emit);
   const native = () => {
-    if (!lenis) callback(window.scrollY);
+    emit(window.scrollY);
   };
   window.addEventListener("scroll", native, { passive: true });
   return () => {
-    scrollSubscribers.delete(callback);
+    scrollSubscribers.delete(emit);
     window.removeEventListener("scroll", native);
   };
 }

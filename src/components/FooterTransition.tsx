@@ -11,6 +11,8 @@ const IW = 512,
   DN = 0.2;
 const BAND_HEIGHT = 0.9,
   SMOOTHING = 0.12;
+const SNAP_LINE_PX = 120,
+  AUTO_SCROLL_DURATION = 1.25;
 export const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const ss = (value: number) => {
   const u = clamp(value);
@@ -65,18 +67,29 @@ export function FooterTransition({ children }: { children: ReactNode }) {
     let sx = 1,
       sy = 1,
       raf = 0,
-      triggerScroll = Number.POSITIVE_INFINITY,
-      landingScroll = 0,
+      downTriggerScroll = Number.POSITIVE_INFINITY,
+      testimonialLandingScroll = 0,
+      footerLandingScroll = 0,
+      upTriggerScroll = 0,
       previousScroll = window.scrollY,
-      autoTriggered = false;
+      atFooter = false,
+      initialized = false;
     const measure = () => {
       const scroll = window.scrollY;
       band.style.height = Math.round(innerHeight * BAND_HEIGHT) + "px";
       const testimonials = document.getElementById("testimonials");
-      triggerScroll = testimonials
-        ? testimonials.getBoundingClientRect().bottom + scroll - (innerHeight - 18)
+      const testimonialBottom = testimonials
+        ? testimonials.getBoundingClientRect().bottom + scroll
         : Number.POSITIVE_INFINITY;
-      landingScroll = footer.getBoundingClientRect().top + scroll;
+      downTriggerScroll = testimonialBottom - (innerHeight - SNAP_LINE_PX);
+      testimonialLandingScroll = downTriggerScroll;
+      footerLandingScroll = footer.getBoundingClientRect().top + scroll;
+      // Start the reverse glide as soon as the visitor scrolls back above the footer.
+      upTriggerScroll = footerLandingScroll - 36;
+      if (!initialized) {
+        atFooter = scroll >= (downTriggerScroll + footerLandingScroll) / 2;
+        initialized = true;
+      }
       previousScroll = scroll;
     };
     const frame = () => {
@@ -112,10 +125,12 @@ export function FooterTransition({ children }: { children: ReactNode }) {
     };
     const unsubscribe = subscribePageScroll((value) => {
       const movingDown = value > previousScroll + 0.5;
-      if (!movingDown && value < triggerScroll - 180) autoTriggered = false;
-      if (movingDown && !autoTriggered && value >= triggerScroll) {
-        autoTriggered = true;
-        scrollToPosition(landingScroll, 0.9);
+      if (movingDown && !atFooter && value >= downTriggerScroll) {
+        atFooter = true;
+        scrollToPosition(footerLandingScroll, AUTO_SCROLL_DURATION);
+      } else if (!movingDown && atFooter && value <= upTriggerScroll) {
+        atFooter = false;
+        scrollToPosition(testimonialLandingScroll, AUTO_SCROLL_DURATION);
       }
       previousScroll = value;
     });
