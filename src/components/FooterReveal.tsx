@@ -3,84 +3,93 @@ import { subscribePageScroll } from "../smoothScroll";
 import { SiteFooter } from "./SiteFooter";
 import "./footer-reveal.css";
 
-// The reference uses a narrow, viewport-aligned ellipse with a long soft tail.
+// Once the empty end screen fills the viewport, the reveal finishes without
+// requiring further wheel input. Scrolling back above it reverses the reveal.
 export const FOOTER_REVEAL = {
   RX_DESKTOP: "53vw",
   RX_MOBILE: "85vw",
   RY_START_VH: 125,
-  SPACER_VH: 110,
-  LERP: 0.085,
-  SNAP: 0.001,
+  DURATION_MS: 2400,
+  REVERSE_MS: 650,
+  TRIGGER_TOLERANCE_PX: 2,
   EDGE_GLOW: "rgba(52,80,43,.55)",
 };
 export const easeOutQuad = (p: number) => 1 - (1 - p) * (1 - p);
-export function revealProgress(scroll: number, pinStart: number, maxScroll: number) {
-  const raw = Math.max(0, Math.min(1, (scroll - pinStart) / Math.max(1, maxScroll - pinStart)));
-  return raw < FOOTER_REVEAL.SNAP ? 0 : raw > 1 - FOOTER_REVEAL.SNAP ? 1 : raw;
-}
 export function FooterReveal({ children }: { children: ReactNode }) {
   const wrapper = useRef<HTMLDivElement>(null),
     main = useRef<HTMLDivElement>(null),
-    spacer = useRef<HTMLDivElement>(null);
+    stage = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = wrapper.current!,
-      layer = main.current!;
+      content = main.current!,
+      scene = stage.current!;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let pinStart = 0,
-      maxScroll = 1,
+    let trigger = Infinity,
       scroll = window.scrollY,
-      target = 0,
       current = 0,
+      target = 0,
+      from = 0,
+      started = 0,
       frame = 0,
-      last = 0,
       disposed = false;
     const write = (p: number) => {
       el.style.setProperty("--p", String(p));
       el.style.setProperty("--ry", `${FOOTER_REVEAL.RY_START_VH * (1 - easeOutQuad(p))}vh`);
+      // Explicit endpoints avoid animation-fill/compositing differences in Safari.
+      el.dataset.complete = String(p === 1);
+      el.dataset.active = String(p > 0 || target === 1);
+      el.dataset.revealing = String(target === 1);
+      const footer = el.querySelector<HTMLElement>(".site-footer");
+      if (footer) footer.inert = p < 0.85;
     };
     const tick = (time: number) => {
-      const dt = Math.min(4, last ? (time - last) / 16.67 : 1);
-      last = time;
-      current = reduced.matches
-        ? target
-        : current + (target - current) * (1 - Math.pow(1 - FOOTER_REVEAL.LERP, dt));
-      if (Math.abs(current - target) < FOOTER_REVEAL.SNAP) current = target;
+      if (!started) started = time;
+      const duration = target === 1 ? FOOTER_REVEAL.DURATION_MS : FOOTER_REVEAL.REVERSE_MS;
+      const elapsed = reduced.matches ? 1 : Math.min(1, (time - started) / duration);
+      const eased =
+        elapsed < 0.5 ? 4 * elapsed * elapsed * elapsed : 1 - Math.pow(-2 * elapsed + 2, 3) / 2;
+      current = elapsed === 1 ? target : from + (target - from) * eased;
       write(current);
-      if (current !== target) frame = requestAnimationFrame(tick);
+      if (elapsed < 1) frame = requestAnimationFrame(tick);
       else {
         frame = 0;
-        last = 0;
+        started = 0;
       }
     };
-    const wake = () => {
-      target = revealProgress(scroll, pinStart, maxScroll);
-      if (!frame) frame = requestAnimationFrame(tick);
+    const update = () => {
+      const next = scroll >= trigger - FOOTER_REVEAL.TRIGGER_TOLERANCE_PX ? 1 : 0;
+      if (next === target) return;
+      target = next;
+      from = current;
+      started = 0;
+      el.dataset.revealing = String(target === 1);
+      if (frame) cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(tick);
     };
     const measure = () => {
       if (disposed) return;
       scroll = window.scrollY;
-      const viewport = window.innerHeight,
-        top = el.getBoundingClientRect().top + scroll,
-        height = layer.getBoundingClientRect().height;
-      pinStart = top + Math.max(0, height - viewport);
-      maxScroll = Math.max(pinStart + 1, document.documentElement.scrollHeight - viewport);
-      el.style.setProperty("--main-height", `${height}px`);
-      el.style.setProperty("--pin-y", `${Math.max(0, height - viewport)}px`);
-      wake();
+      trigger = scene.getBoundingClientRect().top + scroll;
+      // Clamp to the real document end, including dynamic mobile viewport rounding.
+      trigger = Math.min(
+        trigger,
+        Math.max(0, document.documentElement.scrollHeight - window.innerHeight),
+      );
+      update();
     };
     const observer = new ResizeObserver(measure);
-    observer.observe(layer);
-    observer.observe(spacer.current!);
-    observer.observe(document.documentElement);
+    observer.observe(content);
+    observer.observe(scene);
     const unsubscribe = subscribePageScroll((value) => {
       scroll = value;
-      wake();
+      update();
     });
     window.addEventListener("resize", measure);
     window.visualViewport?.addEventListener("resize", measure);
     window.addEventListener("load", measure, true);
-    reduced.addEventListener("change", wake);
+    reduced.addEventListener("change", measure);
     document.fonts?.ready.then(measure);
+    write(0);
     measure();
     return () => {
       disposed = true;
@@ -90,25 +99,32 @@ export function FooterReveal({ children }: { children: ReactNode }) {
       window.removeEventListener("resize", measure);
       window.visualViewport?.removeEventListener("resize", measure);
       window.removeEventListener("load", measure, true);
-      reduced.removeEventListener("change", wake);
+      reduced.removeEventListener("change", measure);
     };
   }, []);
   const style = {
     "--rx-desktop": FOOTER_REVEAL.RX_DESKTOP,
     "--rx-mobile": FOOTER_REVEAL.RX_MOBILE,
     "--ry": `${FOOTER_REVEAL.RY_START_VH}vh`,
-    "--reveal-spacer": `${FOOTER_REVEAL.SPACER_VH}vh`,
     "--p": 0,
     "--edge-glow": FOOTER_REVEAL.EDGE_GLOW,
   } as CSSProperties;
   return (
-    <div ref={wrapper} className="footer-reveal" style={style}>
+    <div
+      ref={wrapper}
+      className="footer-reveal"
+      style={style}
+      data-complete="false"
+      data-revealing="false"
+    >
       <SiteFooter />
-      <div className="footer-reveal-edge" aria-hidden="true" />
       <div ref={main} className="footer-reveal-main">
         {children}
       </div>
-      <div ref={spacer} className="footer-reveal-spacer" aria-hidden="true" />
+      <div ref={stage} className="footer-reveal-stage" aria-hidden="true">
+        <div className="footer-reveal-edge" />
+        <div className="footer-reveal-surface" />
+      </div>
     </div>
   );
 }
