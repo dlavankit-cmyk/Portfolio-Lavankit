@@ -170,7 +170,10 @@
         var onCaseStudy = location.hash.indexOf('#/work/') === 0
         var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches
         if (onCaseStudy || reduce || location.pathname.replace(/\/$/, '') === '/mascot-lab' || location.hash === '#/mascot-lab') el.parentNode.removeChild(el)
-        else window.__introActive = true
+        else {
+          window.__introActive = true
+          window.__introStartedAt = performance.now()
+        }
       })()
     </script>
     <div id="root"></div>

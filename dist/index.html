@@ -36,8 +36,8 @@
     <link rel="icon" href="/favicon.png">
     <meta property="og:title" content="Figma Make App">
     <meta property="og:description" content="A clinical trial dashboard helps nurses track unfinished work, review lab data, and flag out-of-range values to reduce data entry time and errors.">
-    <script type="module" crossorigin src="/assets/index-4jPUcbvY.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-CMfw1YpS.css">
+    <script type="module" crossorigin src="/assets/index-Dhs_VBa4.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BFDcbxl7.css">
   </head>
   <body>
     
@@ -137,6 +137,7 @@
       }
       html.dark #intro::before { opacity: 0.08; background: #d6d6d6; }
       /* Invisible frame for the particle scene; no box, no fade. Particles sit on the page background. */
+      #intro .intro-glyph { position: absolute; inset: 0; z-index: 0; opacity: .38; }
       #intro .intro-stage {
         position: absolute; top: 50%; left: 50%; z-index: 1;
         width: var(--fw); height: var(--fh); transform: translate(-50%, -50%);
@@ -159,6 +160,7 @@
       #intro .intro-fill { width: 100%; height: 100%; background: currentColor; transform: scaleX(0); transform-origin: left; }
     </style>
     <div id="intro" aria-hidden="true">
+      <div class="intro-glyph" data-intro-glyph></div>
       <div class="intro-stage" data-intro-stage></div>
       <p class="intro-greeting" data-intro-greeting></p>
       <div class="intro-track" role="progressbar" aria-label="Loading"><div class="intro-fill" data-intro-bar></div></div>
@@ -175,7 +177,10 @@
         var onCaseStudy = location.hash.indexOf('#/work/') === 0
         var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches
         if (onCaseStudy || reduce || location.pathname.replace(/\/$/, '') === '/mascot-lab' || location.hash === '#/mascot-lab') el.parentNode.removeChild(el)
-        else window.__introActive = true
+        else {
+          window.__introActive = true
+          window.__introStartedAt = performance.now()
+        }
       })()
     </script>
     <div id="root"></div>

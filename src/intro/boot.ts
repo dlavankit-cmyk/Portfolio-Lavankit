@@ -3,6 +3,7 @@ declare global {
   interface Window {
     __appReady?: boolean;
     __introActive?: boolean;
+    __introStartedAt?: number;
     __portfolioAssetsReady?: Promise<unknown>;
     __portfolioLoadProgress?: number;
   }
@@ -21,6 +22,8 @@ function boot() {
     mediaReady = !window.__portfolioAssetsReady,
     unmount: (() => void) | undefined,
     ended = false;
+  const minimumVisibleMs = root ? 5000 : 0;
+  const introStartedAt = window.__introStartedAt ?? performance.now();
   window.__portfolioAssetsReady?.then(() => {
     mediaReady = true;
   });
@@ -61,7 +64,7 @@ function boot() {
               (sceneReady ? 0.05 : 0),
           ),
     );
-    if (complete) {
+    if (complete && performance.now() - introStartedAt >= minimumVisibleMs) {
       window.dispatchEvent(new Event("loader:loadComplete"));
       reveal();
     } else frame = requestAnimationFrame(poll);
