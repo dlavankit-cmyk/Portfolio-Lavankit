@@ -144,7 +144,7 @@ function ProjectCard({ title, description, href, id, planet, tags }: Project) {
       className={`${className} ${title === "Memory Palace" ? "memory-project-card" : ""} ${hover ? "project-focus-selected" : ""}`}
     >
       <div className="relative z-10 flex w-[68%] max-w-[520px] flex-col gap-[10px]">
-        <p className="text-[14px] leading-[28px] text-ink">{title === "Memory Palace" ? <MemoryTitle active={hover} /> : title}</p>
+        <p className={`project-card-title text-[14px] leading-[18px] text-ink transition-[font-weight] duration-200 ${hover ? "font-medium" : "font-normal"}`}>{title === "Memory Palace" ? <MemoryTitle active={hover} /> : title}</p>
         {description && <p className="max-w-[392px] text-[12px] leading-[22px] text-body">{description}</p>}
       </div>
       <div className={`relative z-10 mt-auto flex flex-wrap gap-2 pt-5 pr-24 ${title === "Memory Palace" ? "memory-tags" : ""}`}>

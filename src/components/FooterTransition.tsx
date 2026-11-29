@@ -10,9 +10,8 @@ const IW = 512,
   FN = 0.5,
   DN = 0.2;
 const BAND_HEIGHT = 0.9,
-  SMOOTHING = 0.12;
-const SNAP_LINE_PX = 120,
-  AUTO_SCROLL_DURATION = 1.25;
+  SMOOTHING = 0.06;
+const AUTO_SCROLL_DURATION = 2.5;
 export const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const ss = (value: number) => {
   const u = clamp(value);
@@ -72,17 +71,23 @@ export function FooterTransition({ children }: { children: ReactNode }) {
       footerLandingScroll = 0,
       upTriggerScroll = 0,
       previousScroll = window.scrollY,
+      programmaticScrollUntil = 0,
       atFooter = false,
       initialized = false;
     const measure = () => {
       const scroll = window.scrollY;
       band.style.height = Math.round(innerHeight * BAND_HEIGHT) + "px";
       const testimonials = document.getElementById("testimonials");
-      const testimonialBottom = testimonials
-        ? testimonials.getBoundingClientRect().bottom + scroll
+      const testimonialRect = testimonials?.getBoundingClientRect();
+      const testimonialTop = testimonialRect
+        ? testimonialRect.top + scroll
         : Number.POSITIVE_INFINITY;
-      downTriggerScroll = testimonialBottom - (innerHeight - SNAP_LINE_PX);
-      testimonialLandingScroll = downTriggerScroll;
+      const testimonialHeight = testimonialRect?.height ?? 0;
+      testimonialLandingScroll = Math.max(
+        0,
+        testimonialTop - (innerHeight - testimonialHeight) / 2,
+      );
+      downTriggerScroll = testimonialLandingScroll;
       footerLandingScroll = footer.getBoundingClientRect().top + scroll;
       // Start the reverse glide as soon as the visitor scrolls back above the footer.
       upTriggerScroll = footerLandingScroll - 36;
@@ -127,9 +132,16 @@ export function FooterTransition({ children }: { children: ReactNode }) {
       const movingDown = value > previousScroll + 0.5;
       if (movingDown && !atFooter && value >= downTriggerScroll) {
         atFooter = true;
+        programmaticScrollUntil = performance.now() + AUTO_SCROLL_DURATION * 1000 + 200;
         scrollToPosition(footerLandingScroll, AUTO_SCROLL_DURATION);
-      } else if (!movingDown && atFooter && value <= upTriggerScroll) {
+      } else if (
+        !movingDown &&
+        atFooter &&
+        performance.now() >= programmaticScrollUntil &&
+        value <= upTriggerScroll
+      ) {
         atFooter = false;
+        programmaticScrollUntil = performance.now() + AUTO_SCROLL_DURATION * 1000 + 200;
         scrollToPosition(testimonialLandingScroll, AUTO_SCROLL_DURATION);
       }
       previousScroll = value;
