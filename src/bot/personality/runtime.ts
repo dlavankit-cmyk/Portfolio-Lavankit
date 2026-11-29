@@ -343,6 +343,11 @@ export class GhostRuntime {
     this.publish();
     this.resume();
   }
+  setContrastTheme(dark: boolean) {
+    if (this.view.dark === dark) return;
+    this.view.dark = dark;
+    this.publish();
+  }
   sayFirstProject() {
     this.emit("routeEnter", {
       text: "Check out the first project. It's really good.",

@@ -75,6 +75,32 @@ export default function PortfolioBot({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
   useEffect(() => {
+    if (!ready || !isHome || !runtime.current) return;
+    const footer = document.getElementById("site-footer");
+    if (!footer) return;
+    const ghost = runtime.current;
+    let footerActive = false;
+    const applyContrast = () => {
+      const pageDark = document.documentElement.classList.contains("dark");
+      ghost.setContrastTheme(footerActive ? !pageDark : pageDark);
+    };
+    const footerObserver = new IntersectionObserver(
+      ([entry]) => {
+        footerActive = !!entry?.isIntersecting;
+        applyContrast();
+      },
+      { rootMargin: "-30% 0px -30% 0px", threshold: 0 },
+    );
+    const themeObserver = new MutationObserver(applyContrast);
+    footerObserver.observe(footer);
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    applyContrast();
+    return () => {
+      footerObserver.disconnect();
+      themeObserver.disconnect();
+    };
+  }, [isHome, ready]);
+  useEffect(() => {
     if (!ready || !firstScrollGate || !runtime.current) return;
     const positionForLanding = () => {
       const ghost = runtime.current;
