@@ -5,12 +5,12 @@ import "./site-footer.css";
 export function SiteFooter() {
   return (
     <footer
-      id="reveal-footer"
+      id="site-footer"
       className="site-footer home-surround"
       aria-label="Frequently asked questions and links"
     >
       <PageBackground className="footer-background" />
-      <div id="reveal-footer-inner">
+      <div id="footer-inner">
         <div className="site-footer-inner">
           <section aria-labelledby="footer-faq-title">
             <h2 id="footer-faq-title">A few questions</h2>
