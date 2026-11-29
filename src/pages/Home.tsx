@@ -1,4 +1,4 @@
-import { SiteFooter } from "../components/SiteFooter";
+import { FooterReveal } from "../components/FooterReveal";
 import { FrameworkPopup } from "../components/FrameworkPopup";
 import { MemoryTitle } from "../components/MemoryTitle";
 import { MemoryPalace } from "../components/MemoryPalace";
@@ -231,7 +231,7 @@ export default function Home({
   }, [projectsRevealed]);
   const blurClass = "home-surround";
   return (
-    <div id="home-top" className="relative isolate min-h-screen overflow-x-clip font-sans text-body">
+    <FooterReveal><div id="home-top" className="relative isolate min-h-screen overflow-x-clip font-sans text-body">
       <NoiseTexture />
       <FrameworkPopup />
       {/* Floating nav */}
@@ -332,7 +332,6 @@ Hover on a card to explore
 
 
       </main>
-      <SiteFooter />
       {!projectsRevealed && (
         <div
           aria-hidden
@@ -342,6 +341,6 @@ Hover on a card to explore
           <span>Scroll</span>
         </div>
       )}
-    </div>
+    </div></FooterReveal>
   );
 }

@@ -1,7 +1,6 @@
 .site-footer {
   position: relative;
   isolation: isolate;
-  --footer-rise: 0.22;
   overflow: hidden;
   padding: 64px 20px 0;
   min-height: 500px;
@@ -130,32 +129,9 @@
 .site-footer > .footer-noise {
   z-index: 1;
 }
-.footer-artwork {
-  position: relative;
-  z-index: 0;
-  height: clamp(300px, 42vw, 520px);
-  margin: 48px -20px 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-.footer-spectrum {
-  display: block;
-  width: 110%;
-  height: 100%;
-  margin-left: -5%;
-  transform: scaleY(var(--footer-rise));
-  transform-origin: center bottom;
-  will-change: transform;
-}
 .footer-faqs details {
   position: relative;
 }
 .footer-faqs p {
   overflow-wrap: anywhere;
-}
-@media (prefers-reduced-motion: reduce) {
-  .footer-spectrum {
-    transform: none;
-    will-change: auto;
-  }
 }

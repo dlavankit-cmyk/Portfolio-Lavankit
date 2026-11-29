@@ -4,6 +4,19 @@ export const SCROLL_LERP = 0.07;
 export const SCROLL_WHEEL_MULTIPLIER = 0.8;
 
 let lenis: Lenis | null = null;
+const scrollSubscribers = new Set<(scroll: number) => void>();
+/** Uses Lenis when active; native scroll is only the reduced-motion fallback. */
+export function subscribePageScroll(callback: (scroll: number) => void) {
+  scrollSubscribers.add(callback);
+  const native = () => {
+    if (!lenis) callback(window.scrollY);
+  };
+  window.addEventListener("scroll", native, { passive: true });
+  return () => {
+    scrollSubscribers.delete(callback);
+    window.removeEventListener("scroll", native);
+  };
+}
 
 /**
  * Softer, slightly slower wheel scrolling for every page. Skipped when the
@@ -15,6 +28,9 @@ export function initSmoothScroll() {
     lerp: SCROLL_LERP,
     wheelMultiplier: SCROLL_WHEEL_MULTIPLIER,
     smoothWheel: true,
+  });
+  lenis.on("scroll", ({ scroll }: Lenis) => {
+    scrollSubscribers.forEach((callback) => callback(scroll));
   });
   const raf = (time: number) => {
     lenis?.raf(time);

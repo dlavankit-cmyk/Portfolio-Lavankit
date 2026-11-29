@@ -1,0 +1,165 @@
+.footer-reveal {
+  position: relative;
+  isolation: isolate;
+  --rx: var(--rx-desktop);
+  --footer-bg: #131313;
+  --footer-fg: #f2f2ee;
+}
+.dark .footer-reveal {
+  --footer-bg: #f2f2ee;
+  --footer-fg: #131313;
+}
+.footer-reveal-main {
+  position: sticky;
+  bottom: 0;
+  top: calc(100dvh - var(--main-height, 100dvh));
+  z-index: 2;
+  background: var(--page);
+  will-change: mask-image, opacity;
+  /* Keep the preceding document opaque; the ellipse occupies its final viewport. */
+  -webkit-mask-image:
+    linear-gradient(#000, #000),
+    radial-gradient(
+      ellipse var(--rx) var(--ry) at 50% 0%,
+      #000 0%,
+      #000 var(--solid),
+      transparent 100%
+    ),
+    linear-gradient(
+      rgb(0 0 0 / clamp(0, calc(1 - var(--p)*4), 1)),
+      rgb(0 0 0 / clamp(0, calc(1 - var(--p)*4), 1))
+    );
+  mask-image:
+    linear-gradient(#000, #000),
+    radial-gradient(
+      ellipse var(--rx) var(--ry) at 50% 0%,
+      #000 0%,
+      #000 var(--solid),
+      transparent 100%
+    ),
+    linear-gradient(
+      rgb(0 0 0 / clamp(0, calc(1 - var(--p)*4), 1)),
+      rgb(0 0 0 / clamp(0, calc(1 - var(--p)*4), 1))
+    );
+  -webkit-mask-size:
+    100% max(0px, calc(100% - 100dvh)),
+    100% 100dvh,
+    100% 100%;
+  mask-size:
+    100% max(0px, calc(100% - 100dvh)),
+    100% 100dvh,
+    100% 100%;
+  -webkit-mask-position:
+    center top,
+    center bottom,
+    center;
+  -webkit-mask-repeat: no-repeat;
+  mask-position:
+    center top,
+    center bottom,
+    center;
+  mask-repeat: no-repeat;
+  animation: reveal-main-endpoint 1s steps(1, end) both paused;
+  animation-delay: calc(var(--p)*-1s);
+}
+.footer-reveal-spacer {
+  height: var(--reveal-spacer);
+  pointer-events: none;
+}
+.footer-reveal-edge {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse var(--rx) var(--ry) at 50% 0%,
+    transparent 0%,
+    transparent calc(var(--solid) - 4%),
+    var(--edge-glow) var(--solid),
+    transparent 100%
+  );
+  filter: blur(16px);
+  opacity: clamp(0, calc(var(--p)*12), 1);
+  will-change: mask-image, opacity;
+}
+.footer-reveal > .site-footer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  margin: 0;
+  min-height: 0;
+  padding: clamp(24px, 6vh, 64px) 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: auto;
+  background: var(--footer-bg);
+  color: var(--footer-fg);
+  --ink: var(--footer-fg);
+  --body: color-mix(in srgb, var(--footer-fg) 72%, var(--footer-bg));
+  --line: color-mix(in srgb, var(--footer-fg) 18%, var(--footer-bg));
+  --noise-color: var(--footer-fg);
+  --noise-opacity: 0.035;
+  animation: reveal-footer-access 1s steps(1, end) both paused;
+  animation-delay: calc(var(--p)*-1s);
+}
+.footer-reveal > .site-footer > .site-footer-inner,
+.footer-reveal > .site-footer > .footer-signoff {
+  transform: translateY(calc((1 - var(--p))*8vh));
+  opacity: calc(0.4 + var(--p)*0.6);
+  will-change: transform, opacity;
+  flex-shrink: 0;
+}
+@keyframes reveal-main-endpoint {
+  0% {
+    visibility: visible;
+    pointer-events: auto;
+  }
+  100% {
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+@keyframes reveal-footer-access {
+  0% {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  0.01% {
+    visibility: visible;
+    pointer-events: none;
+  }
+  60% {
+    visibility: visible;
+    pointer-events: none;
+  }
+  60.01%,
+  100% {
+    visibility: visible;
+    pointer-events: auto;
+  }
+}
+@media (max-width: 600px) {
+  .footer-reveal {
+    --rx: var(--rx-mobile);
+  }
+  .footer-reveal > .site-footer {
+    justify-content: flex-start;
+    padding-top: max(32px, env(safe-area-inset-top));
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer-reveal-main {
+    -webkit-mask-image: none;
+    mask-image: none;
+    opacity: calc(1 - var(--p));
+  }
+  .footer-reveal-edge {
+    display: none;
+  }
+  .footer-reveal > .site-footer > .site-footer-inner,
+  .footer-reveal > .site-footer > .footer-signoff {
+    transform: none;
+  }
+}
