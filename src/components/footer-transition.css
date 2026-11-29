@@ -5,6 +5,11 @@
   --footer-bg: #131313;
   --footer-fg: #f2f2ee;
 }
+.footer-transition-content {
+  position: relative;
+  z-index: 1;
+  will-change: filter, opacity;
+}
 .dark .footer-transition-root {
   --footer-bg: #f2f2ee;
   --footer-fg: #131313;
@@ -49,8 +54,9 @@
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding: clamp(24px, 6vh, 64px) 20px;
+  align-items: center;
+  justify-content: flex-start;
+  padding: clamp(24px, 5vh, 48px) 20px;
   will-change: transform, opacity;
 }
 #footer-inner > .site-footer-inner,

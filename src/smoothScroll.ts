@@ -48,6 +48,25 @@ export function scrollToId(id: string) {
   else el.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+/** Smoothly moves to an absolute document position, using the shared Lenis instance. */
+export function scrollToPosition(top: number, duration = 0.9) {
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const position = Math.max(0, Math.min(top, document.documentElement.scrollHeight - window.innerHeight));
+  if (lenis) {
+    lenis.scrollTo(position, reduced
+      ? { immediate: true, force: true }
+      : {
+          duration,
+          lock: true,
+          easing: (progress) => progress < 0.5
+            ? 4 * progress * progress * progress
+            : 1 - Math.pow(-2 * progress + 2, 3) / 2,
+        });
+  } else {
+    window.scrollTo({ top: position, behavior: reduced ? "instant" : "smooth" });
+  }
+}
+
 export function jumpToTop() {
   jumpToPosition(0);
 }

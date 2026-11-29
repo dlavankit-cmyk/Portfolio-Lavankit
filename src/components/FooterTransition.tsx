@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { PageBackground } from "./PageBackground";
 import { SiteFooter } from "./SiteFooter";
+import { scrollToPosition, subscribePageScroll } from "../smoothScroll";
 import "./footer-transition.css";
 
 const IW = 512,
@@ -49,8 +50,10 @@ function getBandImages() {
 /** A normal-flow gradient band: page, band, then footer. Nothing is pinned. */
 export function FooterTransition({ children }: { children: ReactNode }) {
   const bandRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const band = bandRef.current!;
+    const content = contentRef.current!;
     const light = band.querySelector<HTMLElement>(".tb-light")!;
     const glow = band.querySelector<HTMLElement>(".tb-glow")!;
     const footer = band.nextElementSibling as HTMLElement;
@@ -61,14 +64,27 @@ export function FooterTransition({ children }: { children: ReactNode }) {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     let sx = 1,
       sy = 1,
-      raf = 0;
-    const resize = () => {
+      raf = 0,
+      triggerScroll = Number.POSITIVE_INFINITY,
+      landingScroll = 0,
+      previousScroll = window.scrollY,
+      autoTriggered = false;
+    const measure = () => {
+      const scroll = window.scrollY;
       band.style.height = Math.round(innerHeight * BAND_HEIGHT) + "px";
+      const testimonials = document.getElementById("testimonials");
+      triggerScroll = testimonials
+        ? testimonials.getBoundingClientRect().bottom + scroll - (innerHeight - 18)
+        : Number.POSITIVE_INFINITY;
+      landingScroll = footer.getBoundingClientRect().top + scroll;
+      previousScroll = scroll;
     };
     const frame = () => {
       if (reduced.matches) {
         sx = sy = 1;
         light.style.transform = glow.style.transform = "none";
+        content.style.filter = "none";
+        content.style.opacity = "1";
         inner.style.opacity = "1";
         inner.style.transform = "none";
         return;
@@ -82,7 +98,9 @@ export function FooterTransition({ children }: { children: ReactNode }) {
       sy += (ty - sy) * SMOOTHING;
       const transform = `scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
       light.style.transform = glow.style.transform = transform;
-      const f = clamp((VH - footer.getBoundingClientRect().top - 0.25 * VH) / (0.5 * VH));
+      content.style.filter = `blur(${(q * 12).toFixed(2)}px)`;
+      content.style.opacity = String(1 - q * 0.85);
+      const f = clamp((VH - footer.getBoundingClientRect().top - 0.1 * VH) / (0.5 * VH));
       inner.style.opacity = String(f);
       inner.style.transform = `translate3d(0,${(1 - f) * 6}vh,0)`;
       raf = requestAnimationFrame(frame);
@@ -91,20 +109,30 @@ export function FooterTransition({ children }: { children: ReactNode }) {
       cancelAnimationFrame(raf);
       frame();
     };
-    resize();
+    const unsubscribe = subscribePageScroll((value) => {
+      const movingDown = value > previousScroll + 0.5;
+      if (!movingDown && value < triggerScroll - 180) autoTriggered = false;
+      if (movingDown && !autoTriggered && value >= triggerScroll) {
+        autoTriggered = true;
+        scrollToPosition(landingScroll, 0.9);
+      }
+      previousScroll = value;
+    });
+    measure();
     frame();
-    window.addEventListener("resize", resize);
+    window.addEventListener("resize", measure);
     reduced.addEventListener("change", restart);
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener("resize", resize);
+      unsubscribe();
+      window.removeEventListener("resize", measure);
       reduced.removeEventListener("change", restart);
     };
   }, []);
   return (
     <div className="footer-transition-root">
       <PageBackground />
-      {children}
+      <div ref={contentRef} className="footer-transition-content">{children}</div>
       <div id="transition-band" ref={bandRef} aria-hidden="true">
         <div className="tb-glow" />
         <div className="tb-light" />

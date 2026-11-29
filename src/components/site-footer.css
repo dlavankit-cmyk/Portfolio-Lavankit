@@ -1,33 +1,27 @@
-.site-footer {
-  position: relative;
-  isolation: isolate;
-  padding: 0;
-  min-height: 0;
-  margin-top: 0;
-  color: var(--ink);
-  background: var(--page);
-}
+.site-footer { width: 100%; font-size: 12px; }
 .site-footer-inner {
   position: relative;
   z-index: 2;
-  display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(120px, 1fr);
-  gap: 80px;
-  max-width: 900px;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(24px, 4vh, 40px);
+  width: min(720px, 100%);
   margin: 0 auto;
 }
+.footer-faq-section { width: 100%; }
 .site-footer h2 {
-  font-size: 14px;
+  margin: 0 0 18px;
+  font-size: 12px;
   font-weight: 500;
-  margin-bottom: 24px;
+  line-height: 1.5;
+  text-align: center;
 }
 .footer-faqs details {
+  position: relative;
   border-top: 1px solid var(--line);
-  padding: 18px 0;
+  padding: 12px 0;
 }
-.footer-faqs details:last-child {
-  border-bottom: 1px solid var(--line);
-}
+.footer-faqs details:last-child { border-bottom: 1px solid var(--line); }
 .footer-faqs summary {
   display: flex;
   justify-content: space-between;
@@ -35,49 +29,55 @@
   gap: 20px;
   list-style: none;
   cursor: pointer;
-  font-size: 15px;
-  line-height: 1.5;
+  font-size: 12px;
+  line-height: 1.55;
 }
-.footer-faqs summary::-webkit-details-marker {
-  display: none;
-}
+.footer-faqs summary::-webkit-details-marker { display: none; }
 .footer-faqs summary span {
-  font-size: 20px;
-  font-weight: 300;
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 400;
   transition: transform 200ms;
 }
-.footer-faqs details[open] summary span {
-  transform: rotate(45deg);
+.footer-faqs details[open] summary span { transform: rotate(45deg); }
+.footer-faq-answer {
+  display: grid;
+  gap: 10px;
+  margin: 10px 24px 0 0;
 }
 .footer-faqs p {
-  font-size: 14px;
-  line-height: 1.7;
+  margin: 0;
+  max-width: 64ch;
+  overflow-wrap: anywhere;
   color: var(--body);
-  max-width: 48ch;
-  margin: 12px 24px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
 }
-.site-footer nav {
+.footer-connect {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 16px;
+  align-items: center;
 }
-.site-footer nav h2 {
-  margin-bottom: 8px;
+.footer-connect h2 { margin: 0 0 14px; }
+.footer-social-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
 }
-.site-footer nav a,
-.site-footer nav > span {
-  font-size: 15px;
-}
-.site-footer nav a {
+.footer-social-links a {
+  display: inline-flex;
+  min-width: 48px;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--footer-fg);
+  font-size: 12px;
+  text-decoration: none;
   transition: opacity 180ms;
 }
-.site-footer nav a:hover {
-  opacity: 0.65;
-}
-.site-footer nav > span {
-  color: var(--body);
-}
+.footer-social-links a:hover { opacity: 0.68; }
+.footer-social-links svg { display: block; width: 22px; height: 22px; }
 .site-footer a:focus-visible,
 .site-footer summary:focus-visible {
   outline: 2px solid var(--cursor-green);
@@ -85,52 +85,17 @@
 }
 .footer-signoff {
   position: relative;
-  margin: 48px auto 0;
   z-index: 2;
-  max-width: 900px;
+  width: min(720px, 100%);
+  margin: 24px auto 0;
   font-size: 12px;
+  text-align: center;
   color: var(--body);
 }
-@media (min-width: 768px) {
-  .site-footer-inner,
-  .footer-signoff {
-    width: 60%;
-    max-width: none;
-  }
-}
 @media (max-width: 600px) {
-  .site-footer-inner {
-    grid-template-columns: 1fr;
-    gap: 36px;
-  }
-  .site-footer {
-    padding-top: 0;
-  }
-  .site-footer nav {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 16px 24px;
-  }
-  .site-footer nav h2 {
-    width: 100%;
-  }
-  .footer-signoff {
-    margin-top: 40px;
-  }
+  .site-footer-inner { gap: 28px; }
+  .footer-signoff { margin-top: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .site-footer * {
-    transition: none !important;
-  }
-}
-
-/* Keep the shared animated page background behind footer content. */
-.site-footer > .footer-background {
-  z-index: 1;
-}
-.footer-faqs details {
-  position: relative;
-}
-.footer-faqs p {
-  overflow-wrap: anywhere;
+  .site-footer * { transition: none !important; }
 }
