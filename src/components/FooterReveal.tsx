@@ -1,129 +1,135 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { subscribePageScroll } from "../smoothScroll";
 import { SiteFooter } from "./SiteFooter";
 import "./footer-reveal.css";
 
-// Once the empty end screen fills the viewport, the reveal finishes without
-// requiring further wheel input. Scrolling back above it reverses the reveal.
-export const FOOTER_REVEAL = {
-  RX_DESKTOP: "53vw",
-  RX_MOBILE: "85vw",
-  RY_START_VH: 125,
-  DURATION_MS: 2400,
-  REVERSE_MS: 650,
-  TRIGGER_TOLERANCE_PX: 2,
-  EDGE_GLOW: "rgba(52,80,43,.55)",
+export const FEATHER = [
+  [0, 1],
+  [0.2, 0.82],
+  [0.4, 0.5],
+  [0.6, 0.2],
+  [0.85, 0.05],
+  [1, 0],
+];
+export const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+export const smooth = (a: number, b: number, x: number) => {
+  const t = clamp((x - a) / (b - a));
+  return t * t * (3 - 2 * t);
 };
-export const easeOutQuad = (p: number) => 1 - (1 - p) * (1 - p);
+// Literal port of the supplied reference's mask geometry and timing.
+export function revealFrame(p: number, W: number, VH: number) {
+  const rx = W * (W < 768 ? 0.85 : 0.53);
+  const ry = p >= 1 ? 0 : Math.max(0.5, 3.5 * VH * Math.exp(-5.5 * p) * (1 - smooth(0.9, 1, p)));
+  const s = 1 - 0.75 * smooth(0, 0.2, p);
+  const pos = (f: number) => ((s + (1 - s) * f) * 100).toFixed(2) + "%";
+  const mask =
+    `radial-gradient(ellipse ${rx}px ${ry}px at 50% 0px,#000 0%,` +
+    FEATHER.map(([f, a]) => `rgba(0,0,0,${a}) ${pos(f)}`).join(",") +
+    ")";
+  return {
+    mask: p <= 0 ? "none" : mask,
+    glow: `radial-gradient(ellipse ${rx}px ${ry}px at 50% 0px,transparent ${pos(0.1)},rgba(52,80,43,.55) ${pos(0.45)},rgba(52,80,43,.18) ${pos(0.75)},transparent 100%)`,
+    glowOpacity: smooth(0, 0.08, p) * (1 - smooth(0.85, 1, p)),
+    opacity: smooth(0.35, 0.85, p),
+    translate: (1 - smooth(0.2, 0.9, p)) * 6,
+    rx,
+    ry,
+  };
+}
 export function FooterReveal({ children }: { children: ReactNode }) {
-  const wrapper = useRef<HTMLDivElement>(null),
-    main = useRef<HTMLDivElement>(null),
-    stage = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null),
+    mainRef = useRef<HTMLDivElement>(null),
+    spacerRef = useRef<HTMLDivElement>(null),
+    glowRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const el = wrapper.current!,
-      content = main.current!,
-      scene = stage.current!;
+    const track = trackRef.current!,
+      main = mainRef.current!,
+      spacer = spacerRef.current!,
+      glow = glowRef.current!;
+    const footer = track.parentElement!.querySelector<HTMLElement>("#reveal-footer")!,
+      footerInner = footer.querySelector<HTMLElement>("#reveal-footer-inner")!;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let trigger = Infinity,
-      scroll = window.scrollY,
-      current = 0,
+    let VH = 1,
+      W = 1,
+      S = 1,
+      pinStart = 0,
       target = 0,
-      from = 0,
-      started = 0,
-      frame = 0,
+      cur = 0,
+      raf = 0,
+      scroll = window.scrollY,
       disposed = false;
-    const write = (p: number) => {
-      el.style.setProperty("--p", String(p));
-      el.style.setProperty("--ry", `${FOOTER_REVEAL.RY_START_VH * (1 - easeOutQuad(p))}vh`);
-      // Explicit endpoints avoid animation-fill/compositing differences in Safari.
-      el.dataset.complete = String(p === 1);
-      el.dataset.active = String(p > 0 || target === 1);
-      el.dataset.revealing = String(target === 1);
-      const footer = el.querySelector<HTMLElement>(".site-footer");
-      if (footer) footer.inert = p < 0.85;
+    const render = (p: number) => {
+      const f = revealFrame(p, W, VH);
+      main.style.webkitMaskImage = main.style.maskImage = reduced.matches ? "none" : f.mask;
+      if (reduced.matches) main.style.opacity = String(1 - p);
+      else main.style.removeProperty("opacity");
+      glow.style.background = f.glow;
+      glow.style.opacity = reduced.matches ? "0" : String(f.glowOpacity);
+      footer.style.visibility = p > 0 ? "visible" : "hidden";
+      footer.style.pointerEvents = p > 0.6 ? "auto" : "none";
+      footer.inert = p <= 0.6;
+      footerInner.style.opacity = String(f.opacity);
+      footerInner.style.transform = reduced.matches ? "none" : `translate3d(0,${f.translate}vh,0)`;
+      main.style.visibility = p >= 1 ? "hidden" : "visible";
+      main.style.pointerEvents = p >= 1 ? "none" : "auto";
     };
-    const tick = (time: number) => {
-      if (!started) started = time;
-      const duration = target === 1 ? FOOTER_REVEAL.DURATION_MS : FOOTER_REVEAL.REVERSE_MS;
-      const elapsed = reduced.matches ? 1 : Math.min(1, (time - started) / duration);
-      const eased =
-        elapsed < 0.5 ? 4 * elapsed * elapsed * elapsed : 1 - Math.pow(-2 * elapsed + 2, 3) / 2;
-      current = elapsed === 1 ? target : from + (target - from) * eased;
-      write(current);
-      if (elapsed < 1) frame = requestAnimationFrame(tick);
-      else {
-        frame = 0;
-        started = 0;
-      }
+    const tick = () => {
+      cur += (target - cur) * 0.085;
+      if (Math.abs(target - cur) < 0.0005) cur = target;
+      render(cur);
+      raf = cur !== target ? requestAnimationFrame(tick) : 0;
     };
-    const update = () => {
-      const next = scroll >= trigger - FOOTER_REVEAL.TRIGGER_TOLERANCE_PX ? 1 : 0;
-      if (next === target) return;
-      target = next;
-      from = current;
-      started = 0;
-      el.dataset.revealing = String(target === 1);
-      if (frame) cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(tick);
+    const onScroll = () => {
+      target = clamp((scroll - pinStart) / S);
+      if (!raf) raf = requestAnimationFrame(tick);
     };
     const measure = () => {
       if (disposed) return;
+      VH = innerHeight;
+      W = innerWidth;
+      S = VH;
       scroll = window.scrollY;
-      trigger = scene.getBoundingClientRect().top + scroll;
-      // Clamp to the real document end, including dynamic mobile viewport rounding.
-      trigger = Math.min(
-        trigger,
-        Math.max(0, document.documentElement.scrollHeight - window.innerHeight),
-      );
-      update();
+      spacer.style.height = S + "px";
+      main.style.top = Math.min(0, VH - main.offsetHeight) + "px";
+      pinStart = track.getBoundingClientRect().top + scroll + main.offsetHeight - VH;
+      main.style.webkitMaskSize = main.style.maskSize = `100% ${VH}px`;
+      main.style.webkitMaskRepeat = main.style.maskRepeat = "no-repeat";
+      main.style.webkitMaskPosition = main.style.maskPosition = "0 100%";
+      render(cur);
+      onScroll();
     };
-    const observer = new ResizeObserver(measure);
-    observer.observe(content);
-    observer.observe(scene);
+    main.style.willChange = "mask-image";
+    glow.style.willChange = "background, opacity";
     const unsubscribe = subscribePageScroll((value) => {
       scroll = value;
-      update();
+      onScroll();
     });
+    const observer = new ResizeObserver(measure);
+    observer.observe(main);
     window.addEventListener("resize", measure);
-    window.visualViewport?.addEventListener("resize", measure);
     window.addEventListener("load", measure, true);
     reduced.addEventListener("change", measure);
     document.fonts?.ready.then(measure);
-    write(0);
     measure();
     return () => {
       disposed = true;
-      cancelAnimationFrame(frame);
-      observer.disconnect();
+      cancelAnimationFrame(raf);
       unsubscribe();
+      observer.disconnect();
       window.removeEventListener("resize", measure);
-      window.visualViewport?.removeEventListener("resize", measure);
       window.removeEventListener("load", measure, true);
       reduced.removeEventListener("change", measure);
     };
   }, []);
-  const style = {
-    "--rx-desktop": FOOTER_REVEAL.RX_DESKTOP,
-    "--rx-mobile": FOOTER_REVEAL.RX_MOBILE,
-    "--ry": `${FOOTER_REVEAL.RY_START_VH}vh`,
-    "--p": 0,
-    "--edge-glow": FOOTER_REVEAL.EDGE_GLOW,
-  } as CSSProperties;
   return (
-    <div
-      ref={wrapper}
-      className="footer-reveal"
-      style={style}
-      data-complete="false"
-      data-revealing="false"
-    >
+    <div className="reveal-root">
       <SiteFooter />
-      <div ref={main} className="footer-reveal-main">
-        {children}
-      </div>
-      <div ref={stage} className="footer-reveal-stage" aria-hidden="true">
-        <div className="footer-reveal-edge" />
-        <div className="footer-reveal-surface" />
+      <div id="reveal-glow" ref={glowRef} aria-hidden="true" />
+      <div id="reveal-track" ref={trackRef}>
+        <div id="reveal-main" ref={mainRef}>
+          {children}
+        </div>
+        <div id="reveal-spacer" ref={spacerRef} aria-hidden="true" />
       </div>
     </div>
   );

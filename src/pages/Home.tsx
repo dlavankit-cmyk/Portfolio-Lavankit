@@ -247,7 +247,7 @@ export default function Home({
         </a>
       </FloatingHeader>
 
-      <main className="relative z-10 mx-auto flex w-full flex-col gap-10 px-5 pt-[130px] pb-10 md:w-[60%] md:px-0">
+      <main className="relative z-10 mx-auto flex w-full flex-col gap-10 px-5 pt-[130px] md:w-[60%] md:px-0">
         {/* Banner */}
         <div data-fade className={`${blurClass} flex h-[120px] items-center overflow-hidden rounded-[12px] bg-box sm:h-[190px]`}>
           <InkHero src={img.banner} alt="A person at a desk with a computer in a grassy landscape at sunset" />

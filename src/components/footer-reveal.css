@@ -1,149 +1,70 @@
-.footer-reveal {
+.reveal-root {
   position: relative;
   isolation: isolate;
-  --rx: var(--rx-desktop);
   --footer-bg: #131313;
   --footer-fg: #f2f2ee;
   --reveal-bg: var(--bg, var(--page));
 }
-.dark .footer-reveal {
+.dark .reveal-root {
   --footer-bg: #f2f2ee;
   --footer-fg: #131313;
 }
-/* Actual page content always stays in document flow, never in a pinned mask. */
-.footer-reveal-main {
+#reveal-track {
   position: relative;
-  z-index: 3;
+  background: none;
+}
+#reveal-main {
+  position: sticky;
+  z-index: 2;
   background: var(--reveal-bg);
 }
-.footer-reveal[data-revealing="true"] > .footer-reveal-main {
-  visibility: hidden;
+#reveal-spacer {
+  height: 100vh;
   pointer-events: none;
 }
-.footer-reveal-stage {
-  position: relative;
-  z-index: 2;
-  height: 100dvh;
-  pointer-events: none;
-}
-.footer-reveal-surface,
-.footer-reveal-edge {
-  position: absolute;
+#reveal-glow {
+  position: fixed;
   inset: 0;
-  pointer-events: none;
-}
-.footer-reveal-surface {
-  z-index: 2;
-  background: var(--reveal-bg);
-  will-change: mask-image;
-  -webkit-mask-image:
-    radial-gradient(
-      ellipse var(--rx) var(--ry) at 50% 0%,
-      #000 0%,
-      #000 25%,
-      rgba(0, 0, 0, 0.82) 40%,
-      rgba(0, 0, 0, 0.5) 58%,
-      rgba(0, 0, 0, 0.2) 78%,
-      rgba(0, 0, 0, 0.05) 91%,
-      transparent 100%
-    ),
-    linear-gradient(
-      rgb(0 0 0 / clamp(0, calc(1 - var(--p)*4), 1)),
-      rgb(0 0 0 / clamp(0, calc(1 - var(--p)*4), 1))
-    );
-  mask-image:
-    radial-gradient(
-      ellipse var(--rx) var(--ry) at 50% 0%,
-      #000 0%,
-      #000 25%,
-      rgba(0, 0, 0, 0.82) 40%,
-      rgba(0, 0, 0, 0.5) 58%,
-      rgba(0, 0, 0, 0.2) 78%,
-      rgba(0, 0, 0, 0.05) 91%,
-      transparent 100%
-    ),
-    linear-gradient(
-      rgb(0 0 0 / clamp(0, calc(1 - var(--p)*4), 1)),
-      rgb(0 0 0 / clamp(0, calc(1 - var(--p)*4), 1))
-    );
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-composite: source-over;
-  mask-composite: add;
-}
-.footer-reveal-edge {
   z-index: 1;
-  background: radial-gradient(
-    ellipse var(--rx) var(--ry) at 50% 0%,
-    transparent 0%,
-    transparent 15%,
-    var(--edge-glow) 45%,
-    rgba(52, 80, 43, 0.18) 75%,
-    transparent 100%
-  );
-  opacity: clamp(0, calc(var(--p)*12), 1);
+  pointer-events: none;
+  opacity: 0;
 }
-.footer-reveal[data-complete="true"] .footer-reveal-surface,
-.footer-reveal[data-complete="true"] .footer-reveal-edge {
-  visibility: hidden;
-}
-.footer-reveal > .site-footer {
+#reveal-footer {
   position: fixed;
   inset: 0;
   z-index: 0;
   margin: 0;
+  padding: 0;
   min-height: 0;
-  padding: clamp(24px, 6vh, 64px) 20px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  overflow: auto;
+  height: 100%;
+  visibility: hidden;
+  pointer-events: none;
   background: var(--footer-bg);
   color: var(--footer-fg);
   --ink: var(--footer-fg);
   --body: color-mix(in srgb, var(--footer-fg) 72%, var(--footer-bg));
   --line: color-mix(in srgb, var(--footer-fg) 18%, var(--footer-bg));
-  --noise-color: var(--footer-fg);
-  --noise-opacity: 0.035;
-  visibility: hidden;
-  pointer-events: none;
 }
-.footer-reveal[data-active="true"] > .site-footer {
-  visibility: visible;
-}
-.footer-reveal[data-complete="true"] > .site-footer {
-  pointer-events: auto;
-}
-.footer-reveal > .site-footer > .site-footer-inner,
-.footer-reveal > .site-footer > .footer-signoff {
-  --fade: clamp(0, calc((var(--p) - 0.35)/0.5), 1);
-  --slide: clamp(0, calc((var(--p) - 0.2)/0.7), 1);
-  opacity: calc(var(--fade)*var(--fade)*(3 - 2*var(--fade)));
-  transform: translateY(calc((1 - var(--slide)*var(--slide)*(3 - 2*var(--slide)))*6vh));
+#reveal-footer-inner {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(24px, 6vh, 64px) 20px;
+  opacity: 0;
   will-change: transform, opacity;
+}
+#reveal-footer-inner > .site-footer-inner,
+#reveal-footer-inner > .footer-signoff {
   flex-shrink: 0;
 }
-@media (max-width: 767px) {
-  .footer-reveal {
-    --rx: var(--rx-mobile);
-  }
-  .footer-reveal > .site-footer {
+@media (max-width: 600px) {
+  #reveal-footer-inner {
     justify-content: flex-start;
     padding-top: max(32px, env(safe-area-inset-top));
     padding-bottom: max(24px, env(safe-area-inset-bottom));
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .footer-reveal-surface {
-    -webkit-mask-image: none;
-    mask-image: none;
-    opacity: calc(1 - var(--p));
-  }
-  .footer-reveal-edge {
-    display: none;
-  }
-  .footer-reveal > .site-footer > .site-footer-inner,
-  .footer-reveal > .site-footer > .footer-signoff {
-    transform: none;
   }
 }
