@@ -18,35 +18,39 @@ export function HoverReveal({ children, images, caption }: {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const id = useId();
   const keepOpen = () => clearTimeout(timer.current);
+  const updatePosition = () => {
+    const r = trigger.current?.getBoundingClientRect();
+    if (!r) return;
+    const width = Math.min(images.length > 1 ? 231 : 166, window.innerWidth - 24);
+    const height = images.length > 1 ? width * .72 : width / ratio + (caption ? 32 : 0);
+    setPos({ left: Math.max(12, Math.min(r.left + r.width / 2 - width / 2, window.innerWidth - width - 12)), top: r.top < height + 26 ? r.bottom : r.top, below: r.top < height + 26 });
+  };
   const closeSoon = () => {
     keepOpen();
     timer.current = setTimeout(() => setOpen(false), 160);
   };
   const show = () => {
     keepOpen();
-    const r = trigger.current?.getBoundingClientRect();
-    if (!r) return;
-    const width = Math.min(images.length > 1 ? 175 : 125, window.innerWidth - 24);
-    const height = images.length > 1 ? width * .72 : width / ratio + (caption ? 32 : 0);
-    setPos({ left: Math.max(12, Math.min(r.left + r.width / 2 - width / 2, window.innerWidth - width - 12)), top: r.top < height + 26 ? r.bottom : r.top, below: r.top < height + 26 });
+    updatePosition();
     if (!open) setFront(0);
     setOpen(true);
   };
   useEffect(() => () => clearTimeout(timer.current), []);
   useEffect(() => {
     if (!open) return;
-    const close = () => setOpen(false);
-    const key = (e: KeyboardEvent) => { if (e.key === "Escape") { trigger.current?.focus(); close(); } };
+    const reposition = () => requestAnimationFrame(updatePosition);
+    const dismiss = () => setOpen(false);
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") { trigger.current?.focus(); dismiss(); } };
     const outside = (e: PointerEvent) => {
-      if (!trigger.current?.contains(e.target as Node) && !gallery.current?.contains(e.target as Node)) close();
+      if (!trigger.current?.contains(e.target as Node) && !gallery.current?.contains(e.target as Node)) dismiss();
     };
-    window.addEventListener("scroll", close, true);
-    window.addEventListener("resize", close);
+    window.addEventListener("scroll", reposition, true);
+    window.addEventListener("resize", dismiss);
     window.addEventListener("keydown", key);
     document.addEventListener("pointerdown", outside);
     return () => {
-      window.removeEventListener("scroll", close, true);
-      window.removeEventListener("resize", close);
+      window.removeEventListener("scroll", reposition, true);
+      window.removeEventListener("resize", dismiss);
       window.removeEventListener("keydown", key);
       document.removeEventListener("pointerdown", outside);
     };
@@ -59,7 +63,7 @@ export function HoverReveal({ children, images, caption }: {
       onClick={show}>{children}</button>
     {createPortal(<div ref={gallery} id={id} role="group" aria-label={`Photos: ${typeof children === "string" ? children : "About me"}`}
       aria-hidden={!open} inert={!open} onMouseEnter={keepOpen} onMouseLeave={closeSoon} onFocus={keepOpen} onBlur={closeSoon}
-      className="hover-photo-gallery fixed z-50" data-open={open} style={{ left: pos.left, top: pos.top, width: `min(${images.length > 1 ? 175 : 125}px, calc(100vw - 24px))`, paddingTop: pos.below ? 12 : 0, paddingBottom: pos.below ? 0 : 12, transform: pos.below ? undefined : "translateY(-100%)" }}>
+      className="hover-photo-gallery fixed z-50" data-open={open} style={{ left: pos.left, top: pos.top, width: `min(${images.length > 1 ? 231 : 166}px, calc(100vw - 24px))`, paddingTop: pos.below ? 12 : 0, paddingBottom: pos.below ? 0 : 12, transform: pos.below ? undefined : "translateY(-100%)" }}>
       <div className="relative" style={{ aspectRatio: images.length > 1 ? "1.4" : String(ratio) }}>
         {images.map((photo, i) => <button key={photo.src} type="button" aria-label={`Bring photo ${i + 1} to front: ${photo.alt}`}
           onMouseEnter={() => setFront(i)} onFocus={() => setFront(i)} onClick={() => setFront(i)}

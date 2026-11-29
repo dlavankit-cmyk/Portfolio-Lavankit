@@ -1,0 +1,20 @@
+.ghost-live-canvas {
+  display: inline-block;
+  vertical-align: middle;
+  pointer-events: none;
+}
+.ghost-body--live {
+  animation: none !important;
+}
+.ghost-bot[data-sleeping="true"] .ghost-body--live::after {
+  display: none;
+}
+
+.ghost-live-canvas {
+  width: calc(clamp(50px, 5.5vw, 70px)*1.5);
+  height: calc(clamp(50px, 5.5vw, 70px)*1.5);
+  margin-left: calc(clamp(50px, 5.5vw, 70px)*-0.25);
+  margin-right: calc(clamp(50px, 5.5vw, 70px)*-0.25);
+  margin-top: calc(clamp(50px, 5.5vw, 70px)*-0.35);
+  margin-bottom: calc(clamp(50px, 5.5vw, 70px)*-0.15);
+}

@@ -36,8 +36,8 @@
     <link rel="icon" href="/favicon.png">
     <meta property="og:title" content="Figma Make App">
     <meta property="og:description" content="A clinical trial dashboard helps nurses track unfinished work, review lab data, and flag out-of-range values to reduce data entry time and errors.">
-    <script type="module" crossorigin src="/assets/index-CvJdEyFe.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-DUaBvMIK.css">
+    <script type="module" crossorigin src="/assets/index-C3q071AG.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-CsSBaBG-.css">
   </head>
   <body>
     
@@ -52,6 +52,7 @@
       // Fetch and decode portfolio media while Saturn is running. The homepage
       // reveal waits for this promise, so images never pop in after transition.
       ;(function () {
+        if (location.pathname.replace(/\/$/, '') === '/mascot-lab' || location.hash === '#/mascot-lab') return
         var hero = 'https://res.cloudinary.com/vwlr2h8r/image/upload/v1794764621/Contemplative_Computer_Beneath_the_Sunset.png'
         var avatar = 'https://res.cloudinary.com/vwlr2h8r/image/upload/v1794764699/ChatGPT_Image_Sep_25_2026_04_58_29_PM.jpg'
         var oldUI = 'https://res.cloudinary.com/vwlr2h8r/video/upload/v1794765266/Old_Interface_UI.mp4'
@@ -99,6 +100,8 @@
             video.load()
           })
         }
+        var assetCount = 0
+        window.__portfolioLoadProgress = 0
         window.__portfolioAssetsReady = Promise.allSettled([
           imageReady(hero),
           imageReady(avatar),
@@ -108,7 +111,7 @@
           imageReady(insight2),
           imageReady(insight3),
           videoReady(oldUI),
-        ])
+        ].map(function (job) { return job.finally(function () { assetCount += 1; window.__portfolioLoadProgress = assetCount / 8 }) }))
       })()
     </script>
     <!--
@@ -126,14 +129,8 @@
         --fh: calc(var(--fw) / 1.1);
       }
       html.dark #intro { background: #000000; color: #eeeeeb; }
-      #intro::before {
-        content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.07; background: #1c1c1c;
-        -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27220%27%20height%3D%27220%27%3E%3Cfilter%20id%3D%27n%27%20x%3D%270%27%20y%3D%270%27%20width%3D%27100%25%27%20height%3D%27100%25%27%20color-interpolation-filters%3D%27sRGB%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%270.9%27%20numOctaves%3D%273%27%20seed%3D%279%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200%20%200%200%200%200%200%20%200%200%200%200%200%20%201.6%200%200%200%20-0.300%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23n%29%27/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27220%27%20height%3D%27220%27%3E%3Cfilter%20id%3D%27n%27%20x%3D%270%27%20y%3D%270%27%20width%3D%27100%25%27%20height%3D%27100%25%27%20color-interpolation-filters%3D%27sRGB%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%270.9%27%20numOctaves%3D%273%27%20seed%3D%279%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200%20%200%200%200%200%200%20%200%200%200%200%200%20%201.6%200%200%200%20-0.300%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23n%29%27/%3E%3C/svg%3E");
-        -webkit-mask-size: 220px 220px; mask-size: 220px 220px;
-        -webkit-mask-repeat: repeat; mask-repeat: repeat;
-      }
-      html.dark #intro::before { opacity: 0.08; background: #d6d6d6; }
       /* Invisible frame for the particle scene; no box, no fade. Particles sit on the page background. */
+      #intro .intro-glyph { position: absolute; inset: 0; z-index: 0; opacity: .38; }
       #intro .intro-stage {
         position: absolute; top: 50%; left: 50%; z-index: 1;
         width: var(--fw); height: var(--fh); transform: translate(-50%, -50%);
@@ -156,6 +153,7 @@
       #intro .intro-fill { width: 100%; height: 100%; background: currentColor; transform: scaleX(0); transform-origin: left; }
     </style>
     <div id="intro" aria-hidden="true">
+      <div class="intro-glyph" data-intro-glyph></div>
       <div class="intro-stage" data-intro-stage></div>
       <p class="intro-greeting" data-intro-greeting></p>
       <div class="intro-track" role="progressbar" aria-label="Loading"><div class="intro-fill" data-intro-bar></div></div>
@@ -171,8 +169,11 @@
           'Good evening there!'
         var onCaseStudy = location.hash.indexOf('#/work/') === 0
         var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches
-        if (onCaseStudy || reduce) el.parentNode.removeChild(el)
-        else window.__introActive = true
+        if (onCaseStudy || reduce || location.pathname.replace(/\/$/, '') === '/mascot-lab' || location.hash === '#/mascot-lab') el.parentNode.removeChild(el)
+        else {
+          window.__introActive = true
+          window.__introStartedAt = performance.now()
+        }
       })()
     </script>
     <div id="root"></div>

@@ -1,3 +1,4 @@
+import { ghostLines } from "../bot/personality/ghostLines";
 import {
   Block,
   Body,
@@ -5,7 +6,7 @@ import {
   Caption,
   Eyebrow,
   MediaBox,
-  Placeholder,
+  RequestFullProcess,
   Sidebar,
   TextBlock,
   TextMedia,
@@ -14,7 +15,7 @@ import {
   useTheme,
   type Chapter,
 } from "../components/blocks";
-import { NoiseTexture } from "../components/NoiseTexture";
+import { PageBackground } from "../components/PageBackground";
 import ProblemFlow from "../components/ProblemFlow";
 import { nurseProject } from "../content/nurseProject";
 
@@ -60,7 +61,7 @@ export default function CaseStudy({ animateEntrance = true }: { animateEntrance?
 
   return (
     <div id="top" className="relative isolate min-h-screen font-sans">
-      <NoiseTexture />
+      <PageBackground />
       <BreadcrumbPill parent="Projects" current="Nurse Workflow">
         <ThemeToggle dark={dark} onToggle={toggleTheme} />
       </BreadcrumbPill>
@@ -68,7 +69,7 @@ export default function CaseStudy({ animateEntrance = true }: { animateEntrance?
 
       <main className="relative z-10 mx-auto w-full px-5 pt-[130px] pb-32 md:w-[60%] md:px-0">
         <div className="mb-6">
-          <MediaBox label="VIDEO" video={limelightVideo} cropBottom={0.04} alt="Clinical trial dashboard overview" />
+          <MediaBox label="VIDEO" video={limelightVideo} cropBottom={0.08} alt="Clinical trial dashboard overview" />
         </div>
         {/* A. Header */}
         <header>
@@ -100,6 +101,7 @@ export default function CaseStudy({ animateEntrance = true }: { animateEntrance?
         />
 
         <TextMedia
+          ghostTip={ghostLines.tips.oldDesign}
           heading="But the tool they used every day was working against them"
           body="No overview. No priority. A flat list of patients, visits inside each one, forms inside each visit. To know what needed attention, she had to open everything one by one."
           media={<MediaBox label="VIDEO" video={oldInterfaceVideo} />}
@@ -107,6 +109,7 @@ export default function CaseStudy({ animateEntrance = true }: { animateEntrance?
         />
 
         <TextMedia
+          ghostTip={ghostLines.tips.videoSource}
           heading="On top of that, every single value was typed by hand"
           body="Lab report open in one window. Form open in another. Copy each number across, field by field, under time pressure. After that, a monitor spent days checking every value matched the source document."
           media={<MediaBox image={edcVisitInterface} alt="EDC Sandbox Visit 1 interface" />}
@@ -123,7 +126,7 @@ export default function CaseStudy({ animateEntrance = true }: { animateEntrance?
         />
 
         <TextMedia
-          heading="And one wrong value could put the whole study on hold, at $540,000 a day"
+          heading="And one wrong value could put the whole study on hold, at $800,000 a day"
           body="Every day of delay costs the pharmaceutical sponsor in lost sales and operating costs. A mistyped value triggers a query. A query triggers a correction. A correction delays the study."
           media={<MediaBox image={delayCostImage} alt="Cost of one day of clinical trial delay" />}
           caption={
@@ -238,25 +241,7 @@ export default function CaseStudy({ animateEntrance = true }: { animateEntrance?
           </div>
         </Block>
 
-        {/* H. Callout with button */}
-        <Block>
-          <a
-            href="#"
-            data-fade
-            className="group flex flex-col gap-5 rounded-[14px] border border-card-border bg-card p-5 sm:min-h-[104px] sm:flex-row sm:items-center sm:gap-5 sm:px-6 sm:py-5"
-          >
-            <Placeholder label="ICON" className="size-16 shrink-0 px-0" />
-            <div className="flex flex-1 flex-col gap-1">
-              <p className="text-[18px] font-semibold text-ink">Want the full process?</p>
-              <p className="text-[16px] leading-[1.5] text-label">
-                Research, wireframes, rejected directions, and every decision documented.
-              </p>
-            </div>
-            <span className="inline-flex h-9 shrink-0 items-center self-start rounded-full bg-btn px-4 text-[13px] font-semibold text-btn-text transition-opacity group-hover:opacity-85 sm:self-center">
-              View full process →
-            </span>
-          </a>
-        </Block>
+        <RequestFullProcess />
       </main>
     </div>
   );

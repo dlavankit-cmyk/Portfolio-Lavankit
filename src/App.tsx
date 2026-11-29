@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import PortfolioBot from "./bot/PortfolioBot";
 import { CustomCursor } from "./components/CustomCursor";
 import { PageInteractions } from "./components/PageInteractions";
 import CaseStudy from "./pages/CaseStudy";
 import AeSaeCaseStudy from "./pages/AeSaeCaseStudy";
-import CloverCompanion, { CloverBoundary } from "./components/CloverCompanion";
 import Home from "./pages/Home";
 import { useRoute, type Route } from "./router";
 import { initSmoothScroll } from "./smoothScroll";
@@ -13,7 +13,11 @@ export default function App() {
   // Keep the first-scroll gate for the initial Home visit only. Case-study
   // navigation must not re-hide Projects when the visitor returns.
   const [projectsRevealed, setProjectsRevealed] = useState(() => route !== "home");
-  const revealProjects = useCallback(() => setProjectsRevealed(true), []);
+  const [firstHomeScroll, setFirstHomeScroll] = useState(false);
+  const revealProjects = useCallback(() => {
+    setProjectsRevealed(true);
+    setFirstHomeScroll(true);
+  }, []);
   // The black WebGL intro (index.html + src/intro/boot.ts) plays when a visit
   // starts on the homepage; Home mounts when it begins to fade away.
   const [homeReady, setHomeReady] = useState(() => !window.__introActive);
@@ -31,24 +35,26 @@ export default function App() {
   // without replaying its first-visit reveal.
   const animateEntrance = route !== "home" || !visited.current.has(route);
   useLayoutEffect(() => {
-    if (route === "case-study" || route === "ae-sae-case-study" || showHome) visited.current.add(route);
+    if (route === "case-study" || route === "ae-sae-case-study" || showHome)
+      visited.current.add(route);
     if (route !== "home") setProjectsRevealed(true);
   }, [route, showHome]);
   useEffect(() => initSmoothScroll(), []);
 
-  const page = route === "ae-sae-case-study" ? (
-    <AeSaeCaseStudy animateEntrance={animateEntrance} />
-  ) : route === "case-study" ? (
-    <CaseStudy animateEntrance={animateEntrance} />
-  ) : (
-    showHome && (
-      <Home
-        animateEntrance={animateEntrance}
-        projectsRevealed={projectsRevealed}
-        onRevealProjects={revealProjects}
-      />
-    )
-  );
+  const page =
+    route === "ae-sae-case-study" ? (
+      <AeSaeCaseStudy animateEntrance={animateEntrance} />
+    ) : route === "case-study" ? (
+      <CaseStudy animateEntrance={animateEntrance} />
+    ) : (
+      showHome && (
+        <Home
+          animateEntrance={animateEntrance}
+          projectsRevealed={projectsRevealed}
+          onRevealProjects={revealProjects}
+        />
+      )
+    );
   return (
     <>
       {/* Home is absent while the Saturn intro runs. Include readiness in the
@@ -62,7 +68,11 @@ export default function App() {
       >
         {page}
       </PageInteractions>
-      {(homeReady || route !== "home") && <CloverBoundary><CloverCompanion /></CloverBoundary>}
+      <PortfolioBot
+        firstScrollGate={route === "home" && !firstHomeScroll}
+        firstScrollTriggered={firstHomeScroll}
+        isHome={route === "home"}
+      />
       <CustomCursor caseStudy={route !== "home"} />
     </>
   );

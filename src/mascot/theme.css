@@ -1,0 +1,17 @@
+@import './illustration/art.css';
+.mascot-root{position:fixed;top:0;left:0;z-index:81;transform-origin:0 0;will-change:transform;pointer-events:none;contain:layout style}
+.mascot-root[hidden],.mascot-bubble[hidden]{display:none}
+.mascot-root[data-home]{touch-action:none;cursor:grab}
+.mascot-root[data-home]:active{cursor:grabbing}
+.mascot-root[data-home] .ink-character{pointer-events:none}
+.mascot-root[data-home] .ink-character use,.mascot-root[data-home] .ink-character path{pointer-events:visiblePainted}
+.mascot-root .rig-guides{display:none}
+.mascot-web{position:fixed;inset:0;width:100vw;height:100dvh;pointer-events:none;z-index:80;overflow:visible;--m-web:#151515}
+html.dark .mascot-web{--m-web:#f4f4f4}
+.mascot-bubble{position:fixed;z-index:102;max-width:min(205px,calc(100vw - 24px));padding:8px 12px;border-radius:12px;background:var(--pill);color:var(--ink);border:1px solid var(--pill-border);font:inherit;font-size:14px;line-height:1.35;pointer-events:none}
+
+@media(prefers-reduced-motion:reduce){.mascot-root{will-change:auto}}
+.mascot-web{--fx:#111;--m-web:var(--fx)}html.dark .mascot-web{--fx:#f2f2f2;--m-web:var(--fx)}
+.mascot-shadow{position:fixed;left:0;top:0;pointer-events:none;height:5px;border-radius:50%;background:#0002;filter:blur(1px);z-index:79}html.dark .mascot-shadow{background:rgba(255,255,255,.10)}
+.mascot-chip{position:fixed;z-index:85;border:1px solid currentColor;border-radius:99px;padding:5px 12px;background:var(--pill);color:var(--ink);font:inherit;font-size:14px;opacity:0;pointer-events:none;transform:scale(.93);transition:opacity .12s,transform .14s}
+.mascot-chip.is-visible,.mascot-chip:focus-visible{opacity:1;pointer-events:auto;transform:scale(1)}

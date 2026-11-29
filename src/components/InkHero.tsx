@@ -217,8 +217,8 @@ export function InkHero({ src, alt }: { src: string; alt: string }) {
     resize.observe(wrapper);
     const theme = new MutationObserver(schedule);
     theme.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-    wrapper.addEventListener("pointermove", move, { passive: true });
-    wrapper.addEventListener("pointerleave", leave);
+
+
     return () => {
       disposed = true;
       cancelAnimationFrame(frame);

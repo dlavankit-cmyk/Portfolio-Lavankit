@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
-import { Moon } from "lucide-react";
-import { homeHref } from "../router";
+import { ChevronDown, Moon } from "lucide-react";
+import { createPortal } from "react-dom";
+import { aeSaeCaseStudyHref, caseStudyHref, homeHref } from "../router";
 import { runPixelTransition } from "../themeTransition";
 import { scrollToId as smoothScrollTo } from "../smoothScroll";
 import { MediaAsset } from "./MediaAsset";
@@ -158,15 +159,17 @@ export function Body({ children, style }: { children: ReactNode; style?: CSSProp
 /** Eyebrow, 8px, heading, 8px, body. Spans the full column. */
 export function TextBlock({
   eyebrow,
+  ghostTip,
   heading,
   children,
 }: {
   eyebrow?: ReactNode;
+  ghostTip?:string;
   heading: ReactNode;
   children?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-2">
+    <div data-ghost-tip={ghostTip} className="flex flex-col gap-2">
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
       <Heading>{heading}</Heading>
       {children && <div className="mt-2">{children}</div>}
@@ -177,12 +180,14 @@ export function TextBlock({
 /** Block D: text section + one full-column container + caption. */
 export function TextMedia({
   id,
+  ghostTip,
   eyebrow,
   heading,
   body,
   media,
   caption,
 }: {
+  ghostTip?:string;
   id?: string
   eyebrow?: ReactNode;
   heading: ReactNode;
@@ -192,7 +197,7 @@ export function TextMedia({
 }) {
   return (
     <Block id={id}>
-      <TextBlock eyebrow={eyebrow} heading={heading}>
+      <TextBlock ghostTip={ghostTip} eyebrow={eyebrow} heading={heading}>
         {body && <Body>{body}</Body>}
       </TextBlock>
       <div data-fade className="mt-6">{media}</div>
@@ -259,19 +264,31 @@ function scrollToId(e: MouseEvent, id: string) {
 }
 
 export function Sidebar({ chapters, active }: { chapters: Chapter[]; active: string | null }) {
+  const [visible, setVisible] = useState(false);
+  const itemCount = chapters.length + 1;
+  useEffect(() => {
+    const update = () => setVisible(window.scrollY > 80);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
   return (
     <nav
       aria-label="Chapters"
-      data-entrance="last"
+      aria-hidden={!visible}
+      inert={!visible}
+      data-sidebar-visible={visible}
       className="fixed top-28 left-[3vw] z-30 hidden w-[15vw] flex-col gap-6 md:flex"
     >
-      <a href={homeHref} className="text-[13px] text-label transition-[color,translate] duration-200 hover:translate-x-1 hover:text-ink motion-reduce:transition-none motion-reduce:hover:translate-x-0">
+      <a data-sidebar-item style={{ transitionDelay: visible ? "0ms" : `${(itemCount - 1) * 45}ms` }} href={homeHref} className="text-[13px] text-label transition-[color,translate] duration-200 hover:translate-x-1 hover:text-ink motion-reduce:transition-none motion-reduce:hover:translate-x-0">
         ← Home
       </a>
       <ul className="flex flex-col gap-2.5">
-        {chapters.map((c) => (
+        {chapters.map((c, index) => (
           <li key={c.id}>
             <a
+              data-sidebar-item
+              style={{ transitionDelay: visible ? `${(index + 1) * 45}ms` : `${(itemCount - index - 2) * 45}ms` }}
               href={`#${c.id}`}
               onClick={(e) => scrollToId(e, c.id)}
               aria-current={active === c.id ? "true" : undefined}
@@ -327,16 +344,145 @@ export function BreadcrumbPill({
   current: string;
   children: ReactNode;
 }) {
+  const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const items = [
+    { label: "Nurse Workflow", href: caseStudyHref },
+    { label: "AESA Prediction", href: aeSaeCaseStudyHref },
+    { label: "Memory Palace", href: homeHref, memory: true },
+  ].filter((item) => item.label !== current);
+  const show = () => {
+    clearTimeout(closeTimer.current);
+    setMounted(true);
+    setOpen(true);
+  };
+  const hide = () => {
+    setOpen(false);
+    clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setMounted(false), 460);
+  };
+  useEffect(() => () => clearTimeout(closeTimer.current), []);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        hide();
+        triggerRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
   return (
-    <FloatingHeader label="Breadcrumb" themeToggle={children}>
-      <div className="flex min-w-0 items-center gap-2">
-        <a href={homeHref} className="shrink-0 text-[12px] text-label transition-colors hover:text-ink">
-          {parent}
-        </a>
-        <span className="text-label">›</span>
-        <span className="truncate text-[12px] text-ink">{current}</span>
+    <>
+      <FloatingHeader label="Breadcrumb" themeToggle={children}>
+        <div className="flex min-w-0 items-center gap-2">
+          <a href={homeHref} className="shrink-0 text-[12px] text-label transition-colors hover:text-ink">
+            {parent}
+          </a>
+          <span className="text-label">›</span>
+          <button
+            ref={triggerRef}
+            type="button"
+            aria-expanded={open}
+            aria-haspopup="menu"
+            onClick={() => open ? hide() : show()}
+            className="flex min-w-0 items-center gap-1 text-[12px] text-ink"
+          >
+            <span className="truncate">{current}</span>
+            <ChevronDown size={12} className={`shrink-0 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+          </button>
+        </div>
+      </FloatingHeader>
+      {mounted && createPortal(
+        <>
+          <button
+            type="button"
+            aria-label="Close project menu"
+            aria-hidden="true"
+            tabIndex={-1}
+            className="project-switcher-backdrop fixed inset-0 z-[39] cursor-default border-0 bg-page/10 p-0"
+            data-open={open}
+            onClick={hide}
+          />
+          <div
+            role="menu"
+            aria-label="Other projects"
+            data-open={open}
+            className="project-switcher-panel fixed top-[92px] left-1/2 z-50 flex w-[min(360px,calc(100vw-32px))] -translate-x-1/2 flex-col gap-1 rounded-2xl border border-card-border bg-pill/95 p-3 shadow-2xl backdrop-blur-xl"
+          >
+            <p className="px-3 pb-1 text-[11px] font-medium uppercase tracking-[0.12em] text-label">Other projects</p>
+            {items.map((item, index) => (
+              <a
+                key={item.label}
+                role="menuitem"
+                href={item.href}
+                style={{ transitionDelay: open ? `${index * 65}ms` : "0ms" }}
+                className="project-switcher-link rounded-xl px-3 py-3 text-[14px] text-ink hover:bg-box focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                onClick={(event) => {
+                  hide();
+                  if (item.memory) {
+                    event.preventDefault();
+                    window.location.hash = homeHref;
+                    window.setTimeout(() => document.getElementById("project-memory-palace")?.scrollIntoView({ behavior: "smooth", block: "center" }), 160);
+                  }
+                }}
+              >
+                {item.label}
+              </a>
+            ))}
+          </div>
+        </>,
+        document.body,
+      )}
+    </>
+  );
+}
+
+export function RequestFullProcess() {
+  const [open, setOpen] = useState(false);
+  const [choice, setChoice] = useState<"email" | "linkedin" | null>(null);
+  return (
+    <Block>
+      <div data-fade className="flex flex-col gap-5 rounded-[14px] border border-card-border bg-card p-5 sm:min-h-[104px] sm:flex-row sm:items-center sm:gap-5 sm:px-6 sm:py-5">
+        <div className="flex flex-1 flex-col gap-1">
+          <p className="text-[18px] font-semibold text-ink">Want the full process?</p>
+          <p className="text-[16px] leading-[1.5] text-label">
+            Research, wireframes, rejected directions, and every decision documented.
+          </p>
+        </div>
+        {!open ? (
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className="inline-flex h-9 shrink-0 items-center self-start rounded-full bg-btn px-4 text-[13px] font-semibold text-btn-text transition-opacity hover:opacity-85 sm:self-center"
+          >
+            Request full process
+          </button>
+        ) : (
+          <div role="group" aria-label="Choose how to request the full process" className="flex shrink-0 flex-wrap gap-2 sm:self-center">
+            <button type="button" aria-pressed={choice === "email"} onClick={() => setChoice("email")} className={`flex h-10 items-center gap-2 rounded-full border px-4 text-[13px] font-medium transition-colors ${choice === "email" ? "border-ink bg-ink text-page" : "border-card-border bg-pill text-ink hover:bg-box"}`}>
+              <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M1.5 6.1v11.8c0 .7.6 1.3 1.3 1.3h3.3V8.1L3.1 5.9c-.7-.6-1.6-.1-1.6.2Z" />
+                <path fill="#34A853" d="M17.9 8.1v11.1h3.3c.7 0 1.3-.6 1.3-1.3V6.1c0-.3-.9-.8-1.6-.2l-3 2.2Z" />
+                <path fill="#EA4335" d="m1.5 6.1 2.9 2.2L12 13.8l7.6-5.5 2.9-2.2c0-1.1-1.3-1.7-2.2-1L12 10.7 3.7 5.1c-.9-.7-2.2-.1-2.2 1Z" />
+                <path fill="#C5221F" d="M6.1 8.1v11.1h11.8V8.1L12 12.4 6.1 8.1Z" />
+              </svg>
+              Email
+            </button>
+            <button type="button" aria-pressed={choice === "linkedin"} onClick={() => setChoice("linkedin")} className={`flex h-10 items-center gap-2 rounded-full border px-4 text-[13px] font-medium transition-colors ${choice === "linkedin" ? "border-ink bg-ink text-page" : "border-card-border bg-pill text-ink hover:bg-box"}`}>
+              <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
+                <rect width="24" height="24" rx="4" fill="#0A66C2" />
+                <path fill="#fff" d="M6.3 8.4a1.45 1.45 0 1 0 0-2.9 1.45 1.45 0 0 0 0 2.9ZM5.1 9.7h2.4v8.2H5.1zM9.1 9.7h2.3v1.1h.1c.3-.6 1.1-1.3 2.3-1.3 2.4 0 2.9 1.5 2.9 3.5v4.9h-2.4v-4.3c0-1 0-2.2-1.4-2.2s-1.6 1.1-1.6 2.1v4.4H9.1z" />
+              </svg>
+              LinkedIn
+            </button>
+          </div>
+        )}
       </div>
-    </FloatingHeader>
+    </Block>
   );
 }
 

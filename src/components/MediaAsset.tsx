@@ -4,13 +4,15 @@ import { createPortal } from "react-dom";
 
 type MediaType = "image" | "video";
 
-function VideoControls({
+export function VideoControls({
   videoRef,
   paused,
   onPausedChange,
+  showRestart = true,
 }: {
   videoRef: React.RefObject<HTMLVideoElement | null>;
   paused: boolean;
+  showRestart?: boolean;
   onPausedChange: (paused: boolean) => void;
 }) {
   const stop = (event: MouseEvent) => event.stopPropagation();
@@ -50,9 +52,9 @@ function VideoControls({
       <button type="button" aria-label={paused ? "Play video" : "Pause video"} onClick={toggle} className={`${button} top-3 right-3`}>
         {paused ? <Play size={14} fill="currentColor" /> : <Pause size={14} fill="currentColor" />}
       </button>
-      <button type="button" aria-label="Restart video" onClick={restart} className={`${button} right-3 bottom-3`}>
+      {showRestart && <button type="button" aria-label="Restart video" onClick={restart} className={`${button} right-3 bottom-3`}>
         <RotateCcw size={15} />
-      </button>
+      </button>}
     </>
   );
 }
@@ -74,6 +76,7 @@ function Video({
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [paused, setPaused] = useState(viewportAware || !autoPlay);
+  const [progress, setProgress] = useState(0);
   useEffect(() => {
     const video = ref.current;
     if (!video || !autoPlay || !viewportAware) return;
@@ -81,11 +84,12 @@ function Video({
       ([entry]) => {
         if (entry.isIntersecting) {
           video.preload = "auto";
+          if (video.ended) video.currentTime = 0;
           video.play().catch(() => {});
         }
         else video.pause();
       },
-      { rootMargin: "160px 0px" },
+      { threshold: 0.4 },
     );
     observer.observe(video);
     return () => observer.disconnect();
@@ -97,7 +101,6 @@ function Video({
         src={src}
         autoPlay={autoPlay && !viewportAware}
         muted
-        loop
         playsInline
         preload={viewportAware ? "none" : "auto"}
         className={className}
@@ -106,10 +109,21 @@ function Video({
           const video = event.currentTarget;
           onDimensions?.(video.videoWidth, video.videoHeight);
         }}
+        onTimeUpdate={(event) => {
+          const video = event.currentTarget;
+          setProgress(video.duration ? video.currentTime / video.duration : 0);
+        }}
+        onDurationChange={(event) => {
+          const video = event.currentTarget;
+          setProgress(video.duration ? video.currentTime / video.duration : 0);
+        }}
         onPlay={() => setPaused(false)}
         onPause={() => setPaused(true)}
       />
       <VideoControls videoRef={ref} paused={paused} onPausedChange={setPaused} />
+      {viewportAware && <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[2px] bg-white/20">
+        <div className="h-full bg-white/80 transition-[width] duration-100" style={{ width: `${Math.max(0, Math.min(1, progress)) * 100}%` }} />
+      </div>}
     </>
   );
 }

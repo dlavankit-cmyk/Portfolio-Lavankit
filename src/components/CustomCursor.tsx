@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 
 /**
  * A deliberately eased square cursor for mouse/trackpad devices. Elements with
- * `data-cursor-view` turn it into a plain-text “Right click” affordance.
+ * `data-cursor-view` turn it into a plain-text “Show me” affordance.
  */
 export function CustomCursor({ caseStudy = false }: { caseStudy?: boolean }) {
   const cursorRef = useRef<HTMLDivElement>(null);
@@ -83,7 +83,7 @@ export function CustomCursor({ caseStudy = false }: { caseStudy?: boolean }) {
 
   return (
     <div ref={cursorRef} aria-hidden className="custom-cursor" data-page={caseStudy ? "case-study" : "home"}>
-      <span>Right click</span>
+      <span>Show me</span>
     </div>
   );
 }

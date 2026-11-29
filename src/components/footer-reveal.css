@@ -1,0 +1,159 @@
+.footer-reveal {
+  position: relative;
+  isolation: isolate;
+  --rx: var(--rx-desktop);
+  --footer-bg: #131313;
+  --footer-fg: #f2f2ee;
+}
+.dark .footer-reveal {
+  --footer-bg: #f2f2ee;
+  --footer-fg: #131313;
+}
+.footer-reveal-main {
+  position: relative;
+  z-index: 3;
+  background: var(--page);
+  --mask-anchor: var(--mask-y, 0px);
+}
+/* Both the page and its opaque backing use one viewport-aligned ellipse.
+   The page keeps moving in normal flow; there is no pinned testimonial screen. */
+.footer-reveal-main,
+.footer-reveal-cover {
+  -webkit-mask-image:
+    radial-gradient(
+      ellipse var(--rx) var(--ry) at 50% var(--mask-anchor),
+      #000 0%,
+      #000 var(--solid),
+      transparent 100%
+    ),
+    linear-gradient(
+      rgb(0 0 0 / clamp(0, calc(1 - var(--p)*4), 1)),
+      rgb(0 0 0 / clamp(0, calc(1 - var(--p)*4), 1))
+    );
+  mask-image:
+    radial-gradient(
+      ellipse var(--rx) var(--ry) at 50% var(--mask-anchor),
+      #000 0%,
+      #000 var(--solid),
+      transparent 100%
+    ),
+    linear-gradient(
+      rgb(0 0 0 / clamp(0, calc(1 - var(--p)*4), 1)),
+      rgb(0 0 0 / clamp(0, calc(1 - var(--p)*4), 1))
+    );
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-composite: source-over;
+  mask-composite: add;
+  will-change: mask-image, opacity;
+  animation: reveal-main-endpoint 1s steps(1, end) both paused;
+  animation-delay: calc(var(--p)*-1s);
+}
+.footer-reveal-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  --mask-anchor: 0px;
+  background: var(--page);
+  pointer-events: none !important;
+}
+.footer-reveal-spacer {
+  height: var(--reveal-spacer);
+  pointer-events: none;
+}
+.footer-reveal-edge {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse var(--rx) var(--ry) at 50% 0%,
+    transparent 0%,
+    transparent calc(var(--solid) - 4%),
+    var(--edge-glow) var(--solid),
+    transparent 100%
+  );
+  filter: blur(16px);
+  opacity: clamp(0, calc(var(--p)*12), 1);
+  will-change: mask-image, opacity;
+}
+.footer-reveal > .site-footer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  margin: 0;
+  min-height: 0;
+  padding: clamp(24px, 6vh, 64px) 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: auto;
+  background: var(--footer-bg);
+  color: var(--footer-fg);
+  --ink: var(--footer-fg);
+  --body: color-mix(in srgb, var(--footer-fg) 72%, var(--footer-bg));
+  --line: color-mix(in srgb, var(--footer-fg) 18%, var(--footer-bg));
+  animation: reveal-footer-access 1s steps(1, end) both paused;
+  animation-delay: calc(var(--p)*-1s);
+}
+.footer-reveal > .site-footer > .site-footer-inner,
+.footer-reveal > .site-footer > .footer-signoff {
+  transform: translateY(calc((1 - var(--p))*8vh));
+  opacity: clamp(0, calc((var(--p) - 0.55) / 0.45), 1);
+  will-change: transform, opacity;
+  flex-shrink: 0;
+}
+@keyframes reveal-main-endpoint {
+  0% {
+    visibility: visible;
+    pointer-events: auto;
+  }
+  100% {
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+@keyframes reveal-footer-access {
+  0% {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  0.01% {
+    visibility: visible;
+    pointer-events: none;
+  }
+  60% {
+    visibility: visible;
+    pointer-events: none;
+  }
+  60.01%,
+  100% {
+    visibility: visible;
+    pointer-events: auto;
+  }
+}
+@media (max-width: 600px) {
+  .footer-reveal {
+    --rx: var(--rx-mobile);
+  }
+  .footer-reveal > .site-footer {
+    justify-content: flex-start;
+    padding-top: max(32px, env(safe-area-inset-top));
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer-reveal-main,
+  .footer-reveal-cover {
+    -webkit-mask-image: none;
+    mask-image: none;
+    opacity: calc(1 - var(--p));
+  }
+  .footer-reveal-edge {
+    display: none;
+  }
+  .footer-reveal > .site-footer > .site-footer-inner,
+  .footer-reveal > .site-footer > .footer-signoff {
+    transform: none;
+  }
+}
