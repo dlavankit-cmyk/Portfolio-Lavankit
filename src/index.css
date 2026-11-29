@@ -260,7 +260,7 @@ html.has-custom-cursor * {
   background: var(--pill);
   padding: 7px 12px;
   color: var(--ink);
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1;
   white-space: nowrap;
   transition:

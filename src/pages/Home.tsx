@@ -145,11 +145,11 @@ function ProjectCard({ title, description, href, id, planet, tags }: Project) {
       className={`${className} ${title === "Memory Palace" ? "memory-project-card" : ""} ${hover ? "project-focus-selected" : ""}`}
     >
       <div className="relative z-10 flex w-[68%] max-w-[520px] flex-col gap-[10px]">
-        <p className="text-[17px] leading-[28px] text-ink">{title === "Memory Palace" ? <MemoryTitle active={hover} /> : title}</p>
-        {description && <p className="max-w-[392px] text-[14px] leading-[22px] text-body">{description}</p>}
+        <p className="text-[14px] leading-[28px] text-ink">{title === "Memory Palace" ? <MemoryTitle active={hover} /> : title}</p>
+        {description && <p className="max-w-[392px] text-[12px] leading-[22px] text-body">{description}</p>}
       </div>
       <div className={`relative z-10 mt-auto flex flex-wrap gap-2 pt-5 pr-24 ${title === "Memory Palace" ? "memory-tags" : ""}`}>
-        {tags.map((tag) => <span key={tag} className="rounded-full border border-line px-2.5 py-1 text-[11px] leading-none text-label">{tag}</span>)}
+        {tags.map((tag) => <span key={tag} className="rounded-full border border-line px-2.5 py-1 text-[12px] leading-none text-label">{tag}</span>)}
       </div>
       <div className={`project-card-planet pointer-events-none absolute top-[48px] right-[-116px] h-[309px] w-[340px] max-sm:top-[35px] max-sm:right-[-85px] max-sm:h-[227px] max-sm:w-[250px] ${menuVisible ? "project-card-planet-hidden" : ""}`}>
         <PlanetCanvas planet={planet} fast={hover} />
