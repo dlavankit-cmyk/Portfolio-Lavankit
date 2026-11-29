@@ -98,8 +98,9 @@ export function FooterTransition({ children }: { children: ReactNode }) {
       sy += (ty - sy) * SMOOTHING;
       const transform = `scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
       light.style.transform = glow.style.transform = transform;
-      content.style.filter = `blur(${(q * 12).toFixed(2)}px)`;
-      content.style.opacity = String(1 - q * 0.85);
+      content.style.filter = q > 0.001 ? `blur(${(q * 12).toFixed(2)}px)` : "none";
+      content.style.opacity = q > 0.001 ? String(1 - q * 0.85) : "1";
+      content.style.willChange = q > 0.001 ? "filter, opacity" : "auto";
       const f = clamp((VH - footer.getBoundingClientRect().top - 0.1 * VH) / (0.5 * VH));
       inner.style.opacity = String(f);
       inner.style.transform = `translate3d(0,${(1 - f) * 6}vh,0)`;
