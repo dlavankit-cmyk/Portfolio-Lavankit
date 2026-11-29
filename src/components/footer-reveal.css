@@ -93,8 +93,6 @@
   --ink: var(--footer-fg);
   --body: color-mix(in srgb, var(--footer-fg) 72%, var(--footer-bg));
   --line: color-mix(in srgb, var(--footer-fg) 18%, var(--footer-bg));
-  --noise-color: var(--footer-fg);
-  --noise-opacity: 0.035;
   animation: reveal-footer-access 1s steps(1, end) both paused;
   animation-delay: calc(var(--p)*-1s);
 }

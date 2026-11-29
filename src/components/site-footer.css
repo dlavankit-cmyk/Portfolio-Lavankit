@@ -125,8 +125,8 @@
   }
 }
 
-/* Same surface and same grain renderer as the homepage, including dark mode. */
-.site-footer > .footer-noise {
+/* Keep the shared animated page background behind footer content. */
+.site-footer > .footer-background {
   z-index: 1;
 }
 .footer-faqs details {

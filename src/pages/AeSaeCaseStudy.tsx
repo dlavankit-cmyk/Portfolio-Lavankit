@@ -16,7 +16,7 @@ import {
 } from "../components/blocks";
 import { SaeComparison } from "../components/SaeComparison";
 import { aeSaeProject } from "../content/aeSaeProject";
-import { NoiseTexture } from "../components/NoiseTexture";
+import { PageBackground } from "../components/PageBackground";
 
 const chapters: Chapter[] = [
   { id: "problem", label: "Problem" },
@@ -69,7 +69,7 @@ export default function AeSaeCaseStudy({ animateEntrance = true }: { animateEntr
   const [dark, toggleTheme] = useTheme();
   return (
     <div id="top" className="relative isolate min-h-screen font-sans">
-      <NoiseTexture />
+      <PageBackground />
       <BreadcrumbPill parent="Projects" current="AESA Prediction">
         <ThemeToggle dark={dark} onToggle={toggleTheme} />
       </BreadcrumbPill>

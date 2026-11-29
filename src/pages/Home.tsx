@@ -9,7 +9,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "r
 import { Mouse } from "lucide-react";
 import { Testimonials } from "../components/Testimonials";
 import { HoverReveal } from "../components/HoverReveal";
-import { NoiseTexture } from "../components/NoiseTexture";
+import { PageBackground } from "../components/PageBackground";
 import { PlanetCanvas } from "../components/PlanetCanvas";
 import { InkHero } from "../components/InkHero";
 import { MediaAsset } from "../components/MediaAsset";
@@ -232,7 +232,7 @@ export default function Home({
   const blurClass = "home-surround";
   return (
     <FooterReveal><div id="home-top" className="relative isolate min-h-screen overflow-x-clip font-sans text-body">
-      <NoiseTexture />
+      <PageBackground />
       <FrameworkPopup />
       {/* Floating nav */}
       <FloatingHeader className={blurClass} label="Main" themeToggle={<ThemeToggle dark={dark} onToggle={toggleTheme} />}>

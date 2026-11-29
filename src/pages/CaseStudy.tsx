@@ -15,7 +15,7 @@ import {
   useTheme,
   type Chapter,
 } from "../components/blocks";
-import { NoiseTexture } from "../components/NoiseTexture";
+import { PageBackground } from "../components/PageBackground";
 import ProblemFlow from "../components/ProblemFlow";
 import { nurseProject } from "../content/nurseProject";
 
@@ -61,7 +61,7 @@ export default function CaseStudy({ animateEntrance = true }: { animateEntrance?
 
   return (
     <div id="top" className="relative isolate min-h-screen font-sans">
-      <NoiseTexture />
+      <PageBackground />
       <BreadcrumbPill parent="Projects" current="Nurse Workflow">
         <ThemeToggle dark={dark} onToggle={toggleTheme} />
       </BreadcrumbPill>

@@ -1,4 +1,4 @@
-import { NoiseTexture } from "./NoiseTexture";
+import { PageBackground } from "./PageBackground";
 import { footerFaqs, footerLinks } from "../content/footer";
 import "./site-footer.css";
 
@@ -9,7 +9,7 @@ export function SiteFooter() {
       aria-label="Frequently asked questions and links"
       data-lenis-prevent
     >
-      <NoiseTexture className="footer-noise" />
+      <PageBackground className="footer-background" />
       <div className="site-footer-inner">
         <section aria-labelledby="footer-faq-title">
           <h2 id="footer-faq-title">A few questions</h2>

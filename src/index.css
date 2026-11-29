@@ -7,8 +7,6 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --noise-color: #1c1c1c;
-  --noise-opacity: 0.07;
   /* Page backgrounds for each theme, used by the pixel theme transition. */
   --page-light: #ffffff;
   --page-dark: #000000;
@@ -33,8 +31,6 @@
 }
 
 .dark {
-  --noise-color: #d6d6d6;
-  --noise-opacity: 0.08;
   --page: var(--page-dark);
   --ink: #ffffff;
   --body: #b5b5b5;
