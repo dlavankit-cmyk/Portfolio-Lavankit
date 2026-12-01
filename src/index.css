@@ -368,11 +368,33 @@ html.has-custom-cursor * {
   filter: blur(0);
   translate: 0 0;
 }
+.sidebar-home-link { display:inline-flex; align-items:center; gap:5px; text-decoration:none; }
+.sidebar-back-arrow,.project-switcher-arrow,.source-arrow-window { position:relative; display:inline-block; flex:none; overflow:hidden; }
+.sidebar-back-arrow { width:14px; height:14px; }
+.project-switcher-arrow { width:12px; height:12px; }
+.source-arrow-window { width:13px; height:13px; }
+.sidebar-back-arrow svg,.project-switcher-arrow svg,.source-arrow-window svg { position:absolute; inset:0; }
+.sidebar-back-arrow .arrow-current,.project-switcher-arrow .arrow-current,.source-arrow-current { opacity:1; transform:translate(0,0); }
+.sidebar-back-arrow .arrow-next,.project-switcher-arrow .arrow-next,.source-arrow-next { opacity:0; transform:translate(0,100%); }
+.sidebar-home-link:hover .sidebar-back-arrow .arrow-current { animation:back-arrow-out .24s cubic-bezier(.2,.75,.25,1) both; }
+.sidebar-home-link:hover .sidebar-back-arrow .arrow-next { animation:back-arrow-in .24s cubic-bezier(.2,.75,.25,1) both; }
+.project-switcher-arrow[data-open="true"] .arrow-current { transform:rotate(180deg); }
+.project-switcher-trigger:hover .project-switcher-arrow .arrow-current { animation:dropdown-arrow-out .25s cubic-bezier(.2,.75,.25,1) both; }
+.project-switcher-trigger:hover .project-switcher-arrow .arrow-next { animation:dropdown-arrow-in .25s cubic-bezier(.2,.75,.25,1) both; }
+.source-link:hover .source-arrow-current { animation:source-arrow-out .24s cubic-bezier(.2,.75,.25,1) both; }
+.source-link:hover .source-arrow-next { animation:source-arrow-in .24s cubic-bezier(.2,.75,.25,1) both; }
+@keyframes back-arrow-out { to { opacity:0; transform:translateX(-120%); } }
+@keyframes back-arrow-in { from { opacity:0; transform:translateX(120%); } to { opacity:1; transform:translateX(0); } }
+@keyframes dropdown-arrow-out { to { opacity:0; transform:translateY(120%); } }
+@keyframes dropdown-arrow-in { from { opacity:0; transform:translateY(-120%); } to { opacity:1; transform:translateY(0); } }
+@keyframes source-arrow-out { to { opacity:0; transform:translate(120%,-120%); } }
+@keyframes source-arrow-in { from { opacity:0; transform:translate(-120%,120%); } to { opacity:1; transform:translate(0,0); } }
 @media (prefers-reduced-motion: reduce) {
   .project-switcher-backdrop,
   .project-switcher-panel,
   .project-switcher-link,
   [data-sidebar-item] { transition: none; }
+  .sidebar-home-link:hover .sidebar-back-arrow svg,.project-switcher-trigger:hover .project-switcher-arrow svg,.source-link:hover .source-arrow-window svg { animation:none; }
 }
 
 .scroll-prompt {

@@ -7,6 +7,7 @@ import {
   Eyebrow,
   MediaBox,
   RequestFullProcess,
+  SourceLink,
   Sidebar,
   TextBlock,
   TextMedia,
@@ -61,7 +62,7 @@ export default function CaseStudy({ animateEntrance = true }: { animateEntrance?
 
   return (
     <div id="top" className="relative isolate min-h-screen font-sans">
-      <PageBackground />
+      <PageBackground opacity={0.68} />
       <BreadcrumbPill parent="Projects" current="Nurse Workflow">
         <ThemeToggle dark={dark} onToggle={toggleTheme} />
       </BreadcrumbPill>
@@ -113,32 +114,14 @@ export default function CaseStudy({ animateEntrance = true }: { animateEntrance?
           heading="On top of that, every single value was typed by hand"
           body="Lab report open in one window. Form open in another. Copy each number across, field by field, under time pressure. After that, a monitor spent days checking every value matched the source document."
           media={<MediaBox image={edcVisitInterface} alt="EDC Sandbox Visit 1 interface" />}
-          caption={
-            <a
-              href={edcVisitSource}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center rounded-full border border-card-border bg-pill px-3 py-1.5 text-[12px] text-ink transition-opacity hover:opacity-70"
-            >
-              Source ↗
-            </a>
-          }
+          caption={<SourceLink href={edcVisitSource} />}
         />
 
         <TextMedia
           heading="And one wrong value could put the whole study on hold, at $800,000 a day"
           body="Every day of delay costs the pharmaceutical sponsor in lost sales and operating costs. A mistyped value triggers a query. A query triggers a correction. A correction delays the study."
           media={<MediaBox image={delayCostImage} alt="Cost of one day of clinical trial delay" />}
-          caption={
-            <a
-              href={delayCostSource}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center rounded-full border border-card-border bg-pill px-3 py-1.5 text-[12px] text-ink transition-opacity hover:opacity-70"
-            >
-              Source ↗
-            </a>
-          }
+          caption={<SourceLink href={delayCostSource} />}
         />
 
         {/* INSIGHTS */}
@@ -230,7 +213,7 @@ export default function CaseStudy({ animateEntrance = true }: { animateEntrance?
               <div
                 data-impact-card
                 key={s.value}
-                className="flex flex-col justify-between gap-10 rounded-[14px] border border-card-border bg-card p-6 sm:aspect-[4/5]"
+                className="flex min-h-[190px] flex-col justify-between gap-6 rounded-[14px] border border-card-border bg-card p-6 sm:min-h-[210px]"
               >
                 <p className="text-[36px] leading-none font-semibold tracking-tight text-ink">
                   {s.value}

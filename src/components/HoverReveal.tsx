@@ -57,7 +57,7 @@ export function HoverReveal({ children, images, caption }: {
   }, [open]);
 
   return <>
-    <button ref={trigger} type="button" aria-expanded={open} aria-controls={id}
+    <button ref={trigger} type="button" aria-expanded={open} aria-controls={id} data-hover-sound="on"
       className="cursor-pointer border-0 bg-transparent p-0 font-[inherit] text-[inherit] leading-[inherit] tracking-[inherit] underline decoration-ink decoration-dotted decoration-1 underline-offset-[3px] transition-colors hover:text-ink focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
       onMouseEnter={show} onMouseLeave={closeSoon} onFocus={show} onBlur={closeSoon}
       onClick={show}>{children}</button>

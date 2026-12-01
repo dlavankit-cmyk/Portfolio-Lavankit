@@ -55,18 +55,22 @@ export function scrollToId(id: string) {
 }
 
 /** Smoothly moves to an absolute document position, using the shared Lenis instance. */
-export function scrollToPosition(top: number, duration = 0.9) {
+export function scrollToPosition(top: number, duration = 0.9, initialVelocity = 0) {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const position = Math.max(0, Math.min(top, document.documentElement.scrollHeight - window.innerHeight));
+  const distance = Math.abs(position - window.scrollY);
+  const tangent = distance > 0 ? Math.min(3, Math.max(0, Math.abs(initialVelocity) * duration / distance)) : 0;
   if (lenis) {
     lenis.scrollTo(position, reduced
       ? { immediate: true, force: true }
       : {
           duration,
           lock: true,
-          easing: (progress) => progress < 0.5
-            ? 4 * progress * progress * progress
-            : 1 - Math.pow(-2 * progress + 2, 3) / 2,
+          easing: (progress) => {
+            // Start with the incoming wheel/trackpad velocity, then ease smoothly
+            // to a stop at the destination instead of pausing before the glide.
+            return tangent * progress + (3 - 2 * tangent) * progress ** 2 + (tangent - 2) * progress ** 3;
+          },
         });
   } else {
     window.scrollTo({ top: position, behavior: reduced ? "instant" : "smooth" });

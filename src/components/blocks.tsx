@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
-import { ChevronDown, Moon } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, ChevronDown, Moon } from "lucide-react";
 import { createPortal } from "react-dom";
 import { aeSaeCaseStudyHref, caseStudyHref, homeHref } from "../router";
 import { runPixelTransition } from "../themeTransition";
@@ -266,7 +266,7 @@ function scrollToId(e: MouseEvent, id: string) {
 
 export function Sidebar({ chapters, active }: { chapters: Chapter[]; active: string | null }) {
   const [visible, setVisible] = useState(false);
-  const itemCount = chapters.length + 1;
+  const itemCount = chapters.length;
   useEffect(() => {
     const update = () => setVisible(window.scrollY > 80);
     update();
@@ -276,19 +276,19 @@ export function Sidebar({ chapters, active }: { chapters: Chapter[]; active: str
   return (
     <nav
       aria-label="Chapters"
-      aria-hidden={!visible}
-      inert={!visible}
       data-sidebar-visible={visible}
       className="fixed top-28 left-[3vw] z-30 hidden w-[15vw] flex-col gap-6 md:flex"
     >
-      <a data-sidebar-item style={{ transitionDelay: visible ? "0ms" : `${(itemCount - 1) * 45}ms` }} href={homeHref} className="text-[13px] text-label transition-[color,translate] duration-200 hover:translate-x-1 hover:text-ink motion-reduce:transition-none motion-reduce:hover:translate-x-0">
-        ← Home
+      <a data-hover-sound="on" href={homeHref} className="sidebar-home-link text-[13px] text-label transition-colors duration-200 hover:text-ink">
+        <span className="sidebar-back-arrow" aria-hidden="true"><ArrowLeft className="arrow-current" size={14} /><ArrowLeft className="arrow-next" size={14} /></span>
+        Home
       </a>
-      <ul className="flex flex-col gap-2.5">
+      <ul aria-hidden={!visible} inert={!visible} className="flex flex-col gap-2.5">
         {chapters.map((c, index) => (
           <li key={c.id}>
             <a
               data-sidebar-item
+              data-hover-sound="on"
               style={{ transitionDelay: visible ? `${(index + 1) * 45}ms` : `${(itemCount - index - 2) * 45}ms` }}
               href={`#${c.id}`}
               onClick={(e) => scrollToId(e, c.id)}
@@ -326,6 +326,7 @@ export function FloatingHeader({
     <div className={cx("pointer-events-none fixed inset-x-0 top-0 z-40 flex justify-center px-5 pt-10", className)}>
       <nav
         aria-label={label}
+        data-hover-sound="on"
         className="pointer-events-auto relative flex h-11 max-w-full items-center gap-5 rounded-full bg-pill/90 pr-1.5 pl-6 text-[14px] leading-[16.8px] backdrop-blur-[10px] sm:gap-[30px] sm:pl-8"
       >
         {children}
@@ -380,7 +381,8 @@ export function BreadcrumbPill({
     <>
       <FloatingHeader label="Breadcrumb" themeToggle={children}>
         <div className="flex min-w-0 items-center gap-2">
-          <a href={homeHref} className="shrink-0 text-[12px] text-label transition-colors hover:text-ink">
+          <a data-hover-sound="on" href={homeHref} className="sidebar-home-link shrink-0 text-[12px] text-label transition-colors hover:text-ink">
+            <span className="sidebar-back-arrow" aria-hidden="true"><ArrowLeft className="arrow-current" size={12} /><ArrowLeft className="arrow-next" size={12} /></span>
             {parent}
           </a>
           <span className="text-label">›</span>
@@ -389,11 +391,12 @@ export function BreadcrumbPill({
             type="button"
             aria-expanded={open}
             aria-haspopup="menu"
+            data-hover-sound="on"
             onClick={() => open ? hide() : show()}
-            className="flex min-w-0 items-center gap-1 text-[12px] text-ink"
+            className="project-switcher-trigger flex min-w-0 items-center gap-1 text-[12px] text-ink"
           >
             <span className="truncate">{current}</span>
-            <ChevronDown size={12} className={`shrink-0 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+            <span className="project-switcher-arrow" data-open={open} aria-hidden="true"><ChevronDown className="arrow-current" size={12} /><ChevronDown className="arrow-next" size={12} /></span>
           </button>
         </div>
       </FloatingHeader>
@@ -411,6 +414,7 @@ export function BreadcrumbPill({
           <div
             role="menu"
             aria-label="Other projects"
+            data-hover-sound="on"
             data-open={open}
             className="project-switcher-panel fixed top-[92px] left-1/2 z-50 flex w-[min(360px,calc(100vw-32px))] -translate-x-1/2 flex-col gap-1 rounded-2xl border border-card-border bg-pill/95 p-3 shadow-2xl backdrop-blur-xl"
           >
@@ -419,6 +423,7 @@ export function BreadcrumbPill({
               <a
                 key={item.label}
                 role="menuitem"
+                data-hover-sound="on"
                 href={item.href}
                 style={{ transitionDelay: open ? `${index * 65}ms` : "0ms" }}
                 className="project-switcher-link rounded-xl px-3 py-3 text-[14px] text-ink hover:bg-box focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
@@ -450,9 +455,6 @@ export function RequestFullProcess() {
       <div data-fade className="flex flex-col gap-5 rounded-[14px] border border-card-border bg-card p-5 sm:min-h-[104px] sm:flex-row sm:items-center sm:gap-5 sm:px-6 sm:py-5">
         <div className="flex flex-1 flex-col gap-1">
           <p className="text-[18px] font-semibold text-ink">Want the full process?</p>
-          <p className="text-[16px] leading-[1.5] text-label">
-            Research, wireframes, rejected directions, and every decision documented.
-          </p>
         </div>
         {!open ? (
           <button
@@ -476,6 +478,24 @@ export function RequestFullProcess() {
         )}
       </div>
     </Block>
+  );
+}
+
+export function SourceLink({ href }: { href: string }) {
+  return (
+    <a
+      data-hover-sound="on"
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className="source-link inline-flex items-center gap-1 rounded-full border border-card-border bg-pill px-3 py-1.5 text-[12px] text-ink transition-opacity hover:opacity-70"
+    >
+      Source
+      <span className="source-arrow-window" aria-hidden="true">
+        <ArrowUpRight className="source-arrow-current" size={13} />
+        <ArrowUpRight className="source-arrow-next" size={13} />
+      </span>
+    </a>
   );
 }
 

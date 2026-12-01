@@ -134,7 +134,7 @@ function ProjectCard({ title, description, href, id, planet, tags }: Project) {
   return (
     <div
       id={id}
-      data-fade data-project-reveal data-clover-ledge
+      data-fade data-project-reveal data-clover-ledge data-hover-sound="on"
       role={title === "Memory Palace" ? "button" : "link"} tabIndex={0} aria-haspopup={title === "Memory Palace" ? "dialog" : undefined} aria-label={title === "Memory Palace" ? "Open Memory Palace concept" : `Open case study: ${title}`}
       onClick={openCaseStudy}
       onKeyDown={(event) => { if (event.target !== event.currentTarget) return; if ((event.key === "Enter" || event.key === " ") && (href || title === "Memory Palace")) { event.preventDefault(); openCaseStudy(); } }}
@@ -234,13 +234,13 @@ export default function Home({
       <FrameworkPopup />
       {/* Floating nav */}
       <FloatingHeader className={blurClass} label="Main" themeToggle={<ThemeToggle dark={dark} onToggle={toggleTheme} />}>
-        <a href="#/" onClick={(e) => scrollTo(e, "home-top")} className={navItem}>
+        <a data-hover-sound="on" href="#/" onClick={(e) => scrollTo(e, "home-top")} className={navItem}>
           Home
         </a>
-        <a href="#/" onClick={(e) => scrollTo(e, "playground")} className={`${navItem} group relative`}>
+        <a data-hover-sound="on" href="#/" onClick={(e) => scrollTo(e, "playground")} className={`${navItem} group relative`}>
           Playground<span className="pointer-events-none absolute left-1/2 top-full mt-2 -translate-x-1/2 whitespace-nowrap rounded-full border border-line bg-card px-2 py-1 text-[11px] text-label opacity-0 transition-opacity group-hover:opacity-100">Coming soon</span>
         </a>
-        <a href="#/" onClick={(e) => scrollTo(e, "about")} className={`${navItem} group relative`}>
+        <a data-hover-sound="on" href="#/" onClick={(e) => scrollTo(e, "about")} className={`${navItem} group relative`}>
           About<span className="pointer-events-none absolute left-1/2 top-full mt-2 -translate-x-1/2 whitespace-nowrap rounded-full border border-line bg-card px-2 py-1 text-[11px] text-label opacity-0 transition-opacity group-hover:opacity-100">Coming soon</span>
         </a>
       </FloatingHeader>

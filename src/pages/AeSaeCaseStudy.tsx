@@ -69,7 +69,7 @@ export default function AeSaeCaseStudy({ animateEntrance = true }: { animateEntr
   const [dark, toggleTheme] = useTheme();
   return (
     <div id="top" className="relative isolate min-h-screen font-sans">
-      <PageBackground />
+      <PageBackground opacity={0.68} />
       <BreadcrumbPill parent="Projects" current="AESA Prediction">
         <ThemeToggle dark={dark} onToggle={toggleTheme} />
       </BreadcrumbPill>
@@ -255,7 +255,7 @@ export default function AeSaeCaseStudy({ animateEntrance = true }: { animateEntr
               <div
                 key={item.value}
                 data-impact-card
-                className={`flex flex-col gap-6 rounded-[14px] bg-card p-6 ${i === 0 ? "border-0 sm:col-span-2 sm:p-10" : "border border-card-border"}`}
+                className={`flex flex-col gap-6 rounded-[14px] border bg-card p-6 ${i === 0 ? "border-ink/30 ring-1 ring-ink/20 sm:col-span-2 sm:p-10" : "border-card-border"}`}
               >
                 <p
                   className={`${i === 0 ? "text-[26px]" : "text-[20px]"} font-medium leading-[1.3] text-ink`}

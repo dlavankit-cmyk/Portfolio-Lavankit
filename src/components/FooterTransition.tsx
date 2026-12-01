@@ -11,7 +11,7 @@ const IW = 512,
   DN = 0.2;
 const BAND_HEIGHT = 0.9,
   SMOOTHING = 0.06;
-const AUTO_SCROLL_DURATION = 2.6;
+const AUTO_SCROLL_DURATION = 1.8;
 export const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const ss = (value: number) => {
   const u = clamp(value);
@@ -71,6 +71,8 @@ export function FooterTransition({ children }: { children: ReactNode }) {
       footerLandingScroll = 0,
       upTriggerScroll = 0,
       previousScroll = window.scrollY,
+      previousScrollAt = performance.now(),
+      scrollVelocity = 0,
       programmaticScrollUntil = 0,
       atFooter = false,
       initialized = false;
@@ -131,11 +133,16 @@ export function FooterTransition({ children }: { children: ReactNode }) {
       frame();
     };
     const unsubscribe = subscribePageScroll((value) => {
+      const now = performance.now();
+      const elapsed = now - previousScrollAt;
+      if (elapsed > 0 && Math.abs(value - previousScroll) > 0.5) {
+        scrollVelocity = (value - previousScroll) / elapsed * 1000;
+      }
       const movingDown = value > previousScroll + 0.5;
       if (movingDown && !atFooter && value >= downTriggerScroll) {
         atFooter = true;
-        programmaticScrollUntil = performance.now() + AUTO_SCROLL_DURATION * 1000 + 200;
-        scrollToPosition(footerLandingScroll, AUTO_SCROLL_DURATION);
+        programmaticScrollUntil = now + AUTO_SCROLL_DURATION * 1000 + 200;
+        scrollToPosition(footerLandingScroll, AUTO_SCROLL_DURATION, Math.max(0, scrollVelocity));
       } else if (
         !movingDown &&
         atFooter &&
@@ -144,9 +151,10 @@ export function FooterTransition({ children }: { children: ReactNode }) {
       ) {
         atFooter = false;
         programmaticScrollUntil = performance.now() + AUTO_SCROLL_DURATION * 1000 + 200;
-        scrollToPosition(testimonialLandingScroll, AUTO_SCROLL_DURATION);
+        scrollToPosition(testimonialLandingScroll, AUTO_SCROLL_DURATION, Math.max(0, -scrollVelocity));
       }
       previousScroll = value;
+      previousScrollAt = now;
     });
     measure();
     frame();
