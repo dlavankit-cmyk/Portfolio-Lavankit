@@ -453,7 +453,6 @@ export function BreadcrumbPill({
 
 export function RequestFullProcess() {
   const [open, setOpen] = useState(false);
-  const [choice, setChoice] = useState<"email" | "linkedin" | null>(null);
   return (
     <Block>
       <div data-fade className="flex flex-col gap-5 rounded-[14px] border border-card-border bg-card p-5 sm:min-h-[104px] sm:flex-row sm:items-center sm:gap-5 sm:px-6 sm:py-5">
@@ -470,14 +469,14 @@ export function RequestFullProcess() {
           </button>
         ) : (
           <div role="group" aria-label="Choose how to request the full process" className="flex shrink-0 flex-wrap gap-2 sm:self-center">
-            <button type="button" aria-pressed={choice === "email"} onClick={() => setChoice("email")} className={`flex h-10 items-center gap-2 rounded-full border px-4 text-[13px] font-medium transition-colors ${choice === "email" ? "border-ink bg-ink text-page" : "border-card-border bg-pill text-ink hover:bg-box"}`}>
+            <a href="mailto:lavankit777@gmail.com" className="social-contact-link inline-flex h-10 items-center gap-2 rounded-full border border-card-border bg-pill px-4 text-[13px] font-medium text-ink transition-colors hover:bg-box">
               <SocialIcon network="gmail" size={17} />
               Email
-            </button>
-            <button type="button" aria-pressed={choice === "linkedin"} onClick={() => setChoice("linkedin")} className={`flex h-10 items-center gap-2 rounded-full border px-4 text-[13px] font-medium transition-colors ${choice === "linkedin" ? "border-ink bg-ink text-page" : "border-card-border bg-pill text-ink hover:bg-box"}`}>
+            </a>
+            <a href="https://www.linkedin.com/in/lavankit-dariwal-3baa39242/" target="_blank" rel="noopener noreferrer" className="social-contact-link inline-flex h-10 items-center gap-2 rounded-full border border-card-border bg-pill px-4 text-[13px] font-medium text-ink transition-colors hover:bg-box">
               <SocialIcon network="linkedin" size={17} />
               LinkedIn
-            </button>
+            </a>
           </div>
         )}
       </div>

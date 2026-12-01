@@ -74,9 +74,7 @@
   color: var(--footer-fg);
   font-size: 12px;
   text-decoration: none;
-  transition: opacity 180ms;
 }
-.footer-social-links a:hover { opacity: 0.68; }
 
 .site-footer a:focus-visible,
 .site-footer summary:focus-visible {

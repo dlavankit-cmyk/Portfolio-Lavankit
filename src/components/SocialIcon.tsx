@@ -1,25 +1,22 @@
-import { useId } from "react";
 import "./social-icon.css";
 
 type Network = "gmail" | "linkedin" | "x";
 const icons = {
-  gmail: { src: "/icons/google-gmail.svg", message: "send me an email" },
-  linkedin: { src: "/icons/linkedin-icon.svg", message: "connect with me on linkedin." },
-  x: { src: "/icons/x.svg", message: "i haven't published." },
+  gmail: { src: "/icons/google-gmail.svg" },
+  linkedin: { src: "/icons/linkedin-icon.svg" },
+  x: { src: "/icons/x.svg" },
 };
 
 /** Shared supplied artwork, keeping each existing icon's dimensions. */
 export function SocialIcon({ network, size = 22 }: { network: Network; size?: number }) {
-  const id = useId();
   const icon = icons[network];
   return (
-    <span className="social-icon" style={{ width: size, height: size }} aria-describedby={id}>
+    <span className="social-icon" style={{ width: size, height: size }} aria-hidden="true">
       {network === "x" ? (
-        <span className="social-icon-x" aria-hidden="true" />
+        <span className="social-icon-x" />
       ) : (
-        <img src={icon.src} width={size} height={size} alt="" aria-hidden="true" />
+        <img src={icon.src} width={size} height={size} alt="" />
       )}
-      <span id={id} role="tooltip" className="social-icon-tooltip">{icon.message}</span>
     </span>
   );
 }

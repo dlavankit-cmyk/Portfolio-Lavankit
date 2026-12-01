@@ -5,7 +5,10 @@
   align-items: center;
   justify-content: center;
   vertical-align: middle;
+  transition: transform 160ms ease;
 }
+.social-contact-link:hover .social-icon,
+.social-contact-link:focus-visible .social-icon { transform: scale(1.1); }
 .social-icon img { display: block; width: 100%; height: 100%; object-fit: contain; }
 /* Use the surrounding surface's foreground, including the inverse-theme footer. */
 .social-icon-x {
@@ -16,38 +19,6 @@
   -webkit-mask: url('/icons/x.svg') center / contain no-repeat;
   mask: url('/icons/x.svg') center / contain no-repeat;
 }
-.social-icon-tooltip {
-  position: absolute;
-  bottom: calc(100% + 12px);
-  left: 50%;
-  z-index: 20;
-  width: max-content;
-  max-width: min(260px, calc(100vw - 32px));
-  padding: 7px 10px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--footer-bg, var(--pill));
-  color: var(--footer-fg, var(--ink));
-  box-shadow: 0 4px 16px rgb(0 0 0 / 12%);
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 1.4;
-  text-align: center;
-  white-space: normal;
-  pointer-events: none;
-  visibility: hidden;
-  opacity: 0;
-  transform: translate(-50%, 3px);
-  transition: opacity 120ms ease, transform 120ms ease, visibility 120ms;
-}
-a:hover .social-icon-tooltip,
-button:hover .social-icon-tooltip,
-a:focus-visible .social-icon-tooltip,
-button:focus-visible .social-icon-tooltip {
-  visibility: visible;
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
 @media (prefers-reduced-motion: reduce) {
-  .social-icon-tooltip { transition: none; }
+  .social-icon { transition: none; }
 }
