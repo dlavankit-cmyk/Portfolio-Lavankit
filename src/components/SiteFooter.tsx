@@ -28,7 +28,7 @@ export function SiteFooter() {
           <section className="footer-connect" aria-labelledby="footer-connect-title">
             <h2 id="footer-connect-title">Have a specific question? Connect with me.</h2>
             <nav className="footer-social-links" aria-label="Contact links">
-              <a data-hover-sound="on" href="mailto:dlavankit@gmail.com" aria-label="send me an email">
+              <a data-hover-sound="on" href="mailto:lavankit777@gmail.com" aria-label="send me an email">
                 <SocialIcon network="gmail" />
                 <span>Gmail</span>
               </a>
@@ -36,7 +36,7 @@ export function SiteFooter() {
                 <SocialIcon network="linkedin" />
                 <span>LinkedIn</span>
               </a>
-              <a data-hover-sound="on" href="https://twitter.com/" target="_blank" rel="noopener noreferrer" aria-label="i haven't published.">
+              <a data-hover-sound="on" href="https://x.com/lavankit91110" target="_blank" rel="noopener noreferrer" aria-label="visit me on X.">
                 <SocialIcon network="x" />
                 <span>X</span>
               </a>
