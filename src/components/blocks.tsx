@@ -326,7 +326,6 @@ export function FloatingHeader({
     <div className={cx("pointer-events-none fixed inset-x-0 top-0 z-40 flex justify-center px-5 pt-10", className)}>
       <nav
         aria-label={label}
-        data-hover-sound="on"
         className="pointer-events-auto relative flex h-11 max-w-full items-center gap-5 rounded-full bg-pill/90 pr-1.5 pl-6 text-[14px] leading-[16.8px] backdrop-blur-[10px] sm:gap-[30px] sm:pl-8"
       >
         {children}

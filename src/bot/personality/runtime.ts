@@ -935,27 +935,19 @@ export class GhostRuntime {
           this.fledAt = now;
           this.emit("gameStart", { pool: "games.catchFlee", chance: 0 });
         }
-        const dx = this.x + this.size / 2 - this.pointer.x,
-          dy = this.y + this.size / 2 - this.pointer.y,
-          norm = Math.hypot(dx, dy) || 1;
-        let target = {
+        let dx = this.x + this.size / 2 - this.pointer.x,
+          dy = this.y + this.size / 2 - this.pointer.y;
+        // If the pointer is exactly on the mascot, take a small step opposite its facing.
+        if (Math.hypot(dx, dy) < 1) {
+          dx = -this.direction;
+          dy = 0;
+        }
+        const norm = Math.hypot(dx, dy) || 1;
+        // Move a short, bounded distance away from the pointer; never snap to another edge.
+        const target = {
           x: clamp(this.x + (dx / norm) * C.games.catchEscape, b.left, b.right),
           y: clamp(this.y + (dy / norm) * C.games.catchEscape, b.top, b.bottom),
         };
-        if (this.pointer.touch)
-          target = {
-            x: b.left + Math.random() * (b.right - b.left),
-            y: b.top + Math.random() * (b.bottom - b.top),
-          };
-        if (Math.hypot(target.x - this.x, target.y - this.y) < this.size) {
-          target = {
-            x: this.x < this.width / 2 ? b.right : b.left,
-            y: b.top + Math.random() * (b.bottom - b.top),
-          };
-          this.effect("puff");
-          this.x = target.x;
-          this.y = target.y;
-        }
         this.catchTarget = target;
       }
       if (this.catchTarget) {
