@@ -74,7 +74,7 @@ export default function AeSaeCaseStudy({ animateEntrance = true }: { animateEntr
         <ThemeToggle dark={dark} onToggle={toggleTheme} />
       </BreadcrumbPill>
       <Sidebar chapters={chapters} active={active} />
-      <main className="relative z-10 mx-auto w-full px-5 pt-[130px] pb-32 md:w-[60%] md:px-0">
+      <main className={`relative z-10 mx-auto w-full px-5 pt-[130px] pb-32 md:w-[60%] md:px-0 ${animateEntrance ? "case-study-main-enter" : ""}`}>
         <MediaBox
           video="https://res.cloudinary.com/vwlr2h8r/video/upload/v1794851656/Final_Video.mp4"
           alt="AE/SAE prediction platform overview"

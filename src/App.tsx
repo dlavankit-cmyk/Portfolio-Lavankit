@@ -102,7 +102,9 @@ export default function App() {
       {/* Register Home entrance effects while the loader still covers it. */}
       <PageInteractions
         key={`${route}-${showHome ? "ready" : "waiting"}`}
-        playOpening={animateEntrance}
+        // Case studies use one mount-only animation on their center column;
+        // PageInteractions' section reveals remain exclusive to Home.
+        playOpening={route === "home" && animateEntrance}
         openingDuration={route === "home" ? INTRO_REVEAL_SECONDS : undefined}
         blurOpening={route === "home"}
         scrollFade={route === "home"}

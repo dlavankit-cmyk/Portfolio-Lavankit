@@ -68,7 +68,7 @@ export default function CaseStudy({ animateEntrance = true }: { animateEntrance?
       </BreadcrumbPill>
       <Sidebar chapters={chapters} active={active} />
 
-      <main className="relative z-10 mx-auto w-full px-5 pt-[130px] pb-32 md:w-[60%] md:px-0">
+      <main className={`relative z-10 mx-auto w-full px-5 pt-[130px] pb-32 md:w-[60%] md:px-0 ${animateEntrance ? "case-study-main-enter" : ""}`}>
         <div className="mb-6">
           <MediaBox label="VIDEO" video={limelightVideo} cropBottom={0.08} alt="Clinical trial dashboard overview" />
         </div>
