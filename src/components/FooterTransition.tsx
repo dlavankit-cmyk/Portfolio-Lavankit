@@ -11,7 +11,7 @@ const IW = 512,
   DN = 0.2;
 const BAND_HEIGHT = 0.9,
   SMOOTHING = 0.06;
-const AUTO_SCROLL_DURATION = 2.5;
+const AUTO_SCROLL_DURATION = 4;
 export const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const ss = (value: number) => {
   const u = clamp(value);
@@ -79,14 +79,12 @@ export function FooterTransition({ children }: { children: ReactNode }) {
       band.style.height = Math.round(innerHeight * BAND_HEIGHT) + "px";
       const testimonials = document.getElementById("testimonials");
       const testimonialRect = testimonials?.getBoundingClientRect();
-      const testimonialTop = testimonialRect
-        ? testimonialRect.top + scroll
+      const testimonialBottom = testimonialRect
+        ? testimonialRect.bottom + scroll
         : Number.POSITIVE_INFINITY;
-      const testimonialHeight = testimonialRect?.height ?? 0;
-      testimonialLandingScroll = Math.max(
-        0,
-        testimonialTop - (innerHeight - testimonialHeight) / 2,
-      );
+      // Keep the complete testimonial section visible until its bottom reaches
+      // the viewport midpoint, then use that point for both directions.
+      testimonialLandingScroll = Math.max(0, testimonialBottom - innerHeight * 0.5);
       downTriggerScroll = testimonialLandingScroll;
       footerLandingScroll = footer.getBoundingClientRect().top + scroll;
       // Start the reverse glide as soon as the visitor scrolls back above the footer.
@@ -116,9 +114,13 @@ export function FooterTransition({ children }: { children: ReactNode }) {
       sy += (ty - sy) * SMOOTHING;
       const transform = `scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
       light.style.transform = glow.style.transform = transform;
-      content.style.filter = q > 0.001 ? `blur(${(q * 12).toFixed(2)}px)` : "none";
-      content.style.opacity = q > 0.001 ? String(1 - q * 0.85) : "1";
-      content.style.willChange = q > 0.001 ? "filter, opacity" : "auto";
+      const fade = clamp(
+        (window.scrollY - downTriggerScroll) /
+          Math.max(1, footerLandingScroll - downTriggerScroll),
+      );
+      content.style.filter = fade > 0.001 ? `blur(${(fade * 12).toFixed(2)}px)` : "none";
+      content.style.opacity = fade > 0.001 ? String(1 - fade * 0.85) : "1";
+      content.style.willChange = fade > 0.001 ? "filter, opacity" : "auto";
       const f = clamp((VH - footer.getBoundingClientRect().top - 0.1 * VH) / (0.5 * VH));
       inner.style.opacity = String(f);
       inner.style.transform = `translate3d(0,${(1 - f) * 6}vh,0)`;
