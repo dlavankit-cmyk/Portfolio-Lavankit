@@ -480,7 +480,7 @@ html.has-custom-cursor * {
 #home-top:has([data-project-reveal].project-focus-selected) .home-surround,
 #home-top:has([data-project-reveal].project-focus-selected) [data-project-reveal]:not(.project-focus-selected) { filter:blur(3px)!important; opacity:.6; }
 @keyframes home-intro-crossfade {
-  from { opacity:.12; filter:blur(24px); transform:translate3d(0,32px,0) scale(.04); }
+  from { opacity:.12; filter:blur(24px); transform:translate3d(0,4px,0); }
   to { opacity:1; filter:blur(0); transform:translate3d(0,0,0) scale(1); }
 }
 .home-intro-crossfade {

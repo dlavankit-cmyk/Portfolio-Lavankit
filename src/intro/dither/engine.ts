@@ -147,7 +147,8 @@ export class DitherEngine {
       this.obj = createPlanet(env, kind);
     }
     this.scene.add(this.obj.root);
-    this.floor.material.opacity = this.obj.shadowOpacity;
+    // Card illustrations should read as clean ink forms without a floor shadow.
+    this.floor.material.opacity = this.opts.soft ? 0 : this.obj.shadowOpacity;
 
     this.rt = new THREE.WebGLRenderTarget(this.cols * 2, this.rows * 2, {
       minFilter: THREE.NearestFilter,
@@ -395,8 +396,9 @@ export class DitherEngine {
     s.animate(t, LOAD_SECONDS);
 
     const pu = this.post.uniforms;
-    // The loader uses the complementary surface to the current site theme.
-    const dark = !document.documentElement.classList.contains("dark");
+    // The loader uses the complementary surface; inline card art follows the site theme.
+    const siteDark = document.documentElement.classList.contains("dark");
+    const dark = this.opts.soft ? siteDark : !siteDark;
     if (this.opts.soft) {
       const pal = dark ? SOFT.dark : SOFT.light;
       pu.uInk.value.copy(pal.ink);
