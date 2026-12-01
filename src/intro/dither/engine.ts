@@ -395,7 +395,8 @@ export class DitherEngine {
     s.animate(t, LOAD_SECONDS);
 
     const pu = this.post.uniforms;
-    const dark = document.documentElement.classList.contains("dark");
+    // The loader uses the complementary surface to the current site theme.
+    const dark = !document.documentElement.classList.contains("dark");
     if (this.opts.soft) {
       const pal = dark ? SOFT.dark : SOFT.light;
       pu.uInk.value.copy(pal.ink);

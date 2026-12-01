@@ -82,14 +82,11 @@ function boot() {
   frame = requestAnimationFrame(poll);
   enterButton?.addEventListener("click", () => {
     if (!waitingForEnter) return;
-    const entryAudio = root?.querySelector<HTMLAudioElement>("[data-intro-audio]");
+    // Keep the player outside the fading loader node so playback survives its removal.
+    const entryAudio = document.querySelector<HTMLAudioElement>("[data-intro-audio]");
     if (entryAudio) {
       entryAudio.currentTime = 0;
       void entryAudio.play().catch(() => {});
-    }
-    if (document.documentElement.classList.contains("dark")) {
-      document.documentElement.classList.remove("dark");
-      try { localStorage.setItem("case-study-theme", "light"); } catch { /* storage may be unavailable */ }
     }
     reveal();
   });

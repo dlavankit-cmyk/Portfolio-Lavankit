@@ -202,8 +202,8 @@ export function createSaturn(env: Env): SaturnRig {
     planet.rotation.y = -time * 0.35; // continuous clockwise rotation
     planet.rotation.z = 0.12;
     ringSpace.rotation.y = -time * 0.18;
-    // Gentle float so it never sits completely still.
-    root.position.y += Math.sin(time * 1.4) * 0.04;
+    // A visible but calm float; the loader's contact shadow follows the same phase.
+    root.position.y += Math.sin(time * 1.4) * 0.08;
   });
   return { ...r, ringSpace, ringRadius, planetRadius: R };
 }
