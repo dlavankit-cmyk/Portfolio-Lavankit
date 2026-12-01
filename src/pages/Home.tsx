@@ -250,7 +250,7 @@ export default function Home({
   }, [projectsRevealed]);
   const blurClass = "home-surround";
   return (
-    <FooterTransition><div id="home-top" className="relative isolate min-h-screen overflow-x-clip font-sans text-body">
+    <FooterTransition><div id="home-top" className={`relative isolate min-h-screen overflow-x-clip font-sans text-body ${animateEntrance ? "home-intro-crossfade" : ""}`}>
       <FrameworkPopup />
       {/* Floating nav */}
       <FloatingHeader className={blurClass} label="Main" themeToggle={<ThemeToggle dark={dark} onToggle={toggleTheme} />}>

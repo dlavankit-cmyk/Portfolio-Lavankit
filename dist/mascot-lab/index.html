@@ -36,8 +36,12 @@
     <link rel="icon" href="/favicon.png">
     <meta property="og:title" content="Figma Make App">
     <meta property="og:description" content="A clinical trial dashboard helps nurses track unfinished work, review lab data, and flag out-of-range values to reduce data entry time and errors.">
-    <script type="module" crossorigin src="/assets/index-DtSlBFi1.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-DBSRX5W9.css">
+    <script type="module" crossorigin src="/assets/index-BFCH8sFM.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/react-DKh5dO4J.js">
+    <link rel="modulepreload" crossorigin href="/assets/jsx-runtime-wfMEXFNy.js">
+    <link rel="modulepreload" crossorigin href="/assets/index.es-jewrUPyb.js">
+    <link rel="modulepreload" crossorigin href="/assets/renderer-C2viXhng.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-DdwXoEou.css">
   </head>
   <body>
     
@@ -178,20 +182,19 @@
       html.dark #intro .intro-enter:hover { background:#292929; }
       #intro .intro-peek-mascot {
         position:absolute; left:50%; bottom:calc(100% - 1px); z-index:0;
-        width:52px; height:38px; overflow:hidden; pointer-events:none;
-        transform:translate(-50%, 100%); transition:transform 420ms cubic-bezier(.22,1,.36,1);
+        width:58px; height:42px; overflow:hidden; pointer-events:none;
+        opacity:0; visibility:hidden; transform:translate(-50%, 6px);
+        transition:opacity 220ms ease, transform 420ms cubic-bezier(.22,1,.36,1), visibility 0s linear 420ms;
       }
-      #intro .intro-peek-head {
-        position:absolute; left:50%; bottom:-26px; width:48px; height:64px;
-        transform:translateX(-50%); border-radius:52% 48% 45% 45% / 44% 44% 36% 36%;
-        background:#f4f4f2; box-shadow:0 2px 7px rgba(0,0,0,.14);
+      #intro .intro-peek-character {
+        position:absolute; left:50%; top:0; width:46px; height:46px;
+        transform:translateX(-50%);
       }
-      #intro .intro-peek-eyes { position:absolute; top:29px; left:50%; display:flex; gap:9px; transform:translateX(-50%); }
-      #intro .intro-eye { display:block; width:6px; height:8px; border-radius:50%; background:#171717; }
-      #intro .intro-cta:hover .intro-peek-mascot,
-      #intro .intro-cta:focus-within .intro-peek-mascot { transform:translate(-50%, 0); }
-      html.dark #intro .intro-peek-head { background:#171717; box-shadow:0 2px 7px rgba(0,0,0,.1); }
-      html.dark #intro .intro-eye { background:#f4f4f2; }
+      #intro .intro-mascot-canvas { display:inline-block; vertical-align:middle; pointer-events:none; }
+      #intro .intro-cta:hover .intro-peek-mascot {
+        opacity:1; visibility:visible; transform:translate(-50%, 0);
+        transition:opacity 220ms ease, transform 420ms cubic-bezier(.22,1,.36,1), visibility 0s;
+      }
       #intro .intro-enter:focus-visible { outline:2px solid currentColor; outline-offset:4px; }
       /* Loading line across the very top: left edge = 0%, right edge = 100%. */
       #intro .intro-track {
@@ -206,8 +209,8 @@
       <div class="intro-shadow" data-intro-shadow></div>
       <div class="intro-stage" data-intro-stage></div>
       <p class="intro-greeting" data-intro-greeting></p>
-      <div class="intro-cta">
-        <span class="intro-peek-mascot" aria-hidden="true"><span class="intro-peek-head"><span class="intro-peek-eyes"><i class="intro-eye"></i><i class="intro-eye"></i></span></span></span>
+      <div class="intro-cta" data-intro-cta>
+        <span class="intro-peek-mascot" aria-hidden="true"><span class="intro-peek-character"><canvas class="intro-mascot-canvas" data-intro-mascot></canvas></span></span>
         <button class="intro-enter" type="button" data-intro-enter>Explore my work</button>
       </div>
       <div class="intro-track" role="progressbar" aria-label="Loading"><div class="intro-fill" data-intro-bar></div></div>
