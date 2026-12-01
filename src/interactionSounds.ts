@@ -2,6 +2,7 @@ type SoundKind = "hover" | "click" | "theme-dark" | "theme-light";
 
 let audioContext: AudioContext | null = null;
 let lastHoverAt = 0;
+let noiseBuffer: AudioBuffer | null = null;
 
 function getAudioContext() {
   if (typeof window === "undefined") return null;
@@ -21,10 +22,11 @@ function tone(
   duration: number,
   volume: number,
   endFrequency = frequency,
+  wave: OscillatorType = "sine",
 ) {
   const oscillator = context.createOscillator();
   const gain = context.createGain();
-  oscillator.type = "sine";
+  oscillator.type = wave;
   oscillator.frequency.setValueAtTime(frequency, startAt);
   if (endFrequency !== frequency)
     oscillator.frequency.exponentialRampToValueAtTime(endFrequency, startAt + duration);
@@ -37,6 +39,31 @@ function tone(
   oscillator.stop(startAt + duration + 0.015);
 }
 
+function mechanicalTick(context: AudioContext, startAt: number, duration: number, volume: number) {
+  noiseBuffer ??= (() => {
+    const buffer = context.createBuffer(1, Math.ceil(context.sampleRate * 0.12), context.sampleRate);
+    const channel = buffer.getChannelData(0);
+    for (let i = 0; i < channel.length; i++) channel[i] = Math.random() * 2 - 1;
+    return buffer;
+  })();
+
+  const source = context.createBufferSource();
+  const filter = context.createBiquadFilter();
+  const gain = context.createGain();
+  source.buffer = noiseBuffer;
+  filter.type = "bandpass";
+  filter.frequency.setValueAtTime(3100, startAt);
+  filter.Q.setValueAtTime(0.8, startAt);
+  gain.gain.setValueAtTime(0.0001, startAt);
+  gain.gain.exponentialRampToValueAtTime(volume, startAt + 0.002);
+  gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+  source.connect(filter);
+  filter.connect(gain);
+  gain.connect(context.destination);
+  source.start(startAt);
+  source.stop(startAt + duration + 0.005);
+}
+
 export function playInteractionSound(kind: SoundKind) {
   const context = getAudioContext();
   if (!context) return;
@@ -45,18 +72,22 @@ export function playInteractionSound(kind: SoundKind) {
   if (kind === "hover") {
     if (performance.now() - lastHoverAt < 100) return;
     lastHoverAt = performance.now();
-    tone(context, 720, now, 0.035, 0.008, 650);
+    mechanicalTick(context, now, 0.022, 0.055);
+    tone(context, 1150, now, 0.028, 0.035, 780, "triangle");
     return;
   }
 
   if (kind === "click") {
-    tone(context, 520, now, 0.055, 0.012, 430);
+    mechanicalTick(context, now, 0.038, 0.095);
+    tone(context, 210, now, 0.065, 0.075, 105, "triangle");
+    tone(context, 145, now + 0.006, 0.055, 0.04, 82);
     return;
   }
 
   const ascending = kind === "theme-dark";
-  const first = ascending ? 460 : 680;
-  const second = ascending ? 680 : 460;
-  tone(context, first, now, 0.075, 0.012);
-  tone(context, second, now + 0.075, 0.09, 0.012);
+  const notes = ascending ? [330, 440, 587] : [587, 440, 330];
+  notes.forEach((frequency, index) =>
+    tone(context, frequency, now + index * 0.13, 0.34, 0.06, frequency * 1.015, "triangle"),
+  );
+  tone(context, ascending ? 185 : 370, now, 0.62, 0.045, ascending ? 370 : 185);
 }
