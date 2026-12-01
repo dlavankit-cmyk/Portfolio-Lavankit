@@ -509,6 +509,8 @@ export function ThemeToggle({ dark, onToggle }: { dark: boolean; onToggle: () =>
       type="button"
       onClick={onToggle}
       aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
+      data-interaction-sound="theme"
+      data-next-theme={dark ? "light" : "dark"}
       className="grid size-8 shrink-0 place-items-center rounded-full text-body transition-colors hover:bg-box hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
     >
       {dark ? (
