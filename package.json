@@ -8,7 +8,9 @@
     "build": "vite build && node scripts/build-mascot-lab.mjs",
     "preview": "vite preview",
     "format": "oxfmt",
-    "test:mascot": "tsx --test src/mascot/tests/*.test.ts"
+    "test:mascot": "tsx --test src/mascot/tests/*.test.ts",
+    "deploy": "wrangler deploy",
+    "deploy:check": "wrangler deploy --dry-run"
   },
   "dependencies": {
     "@animate-ui/react": "^2.4.6",
@@ -34,6 +36,8 @@
     "tailwindcss": "^4.0.0",
     "tsx": "^4.23.15",
     "typescript": "^5.7.0",
-    "vite": "^8.0.5"
-  }
+    "vite": "^8.0.5",
+    "wrangler": "4.170.0"
+  },
+  "packageManager": "pnpm@9.10.0"
 }
