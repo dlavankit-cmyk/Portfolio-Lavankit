@@ -29,19 +29,15 @@
     <link rel="prefetch" as="image" href="https://res.cloudinary.com/vwlr2h8r/image/upload/v1794853909/Insight_1.png" />
     <link rel="prefetch" as="image" href="https://res.cloudinary.com/vwlr2h8r/image/upload/v1794853911/Insight_2.png" />
     <link rel="prefetch" as="image" href="https://res.cloudinary.com/vwlr2h8r/image/upload/v1794851116/Insight_3.png" />
-    <title>Figma Make App</title>
+    <title>Loading | Lavankit Dariwal</title>
     
     <meta name="description" content="A clinical trial dashboard helps nurses track unfinished work, review lab data, and flag out-of-range values to reduce data entry time and errors.">
     <meta name="robots" content="noindex, nofollow">
     <link rel="icon" href="/favicon.png">
     <meta property="og:title" content="Figma Make App">
     <meta property="og:description" content="A clinical trial dashboard helps nurses track unfinished work, review lab data, and flag out-of-range values to reduce data entry time and errors.">
-    <script type="module" crossorigin src="/assets/index-zJpwPTjW.js"></script>
-    <link rel="modulepreload" crossorigin href="/assets/react-DKh5dO4J.js">
-    <link rel="modulepreload" crossorigin href="/assets/jsx-runtime-wfMEXFNy.js">
-    <link rel="modulepreload" crossorigin href="/assets/index.es-jewrUPyb.js">
-    <link rel="modulepreload" crossorigin href="/assets/renderer-C2viXhng.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-OUxomlFF.css">
+    <script type="module" crossorigin src="/assets/index-C-vWwK5C.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-C4KFe8Rw.css">
   </head>
   <body>
     
@@ -123,111 +119,8 @@
       paint; src/intro/boot.ts then mounts the three.js dither scene into it.
       It only shows when a visit starts on the homepage, and never with reduced motion.
     -->
-    <style>
-      #intro {
-        position: fixed; inset: 0; z-index: 100; transition: opacity 360ms ease, filter 360ms ease, transform 360ms cubic-bezier(.22,1,.36,1);
-        /* The loader always uses the opposite surface from the site theme. */
-        background: #111111; color: #f4f4f2;
-        /* Stage: never fills the screen. Width = min(70vw, 42vh, 460px), at least 240px; aspect 1.1. */
-        --fw: max(240px, min(70vw, 42vh, 460px));
-        --fh: calc(var(--fw) / 1.1);
-      }
-      #intro[data-transitioning="true"] { opacity:0; filter:blur(10px); transform:translateY(-10px); }
-      html.dark #intro { background: #ffffff; color: #111111; }
-      #intro-wipe { position:fixed; inset:0; z-index:101; overflow:hidden; pointer-events:none; visibility:hidden; }
-      #intro-wipe.is-active { visibility:visible; }
-      #intro-wipe-base { position:absolute; inset:0; background:var(--page,#ffffff); opacity:0; }
-      #intro-wipe-band { position:absolute; top:55vh; left:0; width:100%; height:90vh; }
-      #intro-wipe-band .tb-glow,
-      #intro-wipe-band .tb-light { position:absolute; inset:0; }
-      #intro-wipe-band .tb-glow { background:no-repeat 0 0 / 100% 100%; }
-      #intro-wipe-band .tb-light {
-        background-color:var(--ink,#000000);
-        -webkit-mask:no-repeat 0 0 / 100% 100%;
-        mask:no-repeat 0 0 / 100% 100%;
-      }
-      html.dark #intro-wipe-band .tb-light { background-color:#171717; }
-      #intro-wipe.is-active #intro-wipe-base { animation:intro-backdrop-in 360ms cubic-bezier(.22,1,.36,1) forwards; }
-      #intro-wipe.is-active #intro-wipe-band { animation:intro-gradient-sweep 3519ms cubic-bezier(.4,0,.2,1) forwards; }
-      @keyframes intro-backdrop-in { from { opacity:0; } to { opacity:1; } }
-      @keyframes intro-gradient-sweep { from { transform:translate3d(0,0,0); } to { transform:translate3d(0,-160vh,0); } }
-      @media (prefers-reduced-motion:reduce) {
-        #intro[data-transitioning="true"] { transition-duration:180ms; }
-        #intro-wipe.is-active #intro-wipe-base { animation-duration:180ms; }
-        #intro-wipe.is-active #intro-wipe-band { animation-duration:220ms; }
-      }
-      /* Invisible frame for the particle scene; no box, no fade. Particles sit on the page background. */
-      #intro .intro-glyph { position: absolute; inset: 0; z-index: 0; opacity: .38; }
-      #intro .intro-stage {
-        position: absolute; top: 50%; left: 50%; z-index: 2;
-        width: var(--fw); height: var(--fh); transform: translate(-50%, -50%);
-        animation: intro-saturn-float 4.4s ease-in-out infinite;
-      }
-      #intro .intro-shadow {
-        position:absolute; z-index:1; left:50%; top:calc(50% + min(20vh, 180px));
-        width:min(28vw, 150px); height:16px; border-radius:50%;
-        background:radial-gradient(ellipse, rgba(255,255,255,.28), rgba(255,255,255,0) 72%);
-        filter:blur(4px); transform:translateX(-50%); opacity:.34;
-        animation:intro-shadow-bob 4.4s ease-in-out infinite;
-      }
-      @keyframes intro-saturn-float { 0%,100% { transform:translate(-50%,-50%) translateY(0); } 50% { transform:translate(-50%,-50%) translateY(-14px); } }
-      @keyframes intro-shadow-bob { 0%,100% { transform:translateX(-50%) scaleX(1); opacity:.34; } 50% { transform:translateX(-50%) scaleX(.62); opacity:.2; } }
-      html.dark #intro .intro-shadow { background:radial-gradient(ellipse, rgba(0,0,0,.24), rgba(0,0,0,0) 72%); }
-      @media (prefers-reduced-motion: reduce) { #intro .intro-stage { animation:none; } }
-      @media (prefers-reduced-motion: reduce) { #intro .intro-shadow { animation:none; } }
-      #intro .intro-greeting {
-        position: absolute; top: calc(50% + min(142px, 16vh)); left: 50%; z-index: 3;
-        transform: translateX(-50%); white-space: nowrap;
-        font: 400 17px/1.4 "Open Runde", ui-sans-serif, system-ui, sans-serif;
-        color: currentColor;
-        opacity: 0; filter: blur(8px);
-        transition: opacity 500ms ease-out, filter 500ms ease-out;
-      }
-      #intro .intro-greeting.is-visible { opacity: 1; filter: blur(0); }
-      #intro .intro-cta {
-        position:absolute; top:calc(50% + min(142px, 16vh) + 48px); left:50%; z-index:4;
-        transform:translateX(-50%);
-      }
-      #intro .intro-enter {
-        position:relative; z-index:1; display:block;
-        transform:translateY(8px); opacity:0; filter:blur(6px); pointer-events:none;
-        border:0; border-radius:999px; padding:10px 18px;
-        background:#f4f4f2; color:#111;
-        font:500 13px/1.2 "Open Runde", ui-sans-serif, system-ui, sans-serif;
-        letter-spacing:.01em; cursor:pointer;
-        transition:opacity 520ms ease, filter 520ms ease, transform 520ms cubic-bezier(.22,1,.36,1), background-color 180ms ease;
-      }
-      #intro[data-ready="true"] .intro-enter {
-        transform:translateY(0) scale(1); opacity:.9; filter:blur(0); pointer-events:auto;
-      }
-      #intro .intro-enter:hover { background:#e5e5e1; opacity:1; transform:translateY(0) scale(1.045); }
-      html.dark #intro .intro-enter { color:#fff; background:#171717; }
-      html.dark #intro .intro-enter:hover { background:#292929; }
-      #intro .intro-peek-mascot {
-        position:absolute; left:50%; bottom:100%; z-index:0;
-        width:88px; height:40px; overflow:hidden; pointer-events:none;
-        opacity:0; visibility:hidden; transform:translate(-50%, 100%);
-        transition:opacity 220ms ease, transform 420ms cubic-bezier(.22,1,.36,1), visibility 0s linear 420ms;
-      }
-      #intro .intro-peek-character {
-        position:absolute; left:50%; top:0; width:74px; height:74px;
-        transform:translateX(-50%);
-      }
-      #intro .intro-mascot-canvas { display:inline-block; vertical-align:middle; pointer-events:none; }
-      #intro[data-ready="true"] .intro-cta:hover .intro-peek-mascot {
-        opacity:1; visibility:visible; transform:translate(-50%, 0);
-        transition:opacity 220ms ease, transform 420ms cubic-bezier(.22,1,.36,1), visibility 0s;
-      }
-      #intro .intro-enter:focus-visible { outline:none; }
-      /* Loading line across the very top: left edge = 0%, right edge = 100%. */
-      #intro .intro-track {
-        position: absolute; top: 0; left: 0; right: 0; z-index: 2; height: 2px;
-        overflow: hidden; background: rgba(244, 244, 242, 0.18);
-      }
-      html.dark #intro .intro-track { background: rgba(17, 17, 17, 0.12); }
-      #intro .intro-fill { width: 100%; height: 100%; background: currentColor; transform: scaleX(0); transform-origin: left; }
-    </style>
-      <div id="intro-wipe" aria-hidden="true"><div id="intro-wipe-base"></div><div id="intro-wipe-band"><div class="tb-glow"></div><div class="tb-light"></div></div></div>
+    <style>#intro{z-index:100;color:#f4f4f2;--fw:max(240px, min(70vw, 42vh, 460px));--fh:calc(var(--fw) / 1.1);background:#111;transition:opacity .36s,filter .36s,transform .36s cubic-bezier(.22,1,.36,1);position:fixed;inset:0}html.dark #intro{color:#111;background:#fff}#intro[data-transitioning=true]{-webkit-mask-image:var(--intro-mask);-webkit-mask-image:var(--intro-mask);mask-image:var(--intro-mask);will-change:mask-position;animation:3.519s cubic-bezier(.4,0,.2,1) forwards intro-surface-sweep;-webkit-mask-size:100% 360vh;mask-size:100% 360vh;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}#intro[data-transitioning=true] .intro-stage,#intro[data-transitioning=true] .intro-shadow,#intro[data-transitioning=true] .intro-greeting.is-visible,#intro[data-transitioning=true] .intro-cta,#intro[data-transitioning=true] .intro-track{opacity:0;transition:opacity 1.5s cubic-bezier(.4,0,.2,1)}#intro-wipe{z-index:101;pointer-events:none;visibility:hidden;position:fixed;inset:0;overflow:hidden}#intro-wipe.is-active{visibility:visible}#intro-wipe-band{width:100%;height:90vh;position:absolute;top:100vh;left:0}#intro-wipe-band .tb-glow{background:0 0/100% 100% no-repeat;position:absolute;inset:0}#intro-wipe.is-active #intro-wipe-band{animation:3.519s cubic-bezier(.4,0,.2,1) forwards intro-gradient-sweep}@keyframes intro-surface-sweep{0%{-webkit-mask-position:0 -80vh;mask-position:0 -80vh}to{-webkit-mask-position:0 -270vh;mask-position:0 -270vh}}@keyframes intro-gradient-sweep{0%{transform:translate(0,0)}to{transform:translateY(-190vh)}}@media (prefers-reduced-motion:reduce){#intro[data-transitioning=true]{opacity:0;transition:opacity .22s;animation:none;-webkit-mask-image:none;mask-image:none}#intro-wipe.is-active{visibility:hidden}}#intro .intro-glyph{z-index:0;opacity:.38;position:absolute;inset:0}#intro .intro-stage{z-index:2;width:var(--fw);height:var(--fh);animation:4.4s ease-in-out infinite intro-saturn-float;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}#intro .intro-shadow{z-index:1;filter:blur(4px);opacity:.34;background:radial-gradient(#ffffff47,#fff0 72%);border-radius:50%;width:min(28vw,150px);height:16px;animation:4.4s ease-in-out infinite intro-shadow-bob;position:absolute;top:calc(50% + min(20vh,180px));left:50%;transform:translate(-50%)}@keyframes intro-saturn-float{0%,to{transform:translate(-50%,-50%)translateY(0)}50%{transform:translate(-50%,-50%)translateY(-14px)}}@keyframes intro-shadow-bob{0%,to{opacity:.34;transform:translate(-50%)scaleX(1)}50%{opacity:.2;transform:translate(-50%)scaleX(.62)}}html.dark #intro .intro-shadow{background:radial-gradient(#0000003d,#0000 72%)}@media (prefers-reduced-motion:reduce){#intro .intro-stage,#intro .intro-shadow{animation:none}}#intro .intro-greeting{z-index:3;white-space:nowrap;color:currentColor;opacity:0;filter:blur(8px);font:400 17px/1.4 Open Runde,ui-sans-serif,system-ui,sans-serif;transition:opacity .5s ease-out,filter .5s ease-out;position:absolute;top:calc(50% + min(142px,16vh));left:50%;transform:translate(-50%)}#intro .intro-greeting.is-visible{opacity:1;filter:blur()}#intro .intro-cta{z-index:4;position:absolute;top:calc(50% + min(142px,16vh) + 48px);left:50%;transform:translate(-50%)}#intro .intro-enter{z-index:1;opacity:0;filter:blur(6px);pointer-events:none;color:#111;letter-spacing:.01em;cursor:pointer;background:#f4f4f2;border:0;border-radius:999px;padding:10px 18px;font:500 13px/1.2 Open Runde,ui-sans-serif,system-ui,sans-serif;transition:opacity .52s,filter .52s,transform .52s cubic-bezier(.22,1,.36,1),background-color .18s;display:block;position:relative;transform:translateY(8px)}#intro[data-ready=true] .intro-enter{opacity:.9;filter:blur();pointer-events:auto;transform:translateY(0)scale(1)}#intro .intro-enter:hover{opacity:1;background:#e5e5e1;transform:translateY(0)scale(1.045)}html.dark #intro .intro-enter{color:#fff;background:#171717}html.dark #intro .intro-enter:hover{background:#292929}#intro .intro-peek-mascot{z-index:0;pointer-events:none;opacity:0;visibility:hidden;width:88px;height:40px;transition:opacity .22s,transform .42s cubic-bezier(.22,1,.36,1),visibility 0s linear .42s;position:absolute;bottom:100%;left:50%;overflow:hidden;transform:translate(-50%,100%)}#intro .intro-peek-character{width:74px;height:74px;position:absolute;top:0;left:50%;transform:translate(-50%)}#intro .intro-mascot-canvas{vertical-align:middle;pointer-events:none;display:inline-block}#intro[data-ready=true] .intro-cta:hover .intro-peek-mascot{opacity:1;visibility:visible;transition:opacity .22s,transform .42s cubic-bezier(.22,1,.36,1),visibility;transform:translate(-50%)}#intro .intro-enter:focus-visible{outline:none}#intro .intro-track{z-index:2;background:#f4f4f22e;height:2px;position:absolute;top:0;left:0;right:0;overflow:hidden}html.dark #intro .intro-track{background:#1111111f}#intro .intro-fill{transform-origin:0;background:currentColor;width:100%;height:100%;transform:scaleX(0)}</style>
+      <div id="intro-wipe" aria-hidden="true"><div id="intro-wipe-band"><div class="tb-glow"></div></div></div>
       <div id="intro" aria-hidden="true">
       <div class="intro-glyph" data-intro-glyph></div>
       <div class="intro-shadow" data-intro-shadow></div>

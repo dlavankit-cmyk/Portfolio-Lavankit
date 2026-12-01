@@ -23,6 +23,15 @@ export default function App() {
   // Mount Home behind the loader as soon as its rising gradient starts.
   const [homeReady, setHomeReady] = useState(() => !window.__introActive);
   const showHome = route === "home" && homeReady;
+  useEffect(() => {
+    const title = route === "case-study"
+      ? "Case Study 1 — Clinical Data Capture"
+      : route === "ae-sae-case-study"
+        ? "Case Study 2 — AE/SAE Prediction"
+        : homeReady ? "Home / Hero" : "Loading";
+    document.title = `${title} | Lavankit Dariwal`;
+  }, [route, homeReady]);
+
 
   useEffect(() => {
     const reveal = () => {

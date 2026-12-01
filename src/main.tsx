@@ -2,6 +2,12 @@
 import "./intro/boot";
 import "./index.css";
 
+const path = location.pathname.replace(/\/$/, "");
+const labTitle = path === "/ghost-lab" ? "Ghost Lab"
+  : path === "/mascot-lab" || location.hash === "#/mascot-lab" ? "Mascot Lab"
+  : path === "/bot-lab" ? "Bot Lab" : null;
+if (labTitle) document.title = `${labTitle} | Lavankit Dariwal`;
+
 // The app (React, pages, images) loads in a separate chunk while the intro plays.
 Promise.all([
   import("react"),

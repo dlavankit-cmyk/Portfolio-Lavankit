@@ -28,17 +28,14 @@ export function SiteFooter() {
           <section className="footer-connect" aria-labelledby="footer-connect-title">
             <h2 id="footer-connect-title">Have a specific question? Connect with me.</h2>
             <nav className="footer-social-links" aria-label="Contact links">
-              <a className="social-contact-link" data-hover-sound="on" href="mailto:lavankit777@gmail.com">
+              <a aria-label="Send me an email" className="social-contact-link" data-hover-sound="on" href="mailto:lavankit777@gmail.com">
                 <SocialIcon network="gmail" />
-                <span>Gmail</span>
               </a>
-              <a className="social-contact-link" data-hover-sound="on" href="https://www.linkedin.com/in/lavankit-dariwal-3baa39242/" target="_blank" rel="noopener noreferrer">
+              <a aria-label="Connect with me on LinkedIn" className="social-contact-link" data-hover-sound="on" href="https://www.linkedin.com/in/lavankit-dariwal-3baa39242/" target="_blank" rel="noopener noreferrer">
                 <SocialIcon network="linkedin" />
-                <span>LinkedIn</span>
               </a>
-              <a className="social-contact-link" data-hover-sound="on" href="https://x.com/lavankit91110" target="_blank" rel="noopener noreferrer">
+              <a aria-label="X — I haven't published yet" className="social-contact-link" data-hover-sound="on" href="https://x.com/lavankit91110" target="_blank" rel="noopener noreferrer">
                 <SocialIcon network="x" />
-                <span>X</span>
               </a>
             </nav>
           </section>
