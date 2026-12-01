@@ -36,12 +36,12 @@
     <link rel="icon" href="/favicon.png">
     <meta property="og:title" content="Figma Make App">
     <meta property="og:description" content="A clinical trial dashboard helps nurses track unfinished work, review lab data, and flag out-of-range values to reduce data entry time and errors.">
-    <script type="module" crossorigin src="/assets/index-RmbHE7qd.js"></script>
+    <script type="module" crossorigin src="/assets/index-CVx0ik8j.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/react-DKh5dO4J.js">
     <link rel="modulepreload" crossorigin href="/assets/jsx-runtime-wfMEXFNy.js">
     <link rel="modulepreload" crossorigin href="/assets/index.es-jewrUPyb.js">
     <link rel="modulepreload" crossorigin href="/assets/renderer-C2viXhng.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-Buy-w8RH.css">
+    <link rel="stylesheet" crossorigin href="/assets/index-BBFOcBxF.css">
   </head>
   <body>
     
@@ -125,14 +125,38 @@
     -->
     <style>
       #intro {
-        position: fixed; inset: 0; z-index: 100; transition: opacity 1950ms cubic-bezier(.4,0,.2,1), filter 1950ms cubic-bezier(.4,0,.2,1), transform 1950ms cubic-bezier(.4,0,.2,1);
+        position: fixed; inset: 0; z-index: 100; transition: opacity 360ms ease, filter 360ms ease, transform 360ms cubic-bezier(.22,1,.36,1);
         /* The loader always uses the opposite surface from the site theme. */
         background: #111111; color: #f4f4f2;
         /* Stage: never fills the screen. Width = min(70vw, 42vh, 460px), at least 240px; aspect 1.1. */
         --fw: max(240px, min(70vw, 42vh, 460px));
         --fh: calc(var(--fw) / 1.1);
       }
+      #intro[data-transitioning="true"] { opacity:0; filter:blur(10px); transform:translateY(-10px); }
       html.dark #intro { background: #ffffff; color: #111111; }
+      #intro-wipe { position:fixed; inset:0; z-index:99; overflow:hidden; pointer-events:none; visibility:hidden; }
+      #intro-wipe.is-active { visibility:visible; }
+      #intro-wipe-sheet {
+        position:absolute; inset:0; background:var(--page,#ffffff);
+        clip-path:polygon(0 100%, 24% 98%, 50% 100%, 76% 98%, 100% 100%, 100% 100%, 0 100%);
+        filter:drop-shadow(0 -12px 20px rgba(52,80,43,.35));
+      }
+      #intro-wipe-edge {
+        position:absolute; z-index:1; left:-10%; top:100%; width:120%; height:130px;
+        transform:translateY(-50%); filter:blur(12px);
+        background:radial-gradient(ellipse at center, rgba(52,80,43,.30), rgba(52,80,43,.12) 38%, transparent 72%);
+      }
+      #intro-wipe.is-active #intro-wipe-sheet { animation:intro-gradient-rise 760ms cubic-bezier(.68,0,.24,1) forwards; }
+      #intro-wipe.is-active #intro-wipe-edge { animation:intro-gradient-edge-rise 760ms cubic-bezier(.68,0,.24,1) forwards; }
+      @keyframes intro-gradient-rise {
+        from { clip-path:polygon(0 100%, 24% 98%, 50% 100%, 76% 98%, 100% 100%, 100% 100%, 0 100%); }
+        to { clip-path:polygon(0 0%, 24% -2%, 50% 0%, 76% -2%, 100% 0%, 100% 100%, 0 100%); }
+      }
+      @keyframes intro-gradient-edge-rise { from { top:100%; } to { top:0%; } }
+      @media (prefers-reduced-motion:reduce) {
+        #intro[data-transitioning="true"] { transition-duration:180ms; }
+        #intro-wipe.is-active #intro-wipe-sheet, #intro-wipe.is-active #intro-wipe-edge { animation-duration:220ms; }
+      }
       /* Invisible frame for the particle scene; no box, no fade. Particles sit on the page background. */
       #intro .intro-glyph { position: absolute; inset: 0; z-index: 0; opacity: .38; }
       #intro .intro-stage {
@@ -191,7 +215,7 @@
         transform:translateX(-50%);
       }
       #intro .intro-mascot-canvas { display:inline-block; vertical-align:middle; pointer-events:none; }
-      #intro .intro-cta:hover .intro-peek-mascot {
+      #intro[data-ready="true"] .intro-cta:hover .intro-peek-mascot {
         opacity:1; visibility:visible; transform:translate(-50%, 0);
         transition:opacity 220ms ease, transform 420ms cubic-bezier(.22,1,.36,1), visibility 0s;
       }
@@ -204,14 +228,15 @@
       html.dark #intro .intro-track { background: rgba(17, 17, 17, 0.12); }
       #intro .intro-fill { width: 100%; height: 100%; background: currentColor; transform: scaleX(0); transform-origin: left; }
     </style>
-    <div id="intro" aria-hidden="true">
+      <div id="intro-wipe" aria-hidden="true"><div id="intro-wipe-sheet"></div><div id="intro-wipe-edge"></div></div>
+      <div id="intro" aria-hidden="true">
       <div class="intro-glyph" data-intro-glyph></div>
       <div class="intro-shadow" data-intro-shadow></div>
       <div class="intro-stage" data-intro-stage></div>
       <p class="intro-greeting" data-intro-greeting></p>
       <div class="intro-cta" data-intro-cta>
         <span class="intro-peek-mascot" aria-hidden="true"><span class="intro-peek-character"><canvas class="intro-mascot-canvas" data-intro-mascot></canvas></span></span>
-        <button class="intro-enter" type="button" data-intro-enter>Explore my work</button>
+        <button class="intro-enter" type="button" data-intro-enter data-interaction-sound="intro">Explore my work</button>
       </div>
       <div class="intro-track" role="progressbar" aria-label="Loading"><div class="intro-fill" data-intro-bar></div></div>
     </div>

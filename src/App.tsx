@@ -8,6 +8,7 @@ import Home from "./pages/Home";
 import { useRoute, type Route } from "./router";
 import { initSmoothScroll } from "./smoothScroll";
 import { playInteractionSound } from "./interactionSounds";
+import { INTRO_REVEAL_SECONDS } from "./intro/timing";
 
 export default function App() {
   const route = useRoute();
@@ -22,21 +23,27 @@ export default function App() {
   // The black WebGL intro (index.html + src/intro/boot.ts) plays when a visit
   // starts on the homepage; Home mounts when it begins to fade away.
   const [homeReady, setHomeReady] = useState(() => !window.__introActive);
+  const [introTransitionComplete, setIntroTransitionComplete] = useState(() => !window.__introActive);
   const showHome = route === "home" && homeReady;
 
   useEffect(() => {
     const reveal = () => setHomeReady(true);
+    const complete = () => setIntroTransitionComplete(true);
     window.addEventListener("intro:reveal", reveal);
+    window.addEventListener("intro:done", complete);
     window.__appReady = true;
-    return () => window.removeEventListener("intro:reveal", reveal);
+    return () => {
+      window.removeEventListener("intro:reveal", reveal);
+      window.removeEventListener("intro:done", complete);
+    };
   }, []);
 
   const visited = useRef(new Set<Route>());
   // Case studies animate on every open; returning Home starts at the top
   // without replaying its first-visit reveal.
-  const animateEntrance = route !== "home" || !visited.current.has(route);
+  const animateEntrance = route !== "home" || (introTransitionComplete && !visited.current.has(route));
   useLayoutEffect(() => {
-    if (route === "case-study" || route === "ae-sae-case-study" || showHome)
+    if (route === "case-study" || route === "ae-sae-case-study" || (showHome && introTransitionComplete))
       visited.current.add(route);
     if (route !== "home") setProjectsRevealed(true);
   }, [route, showHome]);
@@ -94,6 +101,7 @@ export default function App() {
       <PageInteractions
         key={`${route}-${showHome ? "ready" : "waiting"}`}
         playOpening={animateEntrance}
+        openingDuration={route === "home" ? INTRO_REVEAL_SECONDS : undefined}
         blurOpening={route === "home"}
         scrollFade={route === "home"}
       >

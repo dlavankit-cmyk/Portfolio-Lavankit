@@ -19,11 +19,13 @@ export function PageInteractions({
   playOpening = true,
   blurOpening = true,
   scrollFade = true,
+  openingDuration = LOAD_DURATION,
 }: {
   children: ReactNode;
   playOpening?: boolean;
   blurOpening?: boolean;
   scrollFade?: boolean;
+  openingDuration?: number;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -61,7 +63,7 @@ export function PageInteractions({
                   { opacity: 1, filter: "blur(0px)" },
                 ],
             {
-              duration: reduced ? 220 : LOAD_DURATION * 1000,
+              duration: reduced ? 220 : openingDuration * 1000,
               delay: LOAD_DELAY,
               easing: reduced ? "ease-out" : "cubic-bezier(.4, 0, .2, 1)",
               fill: "backwards",
@@ -86,7 +88,7 @@ export function PageInteractions({
                   { opacity: 1, filter: "blur(0px)" },
                 ],
             {
-              duration: reduced ? 220 : LOAD_DURATION * 1000,
+              duration: reduced ? 220 : openingDuration * 1000,
               delay: LOAD_DELAY,
               easing: reduced ? "ease-out" : "cubic-bezier(.4, 0, .2, 1)",
               fill: "backwards",
@@ -138,7 +140,7 @@ export function PageInteractions({
         section.style.willChange = "";
       });
     };
-  }, [playOpening, blurOpening, scrollFade]);
+  }, [playOpening, blurOpening, scrollFade, openingDuration]);
 
   return (
     <div ref={rootRef} className="contents">

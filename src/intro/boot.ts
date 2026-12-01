@@ -1,5 +1,6 @@
 /** Existing intro shell and dither scene; mascot orchestration adds no loader UI. */
 import { FaceController, type RenderInput } from "../bot/face/controller";
+import { INTRO_WIPE_MS } from "./timing";
 
 declare global {
   interface Window {
@@ -31,6 +32,7 @@ function boot() {
   const mascotFace = mascotCanvas ? new FaceController(mascotCanvas, performance.now()) : null;
   let mascotFrame = 0,
     previousMascotFrame = 0;
+  const transitionTimers: number[] = [];
   mascotFace?.resize(74, window.devicePixelRatio || 1);
   const stopMascotPeek = () => {
     if (mascotFrame) cancelAnimationFrame(mascotFrame);
@@ -61,7 +63,7 @@ function boot() {
     mascotFrame = requestAnimationFrame(drawMascotPeek);
   };
   const startMascotPeek = () => {
-    if (!mascotFace || mascotFrame) return;
+    if (!mascotFace || mascotFrame || root?.dataset.ready !== "true") return;
     previousMascotFrame = performance.now();
     mascotFrame = requestAnimationFrame(drawMascotPeek);
   };
@@ -82,24 +84,29 @@ function boot() {
     stopMascotPeek();
     mascotFace?.destroy();
     setProgress(1);
-    window.dispatchEvent(new Event("intro:reveal"));
-    if (root) {
-      root.setAttribute("aria-hidden", "true");
-      root.style.transition = "opacity 1950ms cubic-bezier(.4,0,.2,1), filter 1950ms cubic-bezier(.4,0,.2,1), transform 1950ms cubic-bezier(.4,0,.2,1)";
-      root.style.opacity = "0";
-      root.style.filter = "blur(10px)";
-      root.style.transform = "translateY(-14px) scale(1.02)";
-      root.style.pointerEvents = "none";
+    if (!root) {
+      window.dispatchEvent(new Event("intro:reveal"));
+      window.__introActive = false;
+      window.dispatchEvent(new Event("intro:done"));
+      return;
     }
-    window.setTimeout(
-      () => {
-        unmount?.();
-        root?.remove();
-        window.__introActive = false;
-        window.dispatchEvent(new Event("intro:done"));
-      },
-      root ? 1970 : 0,
-    );
+    root.setAttribute("aria-hidden", "true");
+    root.dataset.transitioning = "true";
+    root.style.pointerEvents = "none";
+    document.getElementById("intro-wipe")?.classList.add("is-active");
+
+    // Mount Home behind the last part of the wipe, then begin its reveal as
+    // the wipe clears. Wipe + reveal stay aligned to the audio's 1.95s beat.
+    transitionTimers.push(window.setTimeout(() => {
+      window.dispatchEvent(new Event("intro:reveal"));
+    }, Math.max(0, INTRO_WIPE_MS - 80)));
+    transitionTimers.push(window.setTimeout(() => {
+      unmount?.();
+      root.remove();
+      document.getElementById("intro-wipe")?.remove();
+      window.__introActive = false;
+      window.dispatchEvent(new Event("intro:done"));
+    }, INTRO_WIPE_MS));
   };
   let frame = 0;
   const poll = () => {
@@ -141,6 +148,7 @@ function boot() {
   window.addEventListener("pagehide", () => {
     cancelAnimationFrame(frame);
     stopMascotPeek();
+    transitionTimers.forEach(window.clearTimeout);
   }, { once: true });
   if (!root) return;
   window.addEventListener("keydown", (e) => {
