@@ -1,6 +1,4 @@
 /** Existing intro shell and dither scene; mascot orchestration adds no loader UI. */
-import { playIntroPiano } from "../interactionSounds";
-
 declare global {
   interface Window {
     __appReady?: boolean;
@@ -45,7 +43,7 @@ function boot() {
       root.style.transition = "opacity 700ms cubic-bezier(.22,1,.36,1), filter 700ms cubic-bezier(.22,1,.36,1), transform 700ms cubic-bezier(.22,1,.36,1)";
       root.style.opacity = "0";
       root.style.filter = "blur(10px)";
-      root.style.transform = "scale(1.02)";
+      root.style.transform = "translateY(-14px) scale(1.02)";
       root.style.pointerEvents = "none";
     }
     window.setTimeout(
@@ -84,7 +82,15 @@ function boot() {
   frame = requestAnimationFrame(poll);
   enterButton?.addEventListener("click", () => {
     if (!waitingForEnter) return;
-    playIntroPiano();
+    const entryAudio = root?.querySelector<HTMLAudioElement>("[data-intro-audio]");
+    if (entryAudio) {
+      entryAudio.currentTime = 0;
+      void entryAudio.play().catch(() => {});
+    }
+    if (document.documentElement.classList.contains("dark")) {
+      document.documentElement.classList.remove("dark");
+      try { localStorage.setItem("case-study-theme", "light"); } catch { /* storage may be unavailable */ }
+    }
     reveal();
   });
   window.addEventListener("pagehide", () => cancelAnimationFrame(frame), { once: true });

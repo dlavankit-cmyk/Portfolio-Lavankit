@@ -40,7 +40,7 @@ export const ghostConfig = {
     routeEnter: 0.3,
     timeOfDay: 0.7,
     bounceRecord: 0.8,
-    gameOffer: 0.25,
+    gameOffer: 0.7,
   },
   priorities: { sectionTip: 5, game: 4, direct: 3, route: 2, ambient: 1 },
   pointer: {
@@ -121,9 +121,10 @@ export const ghostConfig = {
     eveningEnd: 22,
   },
   games: {
-    offerAfter: 90000,
+    offerAfter: 30000,
+    offerEvery: 60000,
     offerTimeout: 6000,
-    suppress: 300000,
+    suppress: 90000,
     catchDesktop: 20000,
     catchTouch: 12000,
     catchDistance: 140,

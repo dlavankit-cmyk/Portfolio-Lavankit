@@ -119,7 +119,7 @@ export class GhostRuntime {
   private bubblePosition: { left: number; top: number } | null = null;
   private lastBubble: Bubble | null = null;
   private pendingMandatory: GhostEvent[] = [];
-  private offeredAmbient = false;
+  private lastAmbientOffer = 0;
   private born = performance.now();
   private effectContext: CanvasRenderingContext2D | null;
   constructor(
@@ -324,6 +324,8 @@ export class GhostRuntime {
   }
   moveLandingToSide(duration: number) {
     this.landingCenter = false;
+    // Land on the right with momentum pointed back into the viewport.
+    this.direction = -1;
     this.landingMove = {
       fromX: this.x,
       fromY: this.y,
@@ -777,12 +779,12 @@ export class GhostRuntime {
       if (this.speech.bubble?.offer) this.speech.bubble = null;
     }
     if (
-      !this.offeredAmbient &&
       !this.landingWait &&
       now - this.born >= C.games.offerAfter &&
+      now - this.lastAmbientOffer >= C.games.offerEvery &&
       now >= this.speech.nextAmbient
     ) {
-      this.offeredAmbient = true;
+      this.lastAmbientOffer = now;
       if (Math.random() < C.probability.gameOffer) this.offer();
     }
     const worn = [
