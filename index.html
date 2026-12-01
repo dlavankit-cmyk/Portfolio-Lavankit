@@ -133,8 +133,7 @@
         animation: intro-surface-sweep 3519ms cubic-bezier(.4,0,.2,1) forwards;
         will-change: mask-position;
       }
-      #intro[data-transitioning="true"] .intro-stage,
-      #intro[data-transitioning="true"] .intro-shadow,
+      #intro[data-transitioning="true"] .intro-illustration,
       #intro[data-transitioning="true"] .intro-greeting.is-visible,
       #intro[data-transitioning="true"] .intro-cta,
       #intro[data-transitioning="true"] .intro-track {
@@ -158,14 +157,14 @@
       @media (prefers-reduced-motion:reduce) {
         #intro[data-transitioning="true"] { animation:none; -webkit-mask-image:none; mask-image:none; opacity:0; transition:opacity 220ms ease; }
         #intro-wipe.is-active { visibility:hidden; }
-        #intro[data-transitioning="true"] .intro-stage,
-        #intro[data-transitioning="true"] .intro-shadow,
+        #intro[data-transitioning="true"] .intro-illustration,
         #intro[data-transitioning="true"] .intro-greeting.is-visible,
         #intro[data-transitioning="true"] .intro-cta,
         #intro[data-transitioning="true"] .intro-track { animation:none; }
       }
       /* Invisible frame for the particle scene; no box, no fade. Particles sit on the page background. */
       #intro .intro-glyph { position: absolute; inset: 0; z-index: 0; opacity: .38; }
+      #intro .intro-illustration { position:absolute; inset:0; z-index:2; pointer-events:none; }
       #intro .intro-stage {
         position: absolute; top: 50%; left: 50%; z-index: 2;
         width: var(--fw); height: var(--fh); transform: translate(-50%, -50%);
@@ -238,8 +237,10 @@
       <div id="intro-wipe" aria-hidden="true"><div id="intro-wipe-band"><div class="tb-glow"></div></div></div>
       <div id="intro" aria-hidden="true">
       <div class="intro-glyph" data-intro-glyph></div>
-      <div class="intro-shadow" data-intro-shadow></div>
-      <div class="intro-stage" data-intro-stage></div>
+      <div class="intro-illustration">
+        <div class="intro-shadow" data-intro-shadow></div>
+        <div class="intro-stage" data-intro-stage></div>
+      </div>
       <p class="intro-greeting" data-intro-greeting></p>
       <div class="intro-cta" data-intro-cta>
         <span class="intro-peek-mascot" aria-hidden="true"><span class="intro-peek-character"><canvas class="intro-mascot-canvas" data-intro-mascot></canvas></span></span>
