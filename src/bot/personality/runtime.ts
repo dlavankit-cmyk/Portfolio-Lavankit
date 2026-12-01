@@ -119,7 +119,7 @@ export class GhostRuntime {
   private bubblePosition: { left: number; top: number } | null = null;
   private lastBubble: Bubble | null = null;
   private pendingMandatory: GhostEvent[] = [];
-  private lastAmbientOffer = 0;
+  private lastAmbientOffer = -Infinity;
   private born = performance.now();
   private effectContext: CanvasRenderingContext2D | null;
   constructor(
