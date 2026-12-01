@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { aeSaeCaseStudyHref, caseStudyHref, homeHref } from "../router";
 import { runPixelTransition } from "../themeTransition";
 import { scrollToId as smoothScrollTo } from "../smoothScroll";
+import { SocialIcon } from "./SocialIcon";
 import { MediaAsset } from "./MediaAsset";
 
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
@@ -464,19 +465,11 @@ export function RequestFullProcess() {
         ) : (
           <div role="group" aria-label="Choose how to request the full process" className="flex shrink-0 flex-wrap gap-2 sm:self-center">
             <button type="button" aria-pressed={choice === "email"} onClick={() => setChoice("email")} className={`flex h-10 items-center gap-2 rounded-full border px-4 text-[13px] font-medium transition-colors ${choice === "email" ? "border-ink bg-ink text-page" : "border-card-border bg-pill text-ink hover:bg-box"}`}>
-              <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="#4285F4" d="M1.5 6.1v11.8c0 .7.6 1.3 1.3 1.3h3.3V8.1L3.1 5.9c-.7-.6-1.6-.1-1.6.2Z" />
-                <path fill="#34A853" d="M17.9 8.1v11.1h3.3c.7 0 1.3-.6 1.3-1.3V6.1c0-.3-.9-.8-1.6-.2l-3 2.2Z" />
-                <path fill="#EA4335" d="m1.5 6.1 2.9 2.2L12 13.8l7.6-5.5 2.9-2.2c0-1.1-1.3-1.7-2.2-1L12 10.7 3.7 5.1c-.9-.7-2.2-.1-2.2 1Z" />
-                <path fill="#C5221F" d="M6.1 8.1v11.1h11.8V8.1L12 12.4 6.1 8.1Z" />
-              </svg>
+              <SocialIcon network="gmail" size={17} />
               Email
             </button>
             <button type="button" aria-pressed={choice === "linkedin"} onClick={() => setChoice("linkedin")} className={`flex h-10 items-center gap-2 rounded-full border px-4 text-[13px] font-medium transition-colors ${choice === "linkedin" ? "border-ink bg-ink text-page" : "border-card-border bg-pill text-ink hover:bg-box"}`}>
-              <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
-                <rect width="24" height="24" rx="4" fill="#0A66C2" />
-                <path fill="#fff" d="M6.3 8.4a1.45 1.45 0 1 0 0-2.9 1.45 1.45 0 0 0 0 2.9ZM5.1 9.7h2.4v8.2H5.1zM9.1 9.7h2.3v1.1h.1c.3-.6 1.1-1.3 2.3-1.3 2.4 0 2.9 1.5 2.9 3.5v4.9h-2.4v-4.3c0-1 0-2.2-1.4-2.2s-1.6 1.1-1.6 2.1v4.4H9.1z" />
-              </svg>
+              <SocialIcon network="linkedin" size={17} />
               LinkedIn
             </button>
           </div>
