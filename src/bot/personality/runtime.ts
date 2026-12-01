@@ -24,6 +24,13 @@ import {
 import type { AccessoryId } from "../accessories";
 import { attachSiteInputs } from "./siteInputs";
 import type { Expression } from "../face/expressions";
+import {
+  mascotGameSound,
+  prepareMascotAudio,
+  playMascotSound,
+  startMascotDragSound,
+  stopMascotDragSound,
+} from "./mascotSounds";
 
 export type View = {
   dark: boolean;
@@ -217,6 +224,27 @@ export class GhostRuntime {
   private react(event: GhostEvent) {
     this.log.push(event);
     if (this.log.length > C.speech.logLimit) this.log.shift();
+    // Audio reacts only to deliberate mascot actions. Speech and ambient lines stay silent.
+    if (event.type === "pickup") startMascotDragSound();
+    if (event.type === "release" || event.type === "tabHidden") stopMascotDragSound();
+    if (event.type === "accessoryChange") playMascotSound("accessory");
+    if (event.type === "throw") playMascotSound("throw");
+    if ((event.type === "edgeHit" || event.type === "cornerHit") && this.flight)
+      playMascotSound("wall");
+    if (event.type === "bounce" && this.flight) playMascotSound("bounce");
+    if (event.type === "poke") playMascotSound("poke");
+    if (event.type === "gameStart") {
+      if (event.pool === "games.catchStart") mascotGameSound("catch");
+      else if (event.pool === "games.hideStart") mascotGameSound("hide");
+      else if (event.pool === "easter.partyStart") mascotGameSound("party");
+    }
+    if (event.type === "gameEnd") {
+      if (event.pool === "games.catchWin") mascotGameSound("catch", true, true);
+      else if (event.pool === "games.catchLose") mascotGameSound("catch", true);
+      else if (event.pool === "games.hideFound") mascotGameSound("hide", true, true);
+      else if (event.pool === "games.hideEnd") mascotGameSound("hide", true);
+      else if (event.pool === "easter.partyStart") mascotGameSound("party", true);
+    }
     if (
       event.type === "sectionTip" &&
       (this.view.sleeping || this.view.dragging || this.games.active || this.view.picker)
@@ -428,6 +456,7 @@ export class GhostRuntime {
     });
   }
   pointerDown(x: number, y: number) {
+    prepareMascotAudio();
     this.landingCenter = false;
     this.landingMove = null;
     this.activity("pointer", x, y);
@@ -687,6 +716,7 @@ export class GhostRuntime {
       meta = typeof selected === "string" ? { text: selected } : selected;
     const line = meta.text + (won ? " · " + (elapsed / 1000).toFixed(1) + "s" : "");
     this.emit("gameEnd", {
+      pool,
       text: line,
       expression: meta.expression,
       intensity: meta.intensity,
@@ -1086,6 +1116,7 @@ export class GhostRuntime {
   };
   destroy() {
     this.destroyed = true;
+    stopMascotDragSound();
     cancelAnimationFrame(this.raf);
     clearTimeout(this.timer);
     for (const fn of this.cleanup) fn();

@@ -4,11 +4,10 @@ import { useLayoutEffect, useRef, type ReactNode } from "react";
 export const FADE_START_LINE = 0.08; // 8% of viewport height
 export const FADE_DISTANCE = 200; // px
 export const LOAD_BLUR = 24; // px
-export const LOAD_DURATION = 1.9; // seconds; let the homepage settle after the audio beat drop
+export const LOAD_DURATION = 1.95; // seconds; let the homepage settle on the audio beat drop
 export const STAGGER = 0.13; // seconds
 
 const LOAD_DELAY = 0; // Begin the first section on the loader's beat-drop reveal.
-const LOAD_MAX_STAGGER = 400;
 
 /**
  * Site-wide interaction wrapper. It manages every outermost `[data-fade]`
@@ -52,9 +51,8 @@ export function PageInteractions({
         // The first five blocks cover the full opening viewport. Capping here
         // avoids putting 24px GPU blur layers on live WebGL project canvases.
         .slice(0, 5);
-      openingSections.forEach((section, index) => {
+      openingSections.forEach((section) => {
         section.style.willChange = "opacity, filter";
-        const stagger = Math.min(index * STAGGER * 1000, LOAD_MAX_STAGGER);
         const animation = section.animate(
             reduced
               ? [{ opacity: 0.08 }, { opacity: 1 }]
@@ -64,7 +62,7 @@ export function PageInteractions({
                 ],
             {
               duration: reduced ? 220 : LOAD_DURATION * 1000,
-              delay: LOAD_DELAY + (reduced ? 0 : stagger),
+              delay: LOAD_DELAY,
               easing: reduced ? "ease-out" : "cubic-bezier(.4, 0, .2, 1)",
               fill: "backwards",
             },
