@@ -5,7 +5,7 @@ import "./site-footer.css";
 export function SiteFooter() {
   return (
     <footer id="site-footer" className="site-footer home-surround" aria-label="Frequently asked questions and contact links">
-      <PageBackground className="site-footer-background" opacity={0.16} />
+      <PageBackground className="site-footer-background" opacity={0.85} />
       <div id="footer-inner">
         <div className="site-footer-inner">
           <section className="footer-faq-section" aria-labelledby="footer-faq-title">
