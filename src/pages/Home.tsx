@@ -267,7 +267,7 @@ export default function Home({
       </FloatingHeader>
 
       <main className="relative z-10 mx-auto flex w-full flex-col gap-10 px-5 pt-[130px] md:w-[60%] md:px-0">
-        <div className={`flex flex-col gap-10 ${animateEntrance ? "home-intro-crossfade" : ""}`}>
+        <div data-hero-entrance className="flex flex-col gap-10">
         {/* Banner */}
         <div data-fade className={`${blurClass} flex h-[120px] items-center overflow-hidden rounded-[12px] bg-box sm:h-[190px]`}>
           <InkHero src={img.banner} alt="A person at a desk with a computer in a grassy landscape at sunset" />

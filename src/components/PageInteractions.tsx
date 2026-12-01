@@ -7,6 +7,8 @@ export const LOAD_BLUR = 24; // px
 export const LOAD_DURATION = 1.95; // seconds; let the homepage settle on the audio beat drop
 export const STAGGER = 0.13; // seconds
 
+const ENTRANCE_OFFSET = 10; // px, shared by hero and floating headers
+const HEADER_DURATION = 1000; // ms
 const LOAD_DELAY = 0; // Begin the first section on the loader's beat-drop reveal.
 
 /**
@@ -39,9 +41,13 @@ export function PageInteractions({
     });
     sections.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
 
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches || !blurOpening;
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = prefersReducedMotion || !blurOpening;
+    const hero = root.querySelector<HTMLElement>("[data-hero-entrance]");
+    const header = root.querySelector<HTMLElement>("[data-floating-header]");
+    let startAfterWipe: (() => void) | undefined;
     const animations: Animation[] = [];
-    if (playOpening) {
+    if (playOpening && !hero) {
       // Animating a 24px filter on every below-the-fold section creates many
       // large compositor layers. Only blocks visible during the opening need
       // the load reveal; lower blocks remain untouched until scrolled into view.
@@ -98,6 +104,44 @@ export function PageInteractions({
       }
     }
 
+    if (playOpening) {
+      const contentDuration = hero
+        ? (prefersReducedMotion ? 0 : openingDuration * 1000)
+        : (reduced ? 220 : openingDuration * 1000);
+      const sequence: Animation[] = [];
+      if (hero) {
+        const animation = hero.animate(
+          prefersReducedMotion ? [{ opacity: 1 }, { opacity: 1 }] : [
+            { opacity: 0, filter: `blur(${LOAD_BLUR}px)`, transform: `translate3d(0,${ENTRANCE_OFFSET}px,0)` },
+            { opacity: 1, filter: "blur(0px)", transform: "translate3d(0,0,0)" },
+          ],
+          { duration: contentDuration, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" },
+        );
+        sequence.push(animation);
+      }
+      if (header) {
+        header.inert = true;
+        const animation = header.animate(
+          prefersReducedMotion ? [{ opacity: 1 }, { opacity: 1 }] : [
+            { opacity: 0, filter: `blur(${LOAD_BLUR}px)`, transform: `translate3d(0,-${ENTRANCE_OFFSET}px,0)` },
+            { opacity: 1, filter: "blur(0px)", transform: "translate3d(0,0,0)" },
+          ],
+          { duration: prefersReducedMotion ? 0 : HEADER_DURATION, delay: contentDuration,
+            easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" },
+        );
+        animation.finished.then(() => { header.inert = false; }, () => {});
+        sequence.push(animation);
+      }
+      animations.push(...sequence);
+      if (hero && window.__introActive) {
+        // Home is ready behind the wipe, but its entrance starts only once
+        // the loader is gone. Both animations share the same start time.
+        sequence.forEach(animation => animation.pause());
+        startAfterWipe = () => sequence.forEach(animation => animation.play());
+        window.addEventListener("intro:done", startAfterWipe, { once: true });
+      }
+    }
+
     let frame = 0;
     const update = () => {
       frame = 0;
@@ -130,6 +174,8 @@ export function PageInteractions({
     return () => {
       cancelAnimationFrame(frame);
       animations.forEach((animation) => animation.cancel());
+      if (startAfterWipe) window.removeEventListener("intro:done", startAfterWipe);
+      if (header) header.inert = false;
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       resizeObserver.disconnect();
