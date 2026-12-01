@@ -288,6 +288,7 @@ export function Testimonials({
       <div
         ref={track}
         id="testimonial-cards"
+        data-hover-sound="on"
         role="region"
         aria-label="Recommendations, scroll horizontally"
         tabIndex={0}

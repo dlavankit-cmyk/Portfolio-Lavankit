@@ -44,9 +44,14 @@ export default function App() {
   useEffect(() => {
     const onPointerOver = (event: PointerEvent) => {
       if (event.pointerType !== "mouse" || !(event.target instanceof Element)) return;
-      const card = event.target.closest<HTMLElement>('[data-project-reveal][id^="project-"]');
-      if (!card) return;
-      if (event.relatedTarget instanceof Node && card.contains(event.relatedTarget)) return;
+      const target =
+        event.target.closest<HTMLElement>('[data-project-reveal][role="link"], [data-project-reveal][role="button"]') ??
+        event.target.closest<HTMLElement>('[data-hover-sound="on"]') ??
+        event.target.closest<HTMLElement>(
+          'button, a, summary, select, [role="button"], [role="link"], [data-hover-sound="on"]',
+        );
+      if (!target || target.closest('[data-hover-sound="off"]')) return;
+      if (event.relatedTarget instanceof Node && target.contains(event.relatedTarget)) return;
       playInteractionSound("hover");
     };
     const onClick = (event: MouseEvent) => {
