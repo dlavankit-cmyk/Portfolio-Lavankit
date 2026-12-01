@@ -1,6 +1,7 @@
 /** Existing intro shell and dither scene; mascot orchestration adds no loader UI. */
 import { FaceController, type RenderInput } from "../bot/face/controller";
 import { INTRO_WIPE_MS } from "./timing";
+import { getTransitionBandImages } from "../transitionGradient";
 
 declare global {
   interface Window {
@@ -23,7 +24,15 @@ function boot() {
     greeting = root?.querySelector<HTMLElement>("[data-intro-greeting]"),
     enterButton = root?.querySelector<HTMLButtonElement>("[data-intro-enter]"),
     mascotTrigger = root?.querySelector<HTMLElement>("[data-intro-cta]"),
-    mascotCanvas = root?.querySelector<HTMLCanvasElement>("[data-intro-mascot]");
+    mascotCanvas = root?.querySelector<HTMLCanvasElement>("[data-intro-mascot]"),
+    introWipe = root && document.getElementById("intro-wipe");
+  if (introWipe) {
+    const light = introWipe.querySelector<HTMLElement>(".tb-light");
+    const glow = introWipe.querySelector<HTMLElement>(".tb-glow");
+    const images = getTransitionBandImages();
+    if (light) light.style.webkitMaskImage = light.style.maskImage = "url(" + images.light + ")";
+    if (glow) glow.style.backgroundImage = "url(" + images.glow + ")";
+  }
   let sceneReady = !root,
     mediaReady = !window.__portfolioAssetsReady,
     unmount: (() => void) | undefined,
@@ -93,7 +102,7 @@ function boot() {
     root.setAttribute("aria-hidden", "true");
     root.dataset.transitioning = "true";
     root.style.pointerEvents = "none";
-    document.getElementById("intro-wipe")?.classList.add("is-active");
+    introWipe?.classList.add("is-active");
 
     // Mount Home behind the last part of the wipe, then begin its reveal as
     // the wipe clears. Wipe + reveal stay aligned to the audio's 1.95s beat.
@@ -103,7 +112,7 @@ function boot() {
     transitionTimers.push(window.setTimeout(() => {
       unmount?.();
       root.remove();
-      document.getElementById("intro-wipe")?.remove();
+      introWipe?.remove();
       window.__introActive = false;
       window.dispatchEvent(new Event("intro:done"));
     }, INTRO_WIPE_MS));

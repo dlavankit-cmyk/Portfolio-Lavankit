@@ -2,51 +2,13 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { PageBackground } from "./PageBackground";
 import { SiteFooter } from "./SiteFooter";
 import { scrollToPosition, subscribePageScroll } from "../smoothScroll";
+import { clamp, getTransitionBandImages, smoothStep } from "../transitionGradient";
 import "./footer-transition.css";
 
-const IW = 512,
-  IH = 512,
-  T0 = 0.2,
-  FN = 0.5,
-  DN = 0.2;
 const BAND_HEIGHT = 0.9,
   SMOOTHING = 0.06;
 const AUTO_SCROLL_DURATION = 1.8;
-export const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-export const ss = (value: number) => {
-  const u = clamp(value);
-  return u * u * u * (u * (u * 6 - 15) + 10);
-};
-function buildImage(alphaOfU: (u: number) => number, rgb: number[]) {
-  const canvas = document.createElement("canvas");
-  canvas.width = IW;
-  canvas.height = IH;
-  const context = canvas.getContext("2d");
-  if (!context) return "";
-  const image = context.createImageData(IW, IH);
-  for (let y = 0; y < IH; y++) {
-    const t = y / (IH - 1);
-    for (let x = 0; x < IW; x++) {
-      const xn = (2 * x) / (IW - 1) - 1;
-      const edge = T0 - DN * xn * xn;
-      const u = (t - edge) / FN,
-        offset = (y * IW + x) * 4;
-      image.data[offset] = rgb[0];
-      image.data[offset + 1] = rgb[1];
-      image.data[offset + 2] = rgb[2];
-      image.data[offset + 3] = Math.round(255 * clamp(alphaOfU(u)));
-    }
-  }
-  context.putImageData(image, 0, 0);
-  return canvas.toDataURL("image/png");
-}
-let bandImages: { light: string; glow: string } | undefined;
-function getBandImages() {
-  return (bandImages ??= {
-    light: buildImage(ss, [0, 0, 0]),
-    glow: buildImage((u) => 0.62 * Math.pow(Math.sin(Math.PI * clamp(u)), 1.2), [52, 80, 43]),
-  });
-}
+export const ss = smoothStep;
 
 /** A normal-flow gradient band: page, band, then footer. Nothing is pinned. */
 export function FooterTransition({ children }: { children: ReactNode }) {
@@ -59,7 +21,7 @@ export function FooterTransition({ children }: { children: ReactNode }) {
     const glow = band.querySelector<HTMLElement>(".tb-glow")!;
     const footer = band.nextElementSibling as HTMLElement;
     const inner = footer.querySelector<HTMLElement>("#footer-inner")!;
-    const images = getBandImages();
+    const images = getTransitionBandImages();
     light.style.webkitMaskImage = light.style.maskImage = `url(${images.light})`;
     glow.style.backgroundImage = `url(${images.glow})`;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
