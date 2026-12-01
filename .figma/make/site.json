@@ -1,10 +1,17 @@
 {
-  "description": "A clinical trial dashboard helps nurses track unfinished work, review lab data, and flag out-of-range values to reduce data entry time and errors.",
+  "description": "Product Designer",
   "robots": {
     "index": false
   },
   "accessibility": {
     "addBypassLinks": false,
     "ignoreReducedMotion": false
+  },
+  "title": "Lavankit Dariwal",
+  "icons": {
+    "icon": "/favicon.png?v=ld"
+  },
+  "openGraph": {
+    "image": "https://raw.githubusercontent.com/dlavankit-cmyk/Portfolio-Lavankit/main/public/social-preview.png"
   }
 }
