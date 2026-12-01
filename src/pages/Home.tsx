@@ -61,9 +61,9 @@ const hoverImg = {
   ],
   "learning": [
     {
-      "src": "https://res.cloudinary.com/vwlr2h8r/image/upload/f_jpg,q_auto,w_700/v1795072844/IMG_1727.heic",
+      "src": "/video/self-learning.mp4",
       "alt": "A self-learning human model",
-      "brightness": 0.85
+      "type": "video" as const
     }
   ]
 };

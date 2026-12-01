@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
-type Photo = { src: string; alt: string; brightness?: number };
+type Photo = { src: string; alt: string; type?: "image" | "video"; brightness?: number };
 
 /** Anchored photo stacks stay still so exposed cards can be brought forward. */
 export function HoverReveal({ children, images, caption }: {
@@ -37,6 +37,14 @@ export function HoverReveal({ children, images, caption }: {
   };
   useEffect(() => () => clearTimeout(timer.current), []);
   useEffect(() => {
+    const videos = gallery.current?.querySelectorAll("video");
+    videos?.forEach(video => {
+      if (open) void video.play().catch(() => {});
+      else video.pause();
+    });
+    return () => videos?.forEach(video => video.pause());
+  }, [open]);
+  useEffect(() => {
     if (!open) return;
     const reposition = () => requestAnimationFrame(updatePosition);
     const dismiss = () => setOpen(false);
@@ -69,7 +77,13 @@ export function HoverReveal({ children, images, caption }: {
           onMouseEnter={() => setFront(i)} onFocus={() => setFront(i)} onClick={() => setFront(i)}
           className="hover-photo-card absolute cursor-pointer rounded-md border border-line bg-card p-px shadow-[0_6px_16px_-6px_rgba(0,0,0,0.4)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           style={{ width: images.length > 1 ? "72%" : "100%", height: images.length > 1 ? "76%" : "100%", left: images.length > 1 ? `${i * (26 / Math.max(images.length - 1, 1))}%` : 0, top: images.length > 1 ? `${i * (21 / Math.max(images.length - 1, 1))}%` : 0, zIndex: front === i ? 10 : images.length - i, transform: `rotate(${images.length > 1 ? [-4, 3, -2][i % 3] : -2}deg) translateY(${front === i ? -2 : 0}px) scale(${front === i ? 1.03 : 1})` }}>
+          {photo.type === "video" ? (
+            <video src={photo.src} aria-label={photo.alt} autoPlay={open} muted loop playsInline preload="metadata"
+              onLoadedMetadata={(e) => { if (images.length === 1) setRatio(e.currentTarget.videoWidth / e.currentTarget.videoHeight); }}
+              className="block size-full rounded-[4px] object-contain" />
+          ) : (
           <img style={photo.brightness === undefined ? undefined : { filter: `brightness(${photo.brightness})` }} src={photo.src} alt={photo.alt} draggable={false} onLoad={(e) => { if (images.length === 1) setRatio(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight); }} className="block size-full rounded-[4px] object-contain" />
+          )}
         </button>)}
       </div>
       {caption && <p className="mt-2 text-center text-[14px] font-medium text-ink">{caption}</p>}
