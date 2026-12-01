@@ -11,7 +11,7 @@ const IW = 512,
   DN = 0.2;
 const BAND_HEIGHT = 0.9,
   SMOOTHING = 0.06;
-const AUTO_SCROLL_DURATION = 4;
+const AUTO_SCROLL_DURATION = 3.2;
 export const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const ss = (value: number) => {
   const u = clamp(value);
