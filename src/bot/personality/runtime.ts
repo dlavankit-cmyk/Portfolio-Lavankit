@@ -99,6 +99,7 @@ export class GhostRuntime {
     [];
   private safe = { top: 0, right: 0, bottom: 0, left: 0 };
   private wakeAt = 0;
+  private dropRecoveryAt: number | null = null;
   private effectUntil = 0;
   private heldAt = 0;
   private heldOrigin: Sample | null = null;
@@ -180,6 +181,7 @@ export class GhostRuntime {
         this.games.nextHop += away;
         for (const task of this.taskQueue) task.at += away;
         if (this.wakeAt) this.wakeAt += away;
+        if (this.dropRecoveryAt !== null) this.dropRecoveryAt += away;
         this.lastActivity += away;
         if (away >= C.site.away) this.emit("tabVisible");
         this.last = 0;
@@ -266,7 +268,7 @@ export class GhostRuntime {
       accessoryChange: "hop",
       easterEgg: "hop",
     };
-    if (reactions[event.type]) this.effect(reactions[event.type]!);
+    if (reactions[event.type] && this.dropRecoveryAt === null) this.effect(reactions[event.type]!);
     this.publish();
     this.resume();
   }
@@ -459,6 +461,9 @@ export class GhostRuntime {
     prepareMascotAudio();
     this.landingCenter = false;
     this.landingMove = null;
+    this.dropRecoveryAt = null;
+    this.view.effect = "";
+    this.effectUntil = 0;
     this.activity("pointer", x, y);
     this.down = { x, y, t: this.now() };
     this.samples = [this.down];
@@ -579,10 +584,13 @@ export class GhostRuntime {
     }
     this.flight = null;
     this.resting = true;
-    this.view.sleeping = true;
-    this.wakeAt = this.now() + C.physics.dropSleep;
+    this.view.sleeping = false;
+    this.wakeAt = 0;
+    this.dropRecoveryAt = this.now();
+    this.lastActivity = this.now();
     this.emit("rest");
-    this.effect("settle");
+    this.effect("drop-shake");
+    this.effectUntil = this.now() + C.physics.dropRecovery;
     // Only event-time DOM lookup, outside the animation loop.
     queueMicrotask(() => {
       if (this.destroyed) return;
@@ -733,6 +741,10 @@ export class GhostRuntime {
     this.taskQueue = this.taskQueue.filter((t) => now < t.at);
     for (const task of tasks) task.fn();
     this.speech.expire(now);
+    if (this.dropRecoveryAt !== null && now - this.dropRecoveryAt >= C.physics.dropRecovery) {
+      this.dropRecoveryAt = null;
+      this.lastActivity = now;
+    }
     if (
       this.pendingMandatory.length &&
       !this.landingWait &&
@@ -865,6 +877,7 @@ export class GhostRuntime {
             !this.view.hover &&
             !this.view.picker &&
             !this.view.sleeping &&
+            this.dropRecoveryAt === null &&
             !this.down &&
             !matchMedia("(prefers-reduced-motion: reduce)").matches
           ) {
@@ -990,7 +1003,9 @@ export class GhostRuntime {
       gazeX: this.aim.x,
       gazeY: this.aim.y,
       bubble: this.speech.bubble,
-      expression: this.landingWait ? "happy" as Expression : undefined,
+      expression: this.dropRecoveryAt !== null
+        ? (now - this.dropRecoveryAt < C.physics.dropShake ? "neutral" : "dizzy")
+        : this.landingWait ? "happy" as Expression : undefined,
     });
     const party = this.games.active === "party";
     const hop =

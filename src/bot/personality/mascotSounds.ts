@@ -2,9 +2,16 @@
 type GameSound = "catch" | "hide" | "party";
 
 let context: AudioContext | null = null;
-let fearSource: AudioBufferSourceNode | null = null;
-let fearGain: GainNode | null = null;
-let fearTremolo: OscillatorNode | null = null;
+let dragAudio: HTMLAudioElement | null = null;
+function dragPlayer() {
+  if (!dragAudio && typeof window !== "undefined") {
+    dragAudio = new window.Audio("/audio/ghost-drag.mp3");
+    dragAudio.preload = "auto";
+    dragAudio.loop = true;
+    dragAudio.volume = 0.5;
+  }
+  return dragAudio;
+}
 let noiseBuffer: AudioBuffer | null = null;
 
 function audio(): AudioContext | null {
@@ -17,6 +24,7 @@ function audio(): AudioContext | null {
 }
 
 export function prepareMascotAudio() {
+  dragPlayer();
   audio();
 }
 
@@ -61,54 +69,14 @@ function shortNoise(ctx: AudioContext, start: number, duration: number, volume: 
 
 export function startMascotDragSound() {
   stopMascotDragSound();
-  const ctx = audio();
-  if (!ctx) return;
-  noiseBuffer ??= (() => {
-    const buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
-    const samples = buffer.getChannelData(0);
-    for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
-    return buffer;
-  })();
-  const source = ctx.createBufferSource();
-  const filter = ctx.createBiquadFilter();
-  const gain = ctx.createGain();
-  source.buffer = noiseBuffer;
-  source.loop = true;
-  filter.type = "bandpass";
-  filter.frequency.value = 420;
-  filter.Q.value = 0.55;
-  const tremolo = ctx.createOscillator();
-  const tremoloGain = ctx.createGain();
-  tremolo.frequency.value = 5.2;
-  tremoloGain.gain.value = 0.004;
-  tremolo.connect(tremoloGain);
-  tremoloGain.connect(gain.gain);
-  gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-  gain.gain.linearRampToValueAtTime(0.012, ctx.currentTime + 0.16);
-  source.connect(filter);
-  filter.connect(gain);
-  gain.connect(ctx.destination);
-  source.start();
-  tremolo.start();
-  fearSource = source;
-  fearGain = gain;
-  fearTremolo = tremolo;
+  const player = dragPlayer();
+  if (player) void player.play().catch(() => {});
 }
 
 export function stopMascotDragSound() {
-  if (!context || !fearSource || !fearGain) return;
-  const source = fearSource;
-  const gain = fearGain;
-  const tremolo = fearTremolo;
-  fearSource = null;
-  fearGain = null;
-  fearTremolo = null;
-  const now = context.currentTime;
-  gain.gain.cancelScheduledValues(now);
-  gain.gain.setValueAtTime(Math.max(0.0001, gain.gain.value), now);
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
-  try { source.stop(now + 0.14); } catch { /* already stopped */ }
-  try { tremolo?.stop(now + 0.14); } catch { /* already stopped */ }
+  if (!dragAudio) return;
+  dragAudio.pause();
+  dragAudio.currentTime = 0;
 }
 
 export function playMascotSound(kind: "accessory" | "throw" | "wall" | "bounce" | "poke" | "catch-start" | "hide-start" | "party-start" | "game-win" | "game-end") {

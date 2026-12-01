@@ -138,8 +138,11 @@
       #intro[data-transitioning="true"] .intro-greeting.is-visible,
       #intro[data-transitioning="true"] .intro-cta,
       #intro[data-transitioning="true"] .intro-track {
-        opacity: 0;
-        transition: opacity 1500ms cubic-bezier(.4,0,.2,1);
+        animation: intro-content-out 550ms cubic-bezier(.4,0,.2,1) 500ms both;
+      }
+      @keyframes intro-content-out {
+        from { opacity:1; filter:blur(0); translate:0 0; }
+        to { opacity:0; filter:blur(12px); translate:0 -10px; }
       }
       #intro-wipe { position:fixed; inset:0; z-index:101; overflow:hidden; pointer-events:none; visibility:hidden; }
       #intro-wipe.is-active { visibility:visible; }
@@ -154,6 +157,11 @@
       @media (prefers-reduced-motion:reduce) {
         #intro[data-transitioning="true"] { animation:none; -webkit-mask-image:none; mask-image:none; opacity:0; transition:opacity 220ms ease; }
         #intro-wipe.is-active { visibility:hidden; }
+        #intro[data-transitioning="true"] .intro-stage,
+        #intro[data-transitioning="true"] .intro-shadow,
+        #intro[data-transitioning="true"] .intro-greeting.is-visible,
+        #intro[data-transitioning="true"] .intro-cta,
+        #intro[data-transitioning="true"] .intro-track { animation:none; }
       }
       /* Invisible frame for the particle scene; no box, no fade. Particles sit on the page background. */
       #intro .intro-glyph { position: absolute; inset: 0; z-index: 0; opacity: .38; }

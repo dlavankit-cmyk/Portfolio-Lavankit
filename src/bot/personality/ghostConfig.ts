@@ -87,7 +87,8 @@ export const ghostConfig = {
     minSize: 50,
     maxSize: 70,
     sizeRatio: 0.055,
-    dropSleep: 2000,
+    dropShake: 450,
+    dropRecovery: 1400,
     scaleRate: 60,
   },
   idle: {

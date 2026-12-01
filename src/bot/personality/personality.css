@@ -245,3 +245,13 @@
     animation: none;
   }
 }
+
+.ghost-body[data-effect="drop-shake"] { animation: ghost-drop-shake 140ms ease-in-out infinite; }
+@keyframes ghost-drop-shake {
+  0%, 100% { transform:translateX(0) rotate(0deg); }
+  25% { transform:translateX(-2px) rotate(-5deg); }
+  75% { transform:translateX(2px) rotate(5deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ghost-body[data-effect="drop-shake"] { animation:none; }
+}
