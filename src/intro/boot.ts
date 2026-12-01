@@ -31,7 +31,7 @@ function boot() {
   const mascotFace = mascotCanvas ? new FaceController(mascotCanvas, performance.now()) : null;
   let mascotFrame = 0,
     previousMascotFrame = 0;
-  mascotFace?.resize(46, window.devicePixelRatio || 1);
+  mascotFace?.resize(74, window.devicePixelRatio || 1);
   const stopMascotPeek = () => {
     if (mascotFrame) cancelAnimationFrame(mascotFrame);
     mascotFrame = 0;

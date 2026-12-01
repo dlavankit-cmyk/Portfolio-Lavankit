@@ -250,7 +250,7 @@ export default function Home({
   }, [projectsRevealed]);
   const blurClass = "home-surround";
   return (
-    <FooterTransition><div id="home-top" className={`relative isolate min-h-screen overflow-x-clip font-sans text-body ${animateEntrance ? "home-intro-crossfade" : ""}`}>
+    <FooterTransition><div id="home-top" className="relative isolate min-h-screen overflow-x-clip font-sans text-body">
       <FrameworkPopup />
       {/* Floating nav */}
       <FloatingHeader className={blurClass} label="Main" themeToggle={<ThemeToggle dark={dark} onToggle={toggleTheme} />}>
@@ -266,6 +266,7 @@ export default function Home({
       </FloatingHeader>
 
       <main className="relative z-10 mx-auto flex w-full flex-col gap-10 px-5 pt-[130px] md:w-[60%] md:px-0">
+        <div className={`flex flex-col gap-10 ${animateEntrance ? "home-intro-crossfade" : ""}`}>
         {/* Banner */}
         <div data-fade className={`${blurClass} flex h-[120px] items-center overflow-hidden rounded-[12px] bg-box sm:h-[190px]`}>
           <InkHero src={img.banner} alt="A person at a desk with a computer in a grassy landscape at sunset" />
@@ -319,6 +320,7 @@ export default function Home({
             </p>
           </div>
         </section>
+        </div>
 
         {/* Projects */}
         <section

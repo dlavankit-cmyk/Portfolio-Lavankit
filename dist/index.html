@@ -36,12 +36,12 @@
     <link rel="icon" href="/favicon.png">
     <meta property="og:title" content="Figma Make App">
     <meta property="og:description" content="A clinical trial dashboard helps nurses track unfinished work, review lab data, and flag out-of-range values to reduce data entry time and errors.">
-    <script type="module" crossorigin src="/assets/index-BFCH8sFM.js"></script>
+    <script type="module" crossorigin src="/assets/index-BnMfdwv-.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/react-DKh5dO4J.js">
     <link rel="modulepreload" crossorigin href="/assets/jsx-runtime-wfMEXFNy.js">
     <link rel="modulepreload" crossorigin href="/assets/index.es-jewrUPyb.js">
     <link rel="modulepreload" crossorigin href="/assets/renderer-C2viXhng.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-DdwXoEou.css">
+    <link rel="stylesheet" crossorigin href="/assets/index-DBP0OyMk.css">
   </head>
   <body>
     
@@ -168,8 +168,8 @@
       #intro .intro-enter {
         position:relative; z-index:1; display:block;
         transform:translateY(8px); opacity:0; filter:blur(6px); pointer-events:none;
-        border:1px solid currentColor; border-radius:999px; padding:10px 18px;
-        background:#f4f4f2; color:#111; border-color:#f4f4f2;
+        border:0; border-radius:999px; padding:10px 18px;
+        background:#f4f4f2; color:#111;
         font:500 13px/1.2 "Open Runde", ui-sans-serif, system-ui, sans-serif;
         letter-spacing:.01em; cursor:pointer;
         transition:opacity 520ms ease, filter 520ms ease, transform 520ms cubic-bezier(.22,1,.36,1), background-color 180ms ease;
@@ -178,16 +178,16 @@
         transform:translateY(0) scale(1); opacity:.9; filter:blur(0); pointer-events:auto;
       }
       #intro .intro-enter:hover { background:#e5e5e1; opacity:1; transform:translateY(0) scale(1.045); }
-      html.dark #intro .intro-enter { color:#fff; background:#171717; border-color:#171717; }
+      html.dark #intro .intro-enter { color:#fff; background:#171717; }
       html.dark #intro .intro-enter:hover { background:#292929; }
       #intro .intro-peek-mascot {
-        position:absolute; left:50%; bottom:calc(100% - 1px); z-index:0;
-        width:58px; height:42px; overflow:hidden; pointer-events:none;
-        opacity:0; visibility:hidden; transform:translate(-50%, 6px);
+        position:absolute; left:50%; bottom:100%; z-index:0;
+        width:88px; height:40px; overflow:hidden; pointer-events:none;
+        opacity:0; visibility:hidden; transform:translate(-50%, 100%);
         transition:opacity 220ms ease, transform 420ms cubic-bezier(.22,1,.36,1), visibility 0s linear 420ms;
       }
       #intro .intro-peek-character {
-        position:absolute; left:50%; top:0; width:46px; height:46px;
+        position:absolute; left:50%; top:0; width:74px; height:74px;
         transform:translateX(-50%);
       }
       #intro .intro-mascot-canvas { display:inline-block; vertical-align:middle; pointer-events:none; }
@@ -195,7 +195,7 @@
         opacity:1; visibility:visible; transform:translate(-50%, 0);
         transition:opacity 220ms ease, transform 420ms cubic-bezier(.22,1,.36,1), visibility 0s;
       }
-      #intro .intro-enter:focus-visible { outline:2px solid currentColor; outline-offset:4px; }
+      #intro .intro-enter:focus-visible { outline:none; }
       /* Loading line across the very top: left edge = 0%, right edge = 100%. */
       #intro .intro-track {
         position: absolute; top: 0; left: 0; right: 0; z-index: 2; height: 2px;
