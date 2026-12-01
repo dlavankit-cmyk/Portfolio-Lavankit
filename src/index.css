@@ -372,7 +372,8 @@ html.has-custom-cursor * {
 .sidebar-back-arrow,.project-switcher-arrow,.source-arrow-window { position:relative; display:inline-block; flex:none; overflow:hidden; }
 .sidebar-back-arrow { width:14px; height:14px; }
 .project-switcher-arrow { width:12px; height:12px; }
-@media (hover:hover) and (pointer:fine) { .project-switcher-arrow { display:none; } }
+.breadcrumb-back-arrow { display:inline-block; }
+@media (min-width:768px) { .breadcrumb-back-arrow { display:none; } }
 .source-arrow-window { width:13px; height:13px; }
 .sidebar-back-arrow svg,.project-switcher-arrow svg,.source-arrow-window svg { position:absolute; inset:0; }
 .sidebar-back-arrow svg,.project-switcher-arrow svg,.source-arrow-window svg { transition:translate .44s cubic-bezier(.22,1,.36,1), opacity .44s ease, rotate .25s ease; }

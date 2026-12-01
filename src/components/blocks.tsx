@@ -382,7 +382,7 @@ export function BreadcrumbPill({
       <FloatingHeader label="Breadcrumb" themeToggle={children}>
         <div className="flex min-w-0 items-center gap-2">
           <a data-hover-sound="on" href={homeHref} className="sidebar-home-link shrink-0 text-[12px] text-label transition-colors hover:text-ink">
-            <span className="sidebar-back-arrow" aria-hidden="true"><ArrowLeft className="arrow-current" size={12} /><ArrowLeft className="arrow-next" size={12} /></span>
+            <span className="sidebar-back-arrow breadcrumb-back-arrow" aria-hidden="true"><ArrowLeft className="arrow-current" size={12} /><ArrowLeft className="arrow-next" size={12} /></span>
             {parent}
           </a>
           <span className="text-label">›</span>
