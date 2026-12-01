@@ -138,11 +138,12 @@
       #intro[data-transitioning="true"] .intro-greeting.is-visible,
       #intro[data-transitioning="true"] .intro-cta,
       #intro[data-transitioning="true"] .intro-track {
-        animation: intro-content-out 550ms cubic-bezier(.4,0,.2,1) both;
+        animation: intro-content-out 700ms cubic-bezier(.4,0,.2,1) both;
       }
       @keyframes intro-content-out {
         from { opacity:1; filter:blur(0); translate:0 0; }
-        to { opacity:0; filter:blur(12px); translate:0 -10px; }
+        70% { opacity:1; filter:blur(12px); translate:0 -20px; }
+        to { opacity:0; filter:blur(16px); translate:0 -20px; }
       }
       #intro-wipe { position:fixed; inset:0; z-index:101; overflow:hidden; pointer-events:none; visibility:hidden; }
       #intro-wipe.is-active { visibility:visible; }

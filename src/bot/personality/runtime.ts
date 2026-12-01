@@ -27,6 +27,7 @@ import type { Expression } from "../face/expressions";
 import {
   mascotGameSound,
   prepareMascotAudio,
+  preloadMascotDragSound,
   playMascotSound,
   startMascotDragSound,
   stopMascotDragSound,
@@ -138,6 +139,7 @@ export class GhostRuntime {
     private changed: (view: View) => void,
     liveCanvas?: HTMLCanvasElement,
   ) {
+    preloadMascotDragSound();
     const now = performance.now();
     if (liveCanvas) this.face = new FaceController(liveCanvas, now);
     this.lastActivity = now;

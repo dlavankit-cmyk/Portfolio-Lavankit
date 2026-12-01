@@ -309,7 +309,7 @@ export default function Home({
             </p>
             <p data-fade className="mt-6 tracking-[0.14px]">
               {`I keep learning all of this so I can call myself `}
-              <HoverReveal images={hoverImg.learning}>
+              <HoverReveal images={hoverImg.learning} scale={0.75}>
                 a self-learning human model
               </HoverReveal>
               . My syllabus is whatever I get curious about.

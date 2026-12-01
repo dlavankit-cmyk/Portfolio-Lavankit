@@ -23,6 +23,10 @@ function audio(): AudioContext | null {
   return context;
 }
 
+export function preloadMascotDragSound() {
+  dragPlayer();
+}
+
 export function prepareMascotAudio() {
   dragPlayer();
   audio();
