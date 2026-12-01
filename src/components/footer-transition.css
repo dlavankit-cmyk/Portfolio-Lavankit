@@ -84,3 +84,9 @@
     transform: none !important;
   }
 }
+
+@media (max-width: 767px), (pointer: coarse) {
+  #transition-band { height:clamp(180px, 38svh, 320px); }
+  .testimonial-footer-spacer { padding-bottom:24px; }
+  #site-footer, #footer-inner { min-height:100svh; }
+}

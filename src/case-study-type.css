@@ -1,0 +1,15 @@
+/* Laptop reference: 1440px. Mobile floor: 90%; large-screen ceiling: 135%. */
+.case-study-page [class~="text-[11px]"] { font-size:clamp(11px, calc(5.5px + 0.381944vw), 14.85px); }
+.case-study-page [class~="text-[12px]"] { font-size:clamp(11px, calc(6px + 0.416667vw), 16.2px); }
+.case-study-page [class~="text-[13px]"],
+.case-study-page .sae-call-comparison .sae-call-detail { font-size:clamp(11.7px, calc(6.5px + 0.451389vw), 17.55px); }
+.case-study-page [class~="text-[14px]"],
+.case-study-page .sae-call-comparison .sae-call-label { font-size:clamp(12.6px, calc(7px + 0.486111vw), 18.9px); }
+.case-study-page [class~="text-[15px]"],
+.case-study-page .beam-surface p { font-size:clamp(13.5px, calc(7.5px + 0.520833vw), 20.25px); }
+.case-study-page [class~="text-[18px]"] { font-size:clamp(16.2px, calc(9px + 0.625000vw), 24.3px); }
+.case-study-page [class~="text-[20px]"],
+.case-study-page .beam-surface h3 { font-size:clamp(18px, calc(10px + 0.694444vw), 27px); }
+.case-study-page [class~="text-[26px]"],
+.case-study-page .sae-call-comparison .sae-call-value { font-size:clamp(23.4px, calc(13px + 0.902778vw), 35.1px); }
+.case-study-page [class~="text-[36px]"] { font-size:clamp(32.4px, calc(18px + 1.250000vw), 48.6px); }

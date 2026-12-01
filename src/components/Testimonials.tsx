@@ -23,7 +23,7 @@ function Recommendation({
     const element = quote.current;
     if (!element) return;
     element.scrollTop = 0;
-    if (!expanded || reducedMotion()) return;
+    if (!expanded || reducedMotion() || window.matchMedia("(pointer: coarse)").matches) return;
     let target = 0;
     let written = 0;
     let frame = 0;
@@ -155,6 +155,10 @@ export function Testimonials({
   useEffect(() => {
     const element = track.current;
     if (!element || !visible) return;
+    const nativeTouch = window.matchMedia("(pointer: coarse)").matches;
+    let touching = false;
+    const touchStart = () => { touching = true; };
+    const touchEnd = () => { touching = false; pauseUntil = performance.now() + 1800; target = written = element.scrollLeft; };
     let frame = 0;
     let previous = 0;
     let pauseUntil = 0;
@@ -206,7 +210,7 @@ export function Testimonials({
     const tick = (time: number) => {
       const elapsed = previous ? Math.min(time - previous, 64) : 1000 / 60;
       previous = time;
-      if (!document.hidden) {
+      if (!document.hidden && !touching && !(nativeTouch && time < pauseUntil)) {
         if (
           !reduced &&
           !pausedRef.current &&
@@ -226,11 +230,17 @@ export function Testimonials({
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
+    element.addEventListener("touchstart", touchStart, { passive: true });
+    element.addEventListener("touchend", touchEnd, { passive: true });
+    element.addEventListener("touchcancel", touchEnd, { passive: true });
     element.addEventListener("wheel", wheel, { passive: false });
     element.addEventListener("scroll", scroll, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
       controller.current = () => {};
+      element.removeEventListener("touchstart", touchStart);
+      element.removeEventListener("touchend", touchEnd);
+      element.removeEventListener("touchcancel", touchEnd);
       element.removeEventListener("wheel", wheel);
       element.removeEventListener("scroll", scroll);
     };

@@ -29,20 +29,35 @@ export function subscribePageScroll(callback: (scroll: number) => void) {
  * visitor prefers reduced motion, so native scrolling is used instead.
  */
 export function initSmoothScroll() {
-  if (lenis || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  lenis = new Lenis({
-    lerp: SCROLL_LERP,
-    wheelMultiplier: SCROLL_WHEEL_MULTIPLIER,
-    smoothWheel: true,
-  });
-  lenis.on("scroll", ({ scroll }: Lenis) => {
-    scrollSubscribers.forEach((callback) => callback(scroll));
-  });
-  const raf = (time: number) => {
-    lenis?.raf(time);
-    requestAnimationFrame(raf);
+  if (lenis) return;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const touch = window.matchMedia("(max-width: 767px), (pointer: coarse)");
+  let frame = 0;
+  const stop = () => {
+    cancelAnimationFrame(frame);
+    lenis?.destroy();
+    lenis = null;
   };
-  requestAnimationFrame(raf);
+  const sync = () => {
+    stop();
+    // Touch momentum belongs to the browser, including Safari's toolbar changes.
+    if (reduced.matches || touch.matches) return;
+    lenis = new Lenis({ lerp: SCROLL_LERP, wheelMultiplier: SCROLL_WHEEL_MULTIPLIER, smoothWheel: true });
+    lenis.on("scroll", ({ scroll }: Lenis) => scrollSubscribers.forEach(callback => callback(scroll)));
+    const tick = (time: number) => {
+      lenis?.raf(time);
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+  };
+  sync();
+  reduced.addEventListener("change", sync);
+  touch.addEventListener("change", sync);
+  return () => {
+    stop();
+    reduced.removeEventListener("change", sync);
+    touch.removeEventListener("change", sync);
+  };
 }
 
 /** Scrolls to an element by id, honouring its CSS `scroll-margin-top`. */

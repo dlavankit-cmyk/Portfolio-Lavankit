@@ -61,7 +61,7 @@ export default function CaseStudy({ animateEntrance = true }: { animateEntrance?
   const [dark, toggleTheme] = useTheme();
 
   return (
-    <div id="top" className="relative isolate min-h-screen font-sans">
+    <div id="top" className="case-study-page relative isolate min-h-screen font-sans">
       <PageBackground opacity={0.68} />
       <BreadcrumbPill parent="Projects" current="Nurse Workflow">
         <ThemeToggle dark={dark} onToggle={toggleTheme} />

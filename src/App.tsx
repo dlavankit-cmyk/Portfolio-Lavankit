@@ -8,10 +8,13 @@ import Home from "./pages/Home";
 import { useRoute, type Route } from "./router";
 import { initSmoothScroll } from "./smoothScroll";
 import { playInteractionSound } from "./interactionSounds";
+import "./case-study-type.css";
+import { trackPageView } from "./analytics";
 import { INTRO_REVEAL_SECONDS } from "./intro/timing";
 
 export default function App() {
   const route = useRoute();
+  useEffect(() => trackPageView(route), [route]);
   // Keep the first-scroll gate for the initial Home visit only. Case-study
   // navigation must not re-hide Projects when the visitor returns.
   const [projectsRevealed, setProjectsRevealed] = useState(() => route !== "home");

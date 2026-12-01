@@ -25,6 +25,8 @@ export function FooterTransition({ children }: { children: ReactNode }) {
     light.style.webkitMaskImage = light.style.maskImage = `url(${images.light})`;
     glow.style.backgroundImage = `url(${images.glow})`;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const touch = matchMedia("(max-width: 767px), (pointer: coarse)");
+    let viewportHeight = innerHeight, viewportWidth = innerWidth;
     let sx = 1,
       sy = 1,
       raf = 0,
@@ -40,7 +42,8 @@ export function FooterTransition({ children }: { children: ReactNode }) {
       initialized = false;
     const measure = () => {
       const scroll = window.scrollY;
-      band.style.height = Math.round(innerHeight * BAND_HEIGHT) + "px";
+      // CSS svh keeps the mobile band stable as Safari's browser bar expands.
+      band.style.height = touch.matches ? "clamp(180px, 38svh, 320px)" : Math.round(innerHeight * BAND_HEIGHT) + "px";
       const testimonials = document.getElementById("testimonials");
       const testimonialRect = testimonials?.getBoundingClientRect();
       const testimonialBottom = testimonialRect
@@ -69,7 +72,7 @@ export function FooterTransition({ children }: { children: ReactNode }) {
         inner.style.transform = "none";
         return;
       }
-      const VH = innerHeight,
+      const VH = viewportHeight,
         rect = band.getBoundingClientRect();
       const q = clamp((VH - rect.top) / (VH + rect.height));
       const tx = 1 + 1.6 * ss(q),
@@ -82,9 +85,9 @@ export function FooterTransition({ children }: { children: ReactNode }) {
         (window.scrollY - downTriggerScroll) /
           Math.max(1, footerLandingScroll - downTriggerScroll),
       );
-      content.style.filter = fade > 0.001 ? `blur(${(fade * 12).toFixed(2)}px)` : "none";
-      content.style.opacity = fade > 0.001 ? String(1 - fade * 0.85) : "1";
-      content.style.willChange = fade > 0.001 ? "filter, opacity" : "auto";
+      content.style.filter = !touch.matches && fade > 0.001 ? `blur(${(fade * 12).toFixed(2)}px)` : "none";
+      content.style.opacity = !touch.matches && fade > 0.001 ? String(1 - fade * 0.85) : "1";
+      content.style.willChange = !touch.matches && fade > 0.001 ? "filter, opacity" : "auto";
       const f = clamp((VH - footer.getBoundingClientRect().top - 0.1 * VH) / (0.5 * VH));
       inner.style.opacity = String(f);
       inner.style.transform = `translate3d(0,${(1 - f) * 6}vh,0)`;
@@ -95,6 +98,7 @@ export function FooterTransition({ children }: { children: ReactNode }) {
       frame();
     };
     const unsubscribe = subscribePageScroll((value) => {
+      if (touch.matches || reduced.matches) { previousScroll = value; return; }
       const now = performance.now();
       const elapsed = now - previousScrollAt;
       if (elapsed > 0 && Math.abs(value - previousScroll) > 0.5) {
@@ -118,14 +122,25 @@ export function FooterTransition({ children }: { children: ReactNode }) {
       previousScroll = value;
       previousScrollAt = now;
     });
+    const resize = () => {
+      // Ignore height-only touch resizes caused by the browser chrome.
+      if (touch.matches && Math.abs(innerWidth - viewportWidth) < 2) return;
+      viewportWidth = innerWidth;
+      viewportHeight = innerHeight;
+      measure();
+    };
+    const layout = new ResizeObserver(measure);
+    layout.observe(content);
+    layout.observe(footer);
     measure();
     frame();
-    window.addEventListener("resize", measure);
+    window.addEventListener("resize", resize);
     reduced.addEventListener("change", restart);
     return () => {
       cancelAnimationFrame(raf);
       unsubscribe();
-      window.removeEventListener("resize", measure);
+      window.removeEventListener("resize", resize);
+      layout.disconnect();
       reduced.removeEventListener("change", restart);
     };
   }, []);
