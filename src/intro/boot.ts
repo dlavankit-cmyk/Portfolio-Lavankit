@@ -1,4 +1,5 @@
 /** Existing intro shell and dither scene; mascot orchestration adds no loader UI. */
+const BEAT_DROP_AT = 1.95;
 declare global {
   interface Window {
     __appReady?: boolean;
@@ -40,7 +41,7 @@ function boot() {
     window.dispatchEvent(new Event("intro:reveal"));
     if (root) {
       root.setAttribute("aria-hidden", "true");
-      root.style.transition = "opacity 700ms cubic-bezier(.22,1,.36,1), filter 700ms cubic-bezier(.22,1,.36,1), transform 700ms cubic-bezier(.22,1,.36,1)";
+      root.style.transition = "opacity 1500ms cubic-bezier(.4,0,.2,1), filter 1500ms cubic-bezier(.4,0,.2,1), transform 1500ms cubic-bezier(.4,0,.2,1)";
       root.style.opacity = "0";
       root.style.filter = "blur(10px)";
       root.style.transform = "translateY(-14px) scale(1.02)";
@@ -53,7 +54,7 @@ function boot() {
         window.__introActive = false;
         window.dispatchEvent(new Event("intro:done"));
       },
-      root ? 720 : 0,
+      root ? 1520 : 0,
     );
   };
   let frame = 0;
@@ -82,13 +83,25 @@ function boot() {
   frame = requestAnimationFrame(poll);
   enterButton?.addEventListener("click", () => {
     if (!waitingForEnter) return;
+    enterButton.disabled = true;
     // Keep the player outside the fading loader node so playback survives its removal.
     const entryAudio = document.querySelector<HTMLAudioElement>("[data-intro-audio]");
     if (entryAudio) {
       entryAudio.currentTime = 0;
-      void entryAudio.play().catch(() => {});
+      void entryAudio.play().then(() => {
+        const syncRevealToBeat = () => {
+          if (ended) return;
+          if (entryAudio.currentTime >= BEAT_DROP_AT) {
+            reveal();
+            return;
+          }
+          requestAnimationFrame(syncRevealToBeat);
+        };
+        requestAnimationFrame(syncRevealToBeat);
+      }).catch(() => window.setTimeout(reveal, BEAT_DROP_AT * 1000));
+    } else {
+      window.setTimeout(reveal, BEAT_DROP_AT * 1000);
     }
-    reveal();
   });
   window.addEventListener("pagehide", () => cancelAnimationFrame(frame), { once: true });
   if (!root) return;

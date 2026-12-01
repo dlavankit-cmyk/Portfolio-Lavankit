@@ -36,7 +36,7 @@
     <link rel="icon" href="/favicon.png">
     <meta property="og:title" content="Figma Make App">
     <meta property="og:description" content="A clinical trial dashboard helps nurses track unfinished work, review lab data, and flag out-of-range values to reduce data entry time and errors.">
-    <script type="module" crossorigin src="/assets/index-B7YuVn5W.js"></script>
+    <script type="module" crossorigin src="/assets/index-DK_9lr5w.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-DBSRX5W9.css">
   </head>
   <body>
@@ -120,8 +120,8 @@
       It only shows when a visit starts on the homepage, and never with reduced motion.
     -->
     <style>
-      #intro {
-        position: fixed; inset: 0; z-index: 100; transition: opacity 700ms ease-out;
+      #intro { 
+        position: fixed; inset: 0; z-index: 100; transition: opacity 1500ms cubic-bezier(.4,0,.2,1), filter 1500ms cubic-bezier(.4,0,.2,1), transform 1500ms cubic-bezier(.4,0,.2,1);
         /* The loader always uses the opposite surface from the site theme. */
         background: #111111; color: #f4f4f2;
         /* Stage: never fills the screen. Width = min(70vw, 42vh, 460px), at least 240px; aspect 1.1. */
@@ -172,6 +172,21 @@
       #intro .intro-enter:hover { background:#e5e5e1; opacity:1; transform:translate(-50%, 0) scale(1.045); }
       html.dark #intro .intro-enter { color:#fff; background:#171717; border-color:#171717; }
       html.dark #intro .intro-enter:hover { background:#292929; }
+      #intro .intro-peek-clip {
+        position:absolute; left:50%; bottom:calc(100% - 1px); z-index:0;
+        width:38px; height:13px; overflow:hidden; pointer-events:none;
+        transform:translateX(-50%);
+      }
+      #intro .intro-peek-eyes {
+        display:flex; justify-content:center; gap:5px; width:100%; height:13px;
+        transform:translateY(100%); transition:transform 320ms cubic-bezier(.22,1,.36,1);
+      }
+      #intro .intro-eye { position:relative; display:block; width:10px; height:12px; border-radius:50%; background:#f4f4f2; }
+      #intro .intro-eye::after { content:""; position:absolute; left:3px; top:4px; width:4px; height:5px; border-radius:50%; background:#171717; }
+      #intro .intro-enter:hover .intro-peek-eyes,
+      #intro .intro-enter:focus-visible .intro-peek-eyes { transform:translateY(0); }
+      html.dark #intro .intro-eye { background:#171717; }
+      html.dark #intro .intro-eye::after { background:#f4f4f2; }
       #intro .intro-enter:focus-visible { outline:2px solid currentColor; outline-offset:4px; }
       /* Loading line across the very top: left edge = 0%, right edge = 100%. */
       #intro .intro-track {
@@ -186,7 +201,10 @@
       <div class="intro-shadow" data-intro-shadow></div>
       <div class="intro-stage" data-intro-stage></div>
       <p class="intro-greeting" data-intro-greeting></p>
-      <button class="intro-enter" type="button" data-intro-enter>Explore my work</button>
+      <button class="intro-enter" type="button" data-intro-enter>
+        <span class="intro-peek-clip" aria-hidden="true"><span class="intro-peek-eyes"><i class="intro-eye"></i><i class="intro-eye"></i></span></span>
+        Explore my work
+      </button>
       <div class="intro-track" role="progressbar" aria-label="Loading"><div class="intro-fill" data-intro-bar></div></div>
     </div>
     <audio data-intro-audio src="/audio/enter-website.mp3" preload="auto"></audio>
@@ -196,9 +214,9 @@
         var greeting = document.querySelector('[data-intro-greeting]')
         var hour = new Date().getHours()
         if (greeting) greeting.textContent =
-          hour < 12 ? 'Good morning there!' :
-          hour < 17 ? 'Good afternoon there!' :
-          'Good evening there!'
+          hour < 12 ? 'Hi there, good morning!!' :
+          hour < 17 ? 'Hi there, good afternoon!!' :
+          'Hi there, good evening!!'
         var onCaseStudy = location.hash.indexOf('#/work/') === 0
         var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches
         if (onCaseStudy || reduce || location.pathname.replace(/\/$/, '') === '/mascot-lab' || location.hash === '#/mascot-lab') {

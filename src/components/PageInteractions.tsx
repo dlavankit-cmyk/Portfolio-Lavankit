@@ -4,11 +4,11 @@ import { useLayoutEffect, useRef, type ReactNode } from "react";
 export const FADE_START_LINE = 0.08; // 8% of viewport height
 export const FADE_DISTANCE = 200; // px
 export const LOAD_BLUR = 24; // px
-export const LOAD_DURATION = 1.4; // seconds
+export const LOAD_DURATION = 1.9; // seconds; let the homepage settle after the audio beat drop
 export const STAGGER = 0.13; // seconds
 
-const LOAD_DELAY = 140; // ms, within the requested 100–200ms
-const LOAD_MAX_STAGGER = 440; // 140ms delay + 440ms stagger + 1.4s = 1.98s
+const LOAD_DELAY = 0; // Begin the first section on the loader's beat-drop reveal.
+const LOAD_MAX_STAGGER = 400;
 
 /**
  * Site-wide interaction wrapper. It manages every outermost `[data-fade]`
@@ -65,7 +65,7 @@ export function PageInteractions({
             {
               duration: reduced ? 220 : LOAD_DURATION * 1000,
               delay: LOAD_DELAY + (reduced ? 0 : stagger),
-              easing: reduced ? "ease-out" : "cubic-bezier(0.16, 1, 0.3, 1)",
+              easing: reduced ? "ease-out" : "cubic-bezier(.4, 0, .2, 1)",
               fill: "backwards",
             },
           );
@@ -90,7 +90,7 @@ export function PageInteractions({
             {
               duration: reduced ? 220 : LOAD_DURATION * 1000,
               delay: LOAD_DELAY,
-              easing: reduced ? "ease-out" : "cubic-bezier(0.16, 1, 0.3, 1)",
+              easing: reduced ? "ease-out" : "cubic-bezier(.4, 0, .2, 1)",
               fill: "backwards",
             },
           ),
