@@ -20,22 +20,20 @@ export default function App() {
     setProjectsRevealed(true);
     setFirstHomeScroll(true);
   }, []);
-  // The black WebGL intro (index.html + src/intro/boot.ts) plays when a visit
-  // starts on the homepage; Home mounts when it begins to fade away.
+  // Home mounts only when the transition overlay is gone, so its opening
+  // animation is present before any hero content can be painted.
   const [homeReady, setHomeReady] = useState(() => !window.__introActive);
   const [introTransitionComplete, setIntroTransitionComplete] = useState(() => !window.__introActive);
   const showHome = route === "home" && homeReady;
 
   useEffect(() => {
-    const reveal = () => setHomeReady(true);
-    const complete = () => setIntroTransitionComplete(true);
-    window.addEventListener("intro:reveal", reveal);
-    window.addEventListener("intro:done", complete);
-    window.__appReady = true;
-    return () => {
-      window.removeEventListener("intro:reveal", reveal);
-      window.removeEventListener("intro:done", complete);
+    const reveal = () => {
+      setHomeReady(true);
+      setIntroTransitionComplete(true);
     };
+    window.addEventListener("intro:reveal", reveal);
+    window.__appReady = true;
+    return () => window.removeEventListener("intro:reveal", reveal);
   }, []);
 
   const visited = useRef(new Set<Route>());
@@ -46,7 +44,7 @@ export default function App() {
     if (route === "case-study" || route === "ae-sae-case-study" || (showHome && introTransitionComplete))
       visited.current.add(route);
     if (route !== "home") setProjectsRevealed(true);
-  }, [route, showHome]);
+  }, [route, showHome, introTransitionComplete]);
   useEffect(() => initSmoothScroll(), []);
   useEffect(() => {
     const onPointerOver = (event: PointerEvent) => {

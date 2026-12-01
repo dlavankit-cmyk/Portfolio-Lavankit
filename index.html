@@ -135,8 +135,9 @@
         -webkit-mask:no-repeat 0 0 / 100% 100%;
         mask:no-repeat 0 0 / 100% 100%;
       }
+      html.dark #intro-wipe-band .tb-light { background-color:#171717; }
       #intro-wipe.is-active #intro-wipe-base { animation:intro-backdrop-in 360ms cubic-bezier(.22,1,.36,1) forwards; }
-      #intro-wipe.is-active #intro-wipe-band { animation:intro-gradient-sweep 2000ms cubic-bezier(.4,0,.2,1) forwards; }
+      #intro-wipe.is-active #intro-wipe-band { animation:intro-gradient-sweep 3519ms cubic-bezier(.4,0,.2,1) forwards; }
       @keyframes intro-backdrop-in { from { opacity:0; } to { opacity:1; } }
       @keyframes intro-gradient-sweep { from { transform:translate3d(0,0,0); } to { transform:translate3d(0,-160vh,0); } }
       @media (prefers-reduced-motion:reduce) {

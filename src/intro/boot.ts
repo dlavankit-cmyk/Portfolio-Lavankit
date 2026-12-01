@@ -104,16 +104,14 @@ function boot() {
     root.style.pointerEvents = "none";
     introWipe?.classList.add("is-active");
 
-    // Mount Home behind the last part of the wipe, then begin its reveal as
-    // the wipe clears. Wipe + reveal stay aligned to the audio's 1.95s beat.
-    transitionTimers.push(window.setTimeout(() => {
-      window.dispatchEvent(new Event("intro:reveal"));
-    }, Math.max(0, INTRO_WIPE_MS - 80)));
+    // Keep Home unmounted until the wipe is gone. It then mounts with its
+    // entrance animation already enabled, preventing a one-frame content flash.
     transitionTimers.push(window.setTimeout(() => {
       unmount?.();
       root.remove();
       introWipe?.remove();
       window.__introActive = false;
+      window.dispatchEvent(new Event("intro:reveal"));
       window.dispatchEvent(new Event("intro:done"));
     }, INTRO_WIPE_MS));
   };

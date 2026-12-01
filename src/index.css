@@ -485,7 +485,7 @@ html.has-custom-cursor * {
 }
 .home-intro-crossfade {
   transform-origin:50% 100%;
-  animation:home-intro-crossfade 1190ms cubic-bezier(.4,0,.2,1) both;
+  animation:home-intro-crossfade 1000ms cubic-bezier(.4,0,.2,1) both;
 }
 @media(prefers-reduced-motion:reduce) { .home-surround { transition:none; } }
 @media(prefers-reduced-motion:reduce) { .home-intro-crossfade { animation:none; } }
