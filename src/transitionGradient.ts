@@ -45,3 +45,26 @@ export function getTransitionBandImages() {
     glow: buildImage((u) => 0.62 * Math.pow(Math.sin(Math.PI * clamp(u)), 1.2), [52, 80, 43]),
   });
 }
+
+let introMask: string | undefined;
+/** Opaque above the bowl, transparent below: reveals the live page underneath. */
+export function getIntroTransitionMask() {
+  if (introMask !== undefined) return introMask;
+  const canvas = document.createElement("canvas");
+  canvas.width = IMAGE_WIDTH;
+  canvas.height = IMAGE_HEIGHT * 4;
+  const context = canvas.getContext("2d");
+  if (!context) return (introMask = "");
+  const image = context.createImageData(canvas.width, canvas.height);
+  for (let y = 0; y < canvas.height; y++) {
+    for (let x = 0; x < canvas.width; x++) {
+      const xn = (2 * x) / (IMAGE_WIDTH - 1) - 1;
+      const edge = EDGE_START - EDGE_CURVE * xn * xn;
+      const t = (y - IMAGE_HEIGHT * 2) / (IMAGE_HEIGHT - 1);
+      image.data[(y * canvas.width + x) * 4 + 3] =
+        Math.round(255 * (1 - smoothStep((t - edge) / BAND_DEPTH)));
+    }
+  }
+  context.putImageData(image, 0, 0);
+  return (introMask = canvas.toDataURL("image/png"));
+}

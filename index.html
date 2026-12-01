@@ -121,29 +121,39 @@
         --fw: max(240px, min(70vw, 42vh, 460px));
         --fh: calc(var(--fw) / 1.1);
       }
-      #intro[data-transitioning="true"] { opacity:0; filter:blur(10px); transform:translateY(-10px); }
       html.dark #intro { background: #ffffff; color: #111111; }
+      #intro[data-transitioning="true"] {
+        /* Keep the loader surface intact above the rising feather. */
+        -webkit-mask-image: var(--intro-mask);
+        mask-image: var(--intro-mask);
+        -webkit-mask-size: 100% 360vh;
+        mask-size: 100% 360vh;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        animation: intro-surface-sweep 3519ms cubic-bezier(.4,0,.2,1) forwards;
+        will-change: mask-position;
+      }
+      #intro[data-transitioning="true"] .intro-stage,
+      #intro[data-transitioning="true"] .intro-shadow,
+      #intro[data-transitioning="true"] .intro-greeting.is-visible,
+      #intro[data-transitioning="true"] .intro-cta,
+      #intro[data-transitioning="true"] .intro-track {
+        opacity: 0;
+        transition: opacity 1500ms cubic-bezier(.4,0,.2,1);
+      }
       #intro-wipe { position:fixed; inset:0; z-index:101; overflow:hidden; pointer-events:none; visibility:hidden; }
       #intro-wipe.is-active { visibility:visible; }
-      #intro-wipe-base { position:absolute; inset:0; background:var(--page,#ffffff); opacity:0; }
-      #intro-wipe-band { position:absolute; top:55vh; left:0; width:100%; height:90vh; }
-      #intro-wipe-band .tb-glow,
-      #intro-wipe-band .tb-light { position:absolute; inset:0; }
-      #intro-wipe-band .tb-glow { background:no-repeat 0 0 / 100% 100%; }
-      #intro-wipe-band .tb-light {
-        background-color:var(--ink,#000000);
-        -webkit-mask:no-repeat 0 0 / 100% 100%;
-        mask:no-repeat 0 0 / 100% 100%;
-      }
-      html.dark #intro-wipe-band .tb-light { background-color:#171717; }
-      #intro-wipe.is-active #intro-wipe-base { animation:intro-backdrop-in 360ms cubic-bezier(.22,1,.36,1) forwards; }
+      #intro-wipe-band { position:absolute; top:100vh; left:0; width:100%; height:90vh; }
+      #intro-wipe-band .tb-glow { position:absolute; inset:0; background:no-repeat 0 0 / 100% 100%; }
       #intro-wipe.is-active #intro-wipe-band { animation:intro-gradient-sweep 3519ms cubic-bezier(.4,0,.2,1) forwards; }
-      @keyframes intro-backdrop-in { from { opacity:0; } to { opacity:1; } }
-      @keyframes intro-gradient-sweep { from { transform:translate3d(0,0,0); } to { transform:translate3d(0,-160vh,0); } }
+      @keyframes intro-surface-sweep {
+        from { -webkit-mask-position:0 -80vh; mask-position:0 -80vh; }
+        to { -webkit-mask-position:0 -270vh; mask-position:0 -270vh; }
+      }
+      @keyframes intro-gradient-sweep { from { transform:translate3d(0,0,0); } to { transform:translate3d(0,-190vh,0); } }
       @media (prefers-reduced-motion:reduce) {
-        #intro[data-transitioning="true"] { transition-duration:180ms; }
-        #intro-wipe.is-active #intro-wipe-base { animation-duration:180ms; }
-        #intro-wipe.is-active #intro-wipe-band { animation-duration:220ms; }
+        #intro[data-transitioning="true"] { animation:none; -webkit-mask-image:none; mask-image:none; opacity:0; transition:opacity 220ms ease; }
+        #intro-wipe.is-active { visibility:hidden; }
       }
       /* Invisible frame for the particle scene; no box, no fade. Particles sit on the page background. */
       #intro .intro-glyph { position: absolute; inset: 0; z-index: 0; opacity: .38; }
@@ -216,7 +226,7 @@
       html.dark #intro .intro-track { background: rgba(17, 17, 17, 0.12); }
       #intro .intro-fill { width: 100%; height: 100%; background: currentColor; transform: scaleX(0); transform-origin: left; }
     </style>
-      <div id="intro-wipe" aria-hidden="true"><div id="intro-wipe-base"></div><div id="intro-wipe-band"><div class="tb-glow"></div><div class="tb-light"></div></div></div>
+      <div id="intro-wipe" aria-hidden="true"><div id="intro-wipe-band"><div class="tb-glow"></div></div></div>
       <div id="intro" aria-hidden="true">
       <div class="intro-glyph" data-intro-glyph></div>
       <div class="intro-shadow" data-intro-shadow></div>

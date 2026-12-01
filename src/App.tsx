@@ -20,16 +20,13 @@ export default function App() {
     setProjectsRevealed(true);
     setFirstHomeScroll(true);
   }, []);
-  // Home mounts only when the transition overlay is gone, so its opening
-  // animation is present before any hero content can be painted.
+  // Mount Home behind the loader as soon as its rising gradient starts.
   const [homeReady, setHomeReady] = useState(() => !window.__introActive);
-  const [introTransitionComplete, setIntroTransitionComplete] = useState(() => !window.__introActive);
   const showHome = route === "home" && homeReady;
 
   useEffect(() => {
     const reveal = () => {
       setHomeReady(true);
-      setIntroTransitionComplete(true);
     };
     window.addEventListener("intro:reveal", reveal);
     window.__appReady = true;
@@ -39,12 +36,12 @@ export default function App() {
   const visited = useRef(new Set<Route>());
   // Case studies animate on every open; returning Home starts at the top
   // without replaying its first-visit reveal.
-  const animateEntrance = route !== "home" || (introTransitionComplete && !visited.current.has(route));
+  const animateEntrance = route !== "home" || !visited.current.has(route);
   useLayoutEffect(() => {
-    if (route === "case-study" || route === "ae-sae-case-study" || (showHome && introTransitionComplete))
+    if (route === "case-study" || route === "ae-sae-case-study" || showHome)
       visited.current.add(route);
     if (route !== "home") setProjectsRevealed(true);
-  }, [route, showHome, introTransitionComplete]);
+  }, [route, showHome]);
   useEffect(() => initSmoothScroll(), []);
   useEffect(() => {
     const onPointerOver = (event: PointerEvent) => {
@@ -93,9 +90,7 @@ export default function App() {
     );
   return (
     <>
-      {/* Home is absent while the Saturn intro runs. Include readiness in the
-          key so the wrapper mounts again after Home exists and can register
-          every opening/scroll section. */}
+      {/* Register Home entrance effects while the loader still covers it. */}
       <PageInteractions
         key={`${route}-${showHome ? "ready" : "waiting"}`}
         playOpening={animateEntrance}

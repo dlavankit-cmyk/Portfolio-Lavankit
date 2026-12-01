@@ -1,7 +1,7 @@
 /** Existing intro shell and dither scene; mascot orchestration adds no loader UI. */
 import { FaceController, type RenderInput } from "../bot/face/controller";
 import { INTRO_WIPE_MS } from "./timing";
-import { getTransitionBandImages } from "../transitionGradient";
+import { getIntroTransitionMask, getTransitionBandImages } from "../transitionGradient";
 
 declare global {
   interface Window {
@@ -27,10 +27,9 @@ function boot() {
     mascotCanvas = root?.querySelector<HTMLCanvasElement>("[data-intro-mascot]"),
     introWipe = root && document.getElementById("intro-wipe");
   if (introWipe) {
-    const light = introWipe.querySelector<HTMLElement>(".tb-light");
     const glow = introWipe.querySelector<HTMLElement>(".tb-glow");
     const images = getTransitionBandImages();
-    if (light) light.style.webkitMaskImage = light.style.maskImage = "url(" + images.light + ")";
+    root?.style.setProperty("--intro-mask", "url(" + getIntroTransitionMask() + ")");
     if (glow) glow.style.backgroundImage = "url(" + images.glow + ")";
   }
   let sceneReady = !root,
@@ -103,17 +102,19 @@ function boot() {
     root.dataset.transitioning = "true";
     root.style.pointerEvents = "none";
     introWipe?.classList.add("is-active");
+    // Start Home now, behind the still-visible loader. Its entrance has time
+    // to settle before the rising feather uncovers the hero.
+    window.dispatchEvent(new Event("intro:reveal"));
 
-    // Keep Home unmounted until the wipe is gone. It then mounts with its
-    // entrance animation already enabled, preventing a one-frame content flash.
+    // Only remove the intro after the entire feather has passed the top.
+    const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 220 : INTRO_WIPE_MS;
     transitionTimers.push(window.setTimeout(() => {
       unmount?.();
       root.remove();
       introWipe?.remove();
       window.__introActive = false;
-      window.dispatchEvent(new Event("intro:reveal"));
       window.dispatchEvent(new Event("intro:done"));
-    }, INTRO_WIPE_MS));
+    }, duration));
   };
   let frame = 0;
   const poll = () => {
@@ -148,8 +149,7 @@ function boot() {
       entryAudio.currentTime = 0;
       void entryAudio.play().catch(() => {});
     }
-    // Fade the loader and uncover the homepage together, timed to the track's
-    // approximately 1.95-second rise into its beat drop.
+    // Keep the scene alive while the gradient uncovers Home from bottom to top.
     reveal();
   });
   window.addEventListener("pagehide", () => {
