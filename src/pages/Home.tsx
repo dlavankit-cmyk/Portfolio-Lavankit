@@ -217,10 +217,12 @@ export default function Home({
     const onScroll = () => {
       if (Math.abs(window.scrollY - initialY) > 2) reveal();
     };
-    const hintTimer = window.setTimeout(() => setShowScrollHint(true), 2000);
+    const showHint = () => setShowScrollHint(true);
+    if (document.querySelector<HTMLElement>("[data-hero-entrance]")?.dataset.entranceComplete === "true") showHint();
+    window.addEventListener("home:entrance-complete", showHint);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
-      window.clearTimeout(hintTimer);
+      window.removeEventListener("home:entrance-complete", showHint);
       window.removeEventListener("scroll", onScroll);
     };
   }, [projectsRevealed, onRevealProjects]);

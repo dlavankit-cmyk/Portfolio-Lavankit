@@ -45,7 +45,8 @@ export function PageInteractions({
     const reduced = prefersReducedMotion || !blurOpening;
     const hero = root.querySelector<HTMLElement>("[data-hero-entrance]");
     const header = root.querySelector<HTMLElement>("[data-floating-header]");
-    let startAfterWipe: (() => void) | undefined;
+    let startEntrance: (() => void) | undefined;
+    let disposed = false;
     const animations: Animation[] = [];
     if (playOpening && !hero) {
       // Animating a 24px filter on every below-the-fold section creates many
@@ -133,12 +134,24 @@ export function PageInteractions({
         sequence.push(animation);
       }
       animations.push(...sequence);
-      if (hero && window.__introActive) {
-        // Home is ready behind the wipe, but its entrance starts only once
-        // the loader is gone. Both animations share the same start time.
-        sequence.forEach(animation => animation.pause());
-        startAfterWipe = () => sequence.forEach(animation => animation.play());
-        window.addEventListener("intro:done", startAfterWipe, { once: true });
+      if (hero) {
+        const lastAnimation = sequence[sequence.length - 1];
+        lastAnimation?.finished.then(() => {
+          if (disposed) return;
+          hero.dataset.entranceComplete = "true";
+          window.dispatchEvent(new Event("home:entrance-complete"));
+        }, () => {});
+        if (window.__introActive && document.getElementById("intro")?.dataset.entranceStarted !== "true") {
+          sequence.forEach(animation => animation.pause());
+          let started = false;
+          startEntrance = () => {
+            if (started) return;
+            started = true;
+            sequence.forEach(animation => animation.play());
+          };
+          window.addEventListener("intro:entrance", startEntrance, { once: true });
+          window.addEventListener("intro:done", startEntrance, { once: true });
+        }
       }
     }
 
@@ -172,9 +185,14 @@ export function PageInteractions({
     const resizeObserver = new ResizeObserver(schedule);
     if (scrollFade) root.querySelectorAll("main").forEach((main) => resizeObserver.observe(main));
     return () => {
+      disposed = true;
       cancelAnimationFrame(frame);
       animations.forEach((animation) => animation.cancel());
-      if (startAfterWipe) window.removeEventListener("intro:done", startAfterWipe);
+      if (startEntrance) {
+        window.removeEventListener("intro:entrance", startEntrance);
+        window.removeEventListener("intro:done", startEntrance);
+      }
+      if (hero) delete hero.dataset.entranceComplete;
       if (header) header.inert = false;
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);

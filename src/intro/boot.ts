@@ -1,6 +1,6 @@
 /** Existing intro shell and dither scene; mascot orchestration adds no loader UI. */
 import { FaceController, type RenderInput } from "../bot/face/controller";
-import { INTRO_WIPE_MS } from "./timing";
+import { INTRO_ENTRANCE_LEAD_MS, INTRO_WIPE_MS } from "./timing";
 import { getIntroTransitionMask, getTransitionBandImages } from "../transitionGradient";
 
 declare global {
@@ -108,6 +108,10 @@ function boot() {
 
     // Only remove the intro after the entire feather has passed the top.
     const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 220 : INTRO_WIPE_MS;
+    transitionTimers.push(window.setTimeout(() => {
+      root.dataset.entranceStarted = "true";
+      window.dispatchEvent(new Event("intro:entrance"));
+    }, Math.max(0, duration - INTRO_ENTRANCE_LEAD_MS)));
     transitionTimers.push(window.setTimeout(() => {
       unmount?.();
       root.remove();
