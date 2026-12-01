@@ -81,7 +81,7 @@ export const ghostConfig = {
     shiverDuration: 35,
     safeMargin: 4,
     desktopBottom: 24,
-    mobileBottom: 96,
+    mobileBottom: 24,
     mobileBreakpoint: 640,
     cornerInset: 16,
     minSize: 50,

@@ -40,9 +40,15 @@ export function initSmoothScroll() {
   };
   const sync = () => {
     stop();
-    // Touch momentum belongs to the browser, including Safari's toolbar changes.
-    if (reduced.matches || touch.matches) return;
-    lenis = new Lenis({ lerp: SCROLL_LERP, wheelMultiplier: SCROLL_WHEEL_MULTIPLIER, smoothWheel: true });
+    if (reduced.matches) return;
+    lenis = new Lenis({
+      lerp: SCROLL_LERP,
+      wheelMultiplier: SCROLL_WHEEL_MULTIPLIER,
+      smoothWheel: true,
+      syncTouch: touch.matches,
+      syncTouchLerp: SCROLL_LERP,
+      touchInertiaExponent: 1.7,
+    });
     lenis.on("scroll", ({ scroll }: Lenis) => scrollSubscribers.forEach(callback => callback(scroll)));
     const tick = (time: number) => {
       lenis?.raf(time);

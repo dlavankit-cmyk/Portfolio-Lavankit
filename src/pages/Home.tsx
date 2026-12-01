@@ -171,7 +171,7 @@ function ProjectCard({ title, description, href, id, planet, tags }: Project) {
       <div className={`relative z-10 mt-auto flex flex-wrap gap-2 pt-5 pr-24 ${title === "Memory Palace" ? "memory-tags" : ""}`}>
         {tags.map((tag) => <span key={tag} className="rounded-full border border-line px-2.5 py-1 text-[12px] leading-none text-label">{tag}</span>)}
       </div>
-      <div className={`project-card-planet pointer-events-none absolute top-[48px] right-[-116px] h-[309px] w-[340px] max-sm:right-[-85px] max-sm:h-[227px] max-sm:w-[250px] ${menuVisible ? "project-card-planet-hidden" : ""}`}>
+      <div className={`project-card-planet pointer-events-none absolute bottom-[-113px] right-[-116px] h-[309px] w-[340px] max-sm:bottom-[-83px] max-sm:right-[-85px] max-sm:h-[227px] max-sm:w-[250px] ${menuVisible ? "project-card-planet-hidden" : ""}`}>
         <PlanetCanvas planet={planet} fast={hover} />
       </div>
       {title === "Memory Palace" && <img className="memory-hover-arch pointer-events-none absolute right-0 bottom-0" src={`${import.meta.env.BASE_URL}assets/memory-palace/arch.png`} alt="" aria-hidden="true" />}

@@ -73,6 +73,7 @@ test("live controller preserves picker slots, drag, sleep, flights, games, route
   };
   try {
     assert.equal(frames.size, 1);
+    assert.equal(r.floor, 844 - r.size - C.physics.desktopBottom, "mobile uses desktop bottom spacing");
     advance(32);
     const before = r.x;
     advance(1000);
@@ -141,6 +142,11 @@ test("live controller preserves picker slots, drag, sleep, flights, games, route
     assert.equal(r.games.active, null);
     assert.equal(w.document.querySelector("main")!.textContent, "Portfolio stays here");
     assert.ok(updates > 0);
+    Object.defineProperty(w, "visualViewport", { configurable:true, value:{
+      height:700, offsetTop:0, scale:1, addEventListener(){}, removeEventListener(){},
+    } });
+    r.resize();
+    assert.equal(r.floor, 700 - r.size - C.physics.desktopBottom, "ghost follows the visible mobile viewport");
     r.destroy();
     assert.equal(frames.size, 0);
   } finally {

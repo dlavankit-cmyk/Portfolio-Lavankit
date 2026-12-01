@@ -167,7 +167,13 @@ export class GhostRuntime {
     this.cleanup.push(() => observer.disconnect());
     const resize = () => this.resize();
     window.addEventListener("resize", resize);
-    this.cleanup.push(() => window.removeEventListener("resize", resize));
+    window.visualViewport?.addEventListener("resize", resize);
+    window.visualViewport?.addEventListener("scroll", resize);
+    this.cleanup.push(() => {
+      window.removeEventListener("resize", resize);
+      window.visualViewport?.removeEventListener("resize", resize);
+      window.visualViewport?.removeEventListener("scroll", resize);
+    });
     const visible = () => {
       const time = performance.now();
       if (document.hidden) {
@@ -289,7 +295,8 @@ export class GhostRuntime {
   }
   resize() {
     this.width = innerWidth;
-    this.height = innerHeight;
+    const viewport = window.visualViewport;
+    this.height = viewport && viewport.scale === 1 ? viewport.height + viewport.offsetTop : innerHeight;
     this.size = clamp(this.width * C.physics.sizeRatio, C.physics.minSize, C.physics.maxSize);
     const probe = document.createElement("div");
     probe.style.cssText =

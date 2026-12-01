@@ -116,7 +116,7 @@ export default function PortfolioBot({
       };
       const text = intro?.getBoundingClientRect();
       const overlapsText = !!text && target.right > text.left && target.left < text.right && target.bottom > text.top - 12 && target.top < text.bottom + 12;
-      const center = innerHeight >= 840 && !overlapsText;
+      const center = innerWidth >= 768 && innerHeight >= 840 && !overlapsText;
       ghost.setLandingCenter(center);
     };
     positionForLanding();

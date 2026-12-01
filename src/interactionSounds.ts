@@ -11,7 +11,7 @@ function getAudioContext() {
     (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!AudioContextConstructor) return null;
   audioContext ??= new AudioContextConstructor();
-  if (audioContext.state === "suspended") void audioContext.resume().catch(() => {});
+  if (audioContext.state !== "running" && audioContext.state !== "closed") void audioContext.resume().catch(() => {});
   return audioContext;
 }
 
@@ -121,4 +121,14 @@ export function playIntroPiano() {
     });
   });
   window.setTimeout(() => master.disconnect(), 8200);
+}
+
+/** Called directly inside a tap/key gesture to unlock iOS Web Audio. */
+export function prepareInteractionAudio() {
+  const context = getAudioContext();
+  if (!context) return;
+  const source = context.createBufferSource();
+  source.buffer = context.createBuffer(1, 1, context.sampleRate);
+  source.connect(context.destination);
+  source.start();
 }

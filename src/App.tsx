@@ -9,6 +9,7 @@ import { useRoute, type Route } from "./router";
 import { initSmoothScroll } from "./smoothScroll";
 import { playInteractionSound } from "./interactionSounds";
 import "./case-study-type.css";
+import { installAudioUnlock } from "./audioUnlock";
 import { trackPageView } from "./analytics";
 import { INTRO_REVEAL_SECONDS } from "./intro/timing";
 
@@ -48,6 +49,7 @@ export default function App() {
     if (route !== "home") setProjectsRevealed(true);
   }, [route, showHome]);
   useEffect(() => initSmoothScroll(), []);
+  useEffect(() => installAudioUnlock(), []);
   useEffect(() => {
     const onPointerOver = (event: PointerEvent) => {
       if (event.pointerType !== "mouse" || !(event.target instanceof Element)) return;
