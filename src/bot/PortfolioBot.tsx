@@ -45,7 +45,7 @@ export default function PortfolioBot({
   const runtime = useRef<GhostRuntime | null>(null);
   const liveCanvas = useRef<HTMLCanvasElement>(null);
   const grab = useRef({ x: 0, y: 0 });
-  const previousGate = useRef(firstScrollGate);
+  const firstTeleportPending = useRef(firstScrollGate);
   const teleportTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const [teleport, setTeleport] = useState<"collapse" | "vanish" | "reappear" | "expand" | null>(null);
   useEffect(() => {
@@ -101,7 +101,8 @@ export default function PortfolioBot({
     };
   }, [isHome, ready]);
   useEffect(() => {
-    if (!ready || !firstScrollGate || !runtime.current) return;
+    if (firstScrollGate) firstTeleportPending.current = true;
+    if (!ready || !isHome || !runtime.current || !firstTeleportPending.current) return;
     const positionForLanding = () => {
       const ghost = runtime.current;
       if (!ghost) return;
@@ -127,7 +128,7 @@ export default function PortfolioBot({
       window.removeEventListener("resize", positionForLanding);
       observer?.disconnect();
     };
-  }, [firstScrollGate, ready]);
+  }, [firstScrollGate, isHome, ready]);
   useEffect(() => {
     if (!ready || !runtime.current) return;
     const ghost = runtime.current;
@@ -135,16 +136,17 @@ export default function PortfolioBot({
     teleportTimers.current = [];
     if (firstScrollGate) {
       ghost.setLandingWait(true);
-      previousGate.current = true;
+      firstTeleportPending.current = true;
       return;
     }
     if (!isHome) {
       ghost.setLandingWait(false);
       setTeleport(null);
-      previousGate.current = false;
+      if (firstScrollTriggered) firstTeleportPending.current = false;
       return;
     }
-    if (previousGate.current && firstScrollTriggered && ghost.landingCenter) {
+    if (firstTeleportPending.current && firstScrollTriggered && ghost.landingCenter) {
+      firstTeleportPending.current = false;
       setTeleport("collapse");
       teleportTimers.current = [
         setTimeout(() => {
@@ -158,11 +160,13 @@ export default function PortfolioBot({
           ghost.sayFirstProject();
         }, 1300),
       ];
+    } else if (firstTeleportPending.current && firstScrollTriggered) {
+      firstTeleportPending.current = false;
+      ghost.setLandingWait(false);
+      ghost.sayFirstProject();
     } else {
       ghost.setLandingWait(false);
-      if (previousGate.current && firstScrollTriggered) ghost.sayFirstProject();
     }
-    previousGate.current = false;
   }, [ready, firstScrollGate, firstScrollTriggered, isHome]);
   useEffect(() => () => teleportTimers.current.forEach(clearTimeout), []);
   useEffect(() => {

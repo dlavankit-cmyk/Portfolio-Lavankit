@@ -431,8 +431,13 @@ export function BreadcrumbPill({
                   hide();
                   if (item.memory) {
                     event.preventDefault();
+                    try {
+                      sessionStorage.setItem("open-memory-palace", "1");
+                    } catch {
+                      /* session storage may be unavailable */
+                    }
                     window.location.hash = homeHref;
-                    window.setTimeout(() => document.getElementById("project-memory-palace")?.scrollIntoView({ behavior: "smooth", block: "center" }), 160);
+                    window.setTimeout(() => window.dispatchEvent(new Event("portfolio:open-memory-palace")), 120);
                   }
                 }}
               >

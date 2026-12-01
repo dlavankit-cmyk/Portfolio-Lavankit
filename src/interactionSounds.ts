@@ -91,3 +91,34 @@ export function playInteractionSound(kind: SoundKind) {
   );
   tone(context, ascending ? 185 : 370, now, 0.62, 0.045, ascending ? 370 : 185);
 }
+
+/** A short, original piano-like entrance cue with a long, soft release. */
+export function playIntroPiano() {
+  const context = getAudioContext();
+  if (!context) return;
+  const master = context.createGain();
+  master.gain.setValueAtTime(0.72, context.currentTime);
+  master.connect(context.destination);
+  const notes = [1174.66, 880, 698.46, 587.33, 523.25];
+  notes.forEach((frequency, index) => {
+    const startAt = context.currentTime + index * 0.38;
+    [
+      { ratio: 1, volume: 0.12 },
+      { ratio: 2, volume: 0.035 },
+      { ratio: 3, volume: 0.009 },
+    ].forEach(({ ratio, volume }) => {
+      const oscillator = context.createOscillator();
+      const envelope = context.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(frequency * ratio, startAt);
+      envelope.gain.setValueAtTime(0.0001, startAt);
+      envelope.gain.exponentialRampToValueAtTime(volume, startAt + 0.014);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, startAt + 6.2);
+      oscillator.connect(envelope);
+      envelope.connect(master);
+      oscillator.start(startAt);
+      oscillator.stop(startAt + 6.25);
+    });
+  });
+  window.setTimeout(() => master.disconnect(), 8200);
+}

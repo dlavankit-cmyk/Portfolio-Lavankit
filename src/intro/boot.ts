@@ -1,4 +1,6 @@
 /** Existing intro shell and dither scene; mascot orchestration adds no loader UI. */
+import { playIntroPiano } from "../interactionSounds";
+
 declare global {
   interface Window {
     __appReady?: boolean;
@@ -17,11 +19,13 @@ function boot() {
   const root = document.getElementById("intro"),
     host = root?.querySelector<HTMLElement>("[data-intro-stage]"),
     bar = root?.querySelector<HTMLElement>("[data-intro-bar]"),
-    greeting = root?.querySelector<HTMLElement>("[data-intro-greeting]");
+    greeting = root?.querySelector<HTMLElement>("[data-intro-greeting]"),
+    enterButton = root?.querySelector<HTMLButtonElement>("[data-intro-enter]");
   let sceneReady = !root,
     mediaReady = !window.__portfolioAssetsReady,
     unmount: (() => void) | undefined,
-    ended = false;
+    ended = false,
+    waitingForEnter = false;
   const minimumVisibleMs = root ? 5000 : 0;
   const introStartedAt = window.__introStartedAt ?? performance.now();
   window.__portfolioAssetsReady?.then(() => {
@@ -37,8 +41,11 @@ function boot() {
     setProgress(1);
     window.dispatchEvent(new Event("intro:reveal"));
     if (root) {
-      root.style.transition = "opacity 200ms ease-out";
+      root.setAttribute("aria-hidden", "true");
+      root.style.transition = "opacity 700ms cubic-bezier(.22,1,.36,1), filter 700ms cubic-bezier(.22,1,.36,1), transform 700ms cubic-bezier(.22,1,.36,1)";
       root.style.opacity = "0";
+      root.style.filter = "blur(10px)";
+      root.style.transform = "scale(1.02)";
       root.style.pointerEvents = "none";
     }
     window.setTimeout(
@@ -48,7 +55,7 @@ function boot() {
         window.__introActive = false;
         window.dispatchEvent(new Event("intro:done"));
       },
-      root ? 200 : 0,
+      root ? 720 : 0,
     );
   };
   let frame = 0;
@@ -64,12 +71,22 @@ function boot() {
               (sceneReady ? 0.05 : 0),
           ),
     );
-    if (complete && performance.now() - introStartedAt >= minimumVisibleMs) {
+    if (complete && performance.now() - introStartedAt >= minimumVisibleMs && !waitingForEnter) {
       window.dispatchEvent(new Event("loader:loadComplete"));
-      reveal();
+      if (root) {
+        waitingForEnter = true;
+        root.dataset.ready = "true";
+        root.setAttribute("aria-hidden", "false");
+        enterButton?.focus({ preventScroll: true });
+      } else reveal();
     } else frame = requestAnimationFrame(poll);
   };
   frame = requestAnimationFrame(poll);
+  enterButton?.addEventListener("click", () => {
+    if (!waitingForEnter) return;
+    playIntroPiano();
+    reveal();
+  });
   window.addEventListener("pagehide", () => cancelAnimationFrame(frame), { once: true });
   if (!root) return;
   window.addEventListener("keydown", (e) => {

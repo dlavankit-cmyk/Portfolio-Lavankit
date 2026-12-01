@@ -117,6 +117,26 @@ function ProjectCard({ title, description, href, id, planet, tags }: Project) {
   const menuCloseTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const className = "relative flex min-h-[244px] cursor-pointer flex-col overflow-hidden rounded-[20px] border border-card-border bg-card px-[19px] pt-[20px] pb-[18px]";
   const openCaseStudy = () => { if (title === "Memory Palace") setPalaceOpen(true); else if (href) window.location.hash = href; };
+  useEffect(() => {
+    if (title !== "Memory Palace") return;
+    const openPending = (event?: Event) => {
+      let pending = event?.type === "portfolio:open-memory-palace";
+      try {
+        const stored = sessionStorage.getItem("open-memory-palace") === "1";
+        pending = pending || stored;
+        if (stored) sessionStorage.removeItem("open-memory-palace");
+      } catch {
+        /* storage may be unavailable; the direct event still works */
+      }
+      if (!pending) return;
+      setHover(true);
+      setPalaceOpen(true);
+      requestAnimationFrame(() => document.getElementById(id ?? "project-memory-palace")?.scrollIntoView({ behavior: "smooth", block: "center" }));
+    };
+    openPending();
+    window.addEventListener("portfolio:open-memory-palace", openPending);
+    return () => window.removeEventListener("portfolio:open-memory-palace", openPending);
+  }, [id, title]);
   const activate = () => {
     clearTimeout(menuCloseTimer.current);
     setHover(true);

@@ -55,6 +55,7 @@ export default function App() {
         'button, a, summary, select, input[type="checkbox"], input[type="radio"], [role="button"], [role="link"]',
       );
       if (!target || target.matches(":disabled, [aria-disabled='true']")) return;
+      if (target.matches("[data-interaction-sound='intro']")) return;
       if (target.matches("[data-interaction-sound='theme']")) {
         playInteractionSound(
           target.getAttribute("data-next-theme") === "dark" ? "theme-dark" : "theme-light",
