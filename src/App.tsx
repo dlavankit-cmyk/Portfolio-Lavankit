@@ -7,6 +7,7 @@ import AeSaeCaseStudy from "./pages/AeSaeCaseStudy";
 import Home from "./pages/Home";
 import { useRoute, type Route } from "./router";
 import { initSmoothScroll } from "./smoothScroll";
+import { playInteractionSound } from "./interactionSounds";
 
 export default function App() {
   const route = useRoute();
@@ -40,6 +41,35 @@ export default function App() {
     if (route !== "home") setProjectsRevealed(true);
   }, [route, showHome]);
   useEffect(() => initSmoothScroll(), []);
+  useEffect(() => {
+    const onPointerOver = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse" || !(event.target instanceof Element)) return;
+      const card = event.target.closest<HTMLElement>('[data-project-reveal][id^="project-"]');
+      if (!card) return;
+      if (event.relatedTarget instanceof Node && card.contains(event.relatedTarget)) return;
+      playInteractionSound("hover");
+    };
+    const onClick = (event: MouseEvent) => {
+      if (!(event.target instanceof Element)) return;
+      const target = event.target.closest<HTMLElement>(
+        'button, a, summary, select, input[type="checkbox"], input[type="radio"], [role="button"], [role="link"]',
+      );
+      if (!target || target.matches(":disabled, [aria-disabled='true']")) return;
+      if (target.matches("[data-interaction-sound='theme']")) {
+        playInteractionSound(
+          target.getAttribute("data-next-theme") === "dark" ? "theme-dark" : "theme-light",
+        );
+        return;
+      }
+      playInteractionSound("click");
+    };
+    document.addEventListener("pointerover", onPointerOver, true);
+    document.addEventListener("click", onClick, true);
+    return () => {
+      document.removeEventListener("pointerover", onPointerOver, true);
+      document.removeEventListener("click", onClick, true);
+    };
+  }, []);
 
   const page =
     route === "ae-sae-case-study" ? (
