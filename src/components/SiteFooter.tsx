@@ -5,7 +5,7 @@ import "./site-footer.css";
 
 export function SiteFooter() {
   return (
-    <footer id="site-footer" data-hover-sound="off" className="site-footer home-surround" aria-label="Frequently asked questions and contact links">
+    <footer id="site-footer" className="site-footer home-surround" aria-label="Frequently asked questions and contact links">
       <PageBackground className="site-footer-background" opacity={0.85} />
       <div id="footer-inner">
         <div className="site-footer-inner">
@@ -28,15 +28,15 @@ export function SiteFooter() {
           <section className="footer-connect" aria-labelledby="footer-connect-title">
             <h2 id="footer-connect-title">Have a specific question? Connect with me.</h2>
             <nav className="footer-social-links" aria-label="Contact links">
-              <a href="mailto:dlavankit@gmail.com" aria-label="send me an email">
+              <a data-hover-sound="on" href="mailto:dlavankit@gmail.com" aria-label="send me an email">
                 <SocialIcon network="gmail" />
                 <span>Gmail</span>
               </a>
-              <a href="https://www.linkedin.com/in/lavankit-dariwal-3baa39242/" target="_blank" rel="noopener noreferrer" aria-label="connect with me on linkedin.">
+              <a data-hover-sound="on" href="https://www.linkedin.com/in/lavankit-dariwal-3baa39242/" target="_blank" rel="noopener noreferrer" aria-label="connect with me on linkedin.">
                 <SocialIcon network="linkedin" />
                 <span>LinkedIn</span>
               </a>
-              <a href="https://twitter.com/" target="_blank" rel="noopener noreferrer" aria-label="i haven't published.">
+              <a data-hover-sound="on" href="https://twitter.com/" target="_blank" rel="noopener noreferrer" aria-label="i haven't published.">
                 <SocialIcon network="x" />
                 <span>X</span>
               </a>
