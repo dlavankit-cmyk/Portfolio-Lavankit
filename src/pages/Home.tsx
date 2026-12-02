@@ -116,6 +116,15 @@ function ProjectCard({ title, description, href, id, planet, tags }: Project) {
   const [hover, setHover] = useState(false);
   const [menuVisible, setMenuVisible] = useState(false);
   const menuCloseTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const canHover = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const closePalace = () => {
+    setPalaceOpen(false);
+    if (!canHover()) {
+      clearTimeout(menuCloseTimer.current);
+      setHover(false);
+      setMenuVisible(false);
+    }
+  };
   const className = "relative flex min-h-[244px] cursor-pointer flex-col overflow-hidden rounded-[20px] border border-card-border bg-card px-[19px] pt-[20px] pb-[18px]";
   const openCaseStudy = () => { if (title === "Memory Palace") setPalaceOpen(true); else if (href) window.location.hash = href; };
   useEffect(() => {
@@ -130,7 +139,7 @@ function ProjectCard({ title, description, href, id, planet, tags }: Project) {
         /* storage may be unavailable; the direct event still works */
       }
       if (!pending) return;
-      setHover(true);
+      if (canHover()) setHover(true);
       setPalaceOpen(true);
       requestAnimationFrame(() => document.getElementById(id ?? "project-memory-palace")?.scrollIntoView({ behavior: "smooth", block: "center" }));
     };
@@ -139,6 +148,8 @@ function ProjectCard({ title, description, href, id, planet, tags }: Project) {
     return () => window.removeEventListener("portfolio:open-memory-palace", openPending);
   }, [id, title]);
   const activate = () => {
+    // Touch taps and dialog focus restoration must not emulate a sticky hover.
+    if (title === "Memory Palace" && !canHover()) return;
     clearTimeout(menuCloseTimer.current);
     setHover(true);
     setMenuVisible(true);
@@ -175,7 +186,7 @@ function ProjectCard({ title, description, href, id, planet, tags }: Project) {
         <PlanetCanvas planet={planet} fast={hover} />
       </div>
       {title === "Memory Palace" && <img className="memory-hover-arch pointer-events-none absolute right-0 bottom-0" src={`${import.meta.env.BASE_URL}assets/memory-palace/arch.png`} alt="" aria-hidden="true" />}
-      {title === "Memory Palace" && <MemoryPalace open={palaceOpen} onClose={() => setPalaceOpen(false)} />}
+      {title === "Memory Palace" && <MemoryPalace open={palaceOpen} onClose={closePalace} />}
       {screenVideos && <ProjectScreens open={screensOpen} onClose={() => setScreensOpen(false)} videos={screenVideos} />}
       {menuVisible && <div className={`project-focus-menu absolute top-[19px] right-[19px] z-30 flex max-w-[62%] flex-col items-end gap-2 ${hover ? "" : "is-closing"}`} onClick={(event) => event.stopPropagation()}>
         {title === "Memory Palace" ? <div className="flex flex-col items-end gap-2"><button type="button" className="project-action-chip" onClick={() => setPalaceOpen(true)}>Click to view concept</button><p className="text-[12px] italic">App will launch soon</p></div> : <>
