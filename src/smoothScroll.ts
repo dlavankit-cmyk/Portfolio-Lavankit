@@ -102,6 +102,11 @@ export function jumpToTop() {
   jumpToPosition(0);
 }
 
+/** Cancel page momentum when a separate drag gesture starts. */
+export function stopScrollMomentum() {
+  lenis?.scrollTo(window.scrollY, { immediate: true, force: true });
+}
+
 /** Freezes the current scroll position immediately (used by project focus mode). */
 export function lockSmoothScroll() {
   if (!lenis) return;

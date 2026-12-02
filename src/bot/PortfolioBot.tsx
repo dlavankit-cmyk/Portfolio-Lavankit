@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { stopScrollMomentum } from "../smoothScroll";
 import { SafeBotAvatar as BotAvatar } from "./SafeBotAvatar";
 import { botConfig } from "./config";
 import { accessoryIds } from "./accessories";
@@ -179,6 +180,7 @@ export default function PortfolioBot({
     <>
       <div
         ref={root}
+        data-lenis-prevent-touch
         className={
           "portfolio-bot ghost-bot" +
           (view.dragging ? " is-shivering" : "") +
@@ -197,15 +199,23 @@ export default function PortfolioBot({
           data-effect={view.effect}
           onPointerDown={(e) => {
             if (e.button !== 0 || !runtime.current) return;
+            e.preventDefault();
+            e.stopPropagation();
+            stopScrollMomentum();
             grab.current = runtime.current.pointerDown(e.clientX, e.clientY);
             e.currentTarget.setPointerCapture(e.pointerId);
           }}
           onPointerMove={(e) => {
-            if (e.currentTarget.hasPointerCapture(e.pointerId))
+            if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+              e.preventDefault();
+              e.stopPropagation();
               runtime.current?.pointerMove(e.clientX, e.clientY, grab.current);
+            }
           }}
           onPointerUp={(e) => {
             if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+            e.preventDefault();
+            e.stopPropagation();
             runtime.current?.pointerUp(e.clientX, e.clientY);
             e.currentTarget.releasePointerCapture(e.pointerId);
           }}
