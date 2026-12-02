@@ -491,3 +491,8 @@ html.has-custom-cursor * {
   to { opacity:1; filter:blur(0); transform:translate3d(0,0,0); }
 }
 @media(prefers-reduced-motion:reduce) { .case-study-main-enter { animation:none; } }
+
+/* Match text highlights to the cursor's theme and route colors. */
+::selection { background:var(--cursor-green); color:#fff; }
+body:has(.case-study-page) ::selection { background:var(--cursor-blue); }
+.dark ::selection { color:#131313; }

@@ -312,7 +312,7 @@ export default function Home({
               <HoverReveal images={hoverImg.learning} scale={0.75}>
                 a self-learning human model
               </HoverReveal>
-              . My syllabus is whatever I get curious about.
+              {` and my syllabus is whatever I get curious about.`}
             </p>
             <p data-fade className="mt-6">
               {`Outside of work, a free evening usually ends up on a `}
