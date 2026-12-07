@@ -40,6 +40,22 @@ export function Placeholder({
 }
 
 /* ---------- Containers ---------- */
+const mediaSizes: Record<string, readonly [number, number]> = {
+  "/media/Ai_alert.mp4": [2322, 1306],
+  "/media/Final_Video.mp4": [2322, 1306],
+  "/media/Dashboard.mp4": [2720, 1530],
+  "/media/Status.mp4": [2720, 1530],
+  "/media/Source_Extraction.mp4": [2720, 1530],
+  "/media/Translation_Flow.mp4": [2720, 1530],
+  "/media/Old_Interface_UI.mp4": [2720, 1530],
+  "/media/Limelight-1792496336612.mp4": [1920, 1080],
+  "/media/EDC_Sandbox_Visit_1_Interface-v1.webp": [1854, 848],
+  "/media/Insight_1.png": [944, 744],
+  "/media/Insight_2.png": [944, 744],
+  "/media/Insight_3-v1.webp": [1982, 758],
+  "/media/AE_SAE_Value_Trebd-v1.webp": [1184, 666],
+  "/media/Screenshot_2026-11-16_at_11.09.23_PM.png": [1634, 512],
+};
 
 export function MediaBox({
   label = "IMAGE",
@@ -63,6 +79,8 @@ export function MediaBox({
   cropBottom?: number;
 }) {
   const isVideo = label === "VIDEO" || !!video;
+  const size = mediaSizes[video ?? image ?? ""];
+  const dimensions = size ? { width: size[0], height: size[1] } : undefined;
   return (
     <div
       data-fade
@@ -74,9 +92,9 @@ export function MediaBox({
       )}
     >
       {video ? (
-        <MediaAsset type="video" src={video} alt={alt} cropBottom={cropBottom} className="w-full" mediaClassName="block h-auto w-full" />
+        <MediaAsset type="video" src={video} dimensions={dimensions} alt={alt} cropBottom={cropBottom} className="w-full" mediaClassName="block h-auto w-full" />
       ) : image ? (
-        <MediaAsset type="image" src={image} alt={alt} className="w-full" mediaClassName="block h-auto w-full" />
+        <MediaAsset type="image" src={image} dimensions={dimensions} loading="lazy" alt={alt} className="w-full" mediaClassName="block h-auto w-full" />
       ) : (
         <Placeholder label={isVideo ? "VIDEO" : label} hint={hint} className="flex-1" />
       )}

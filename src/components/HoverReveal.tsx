@@ -12,6 +12,7 @@ export function HoverReveal({ children, images, caption, scale = 1 }: {
 }) {
   const galleryWidth = (images.length > 1 ? 231 : 166) * scale;
   const [open, setOpen] = useState(false);
+  const [hasOpened, setHasOpened] = useState(false);
   const [front, setFront] = useState(0);
   const [ratio, setRatio] = useState(4 / 3);
   const [pos, setPos] = useState({ left: 0, top: 0, below: false });
@@ -35,6 +36,7 @@ export function HoverReveal({ children, images, caption, scale = 1 }: {
     keepOpen();
     updatePosition();
     if (!open) setFront(0);
+    setHasOpened(true);
     setOpen(true);
   };
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -80,11 +82,11 @@ export function HoverReveal({ children, images, caption, scale = 1 }: {
           className="hover-photo-card absolute cursor-pointer rounded-md border border-line bg-card p-px shadow-[0_6px_16px_-6px_rgba(0,0,0,0.4)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           style={{ width: images.length > 1 ? "72%" : "100%", height: images.length > 1 ? "76%" : "100%", left: images.length > 1 ? `${i * (26 / Math.max(images.length - 1, 1))}%` : 0, top: images.length > 1 ? `${i * (21 / Math.max(images.length - 1, 1))}%` : 0, zIndex: front === i ? 10 : images.length - i, transform: `rotate(${images.length > 1 ? [-4, 3, -2][i % 3] : -2}deg) translateY(${front === i ? -2 : 0}px) scale(${front === i ? 1.03 : 1})` }}>
           {photo.type === "video" ? (
-            <video src={photo.src} aria-label={photo.alt} autoPlay={open} muted loop playsInline preload="metadata"
+            <video src={hasOpened ? photo.src : undefined} aria-label={photo.alt} autoPlay={open} muted loop playsInline preload={open ? "auto" : "none"}
               onLoadedMetadata={(e) => { if (images.length === 1) setRatio(e.currentTarget.videoWidth / e.currentTarget.videoHeight); }}
               className="block size-full rounded-[4px] object-contain" />
           ) : (
-          <img style={photo.brightness === undefined ? undefined : { filter: `brightness(${photo.brightness})` }} src={photo.src} alt={photo.alt} draggable={false} onLoad={(e) => { if (images.length === 1) setRatio(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight); }} className="block size-full rounded-[4px] object-contain" />
+          <img style={photo.brightness === undefined ? undefined : { filter: `brightness(${photo.brightness})` }} src={hasOpened ? photo.src : undefined} alt={photo.alt} draggable={false} onLoad={(e) => { if (images.length === 1) setRatio(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight); }} className="block size-full rounded-[4px] object-contain" />
           )}
         </button>)}
       </div>

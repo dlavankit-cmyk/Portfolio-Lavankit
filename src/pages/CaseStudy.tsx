@@ -31,7 +31,7 @@ const chapterIds = chapters.map((c) => c.id);
 const oldInterfaceVideo =
   "/media/Old_Interface_UI.mp4";
 const edcVisitInterface =
-  "/media/EDC_Sandbox_Visit_1_Interface.png";
+  "/media/EDC_Sandbox_Visit_1_Interface-v1.webp";
 const edcVisitSource = "https://youtu.be/MCBiKEMz53A?si=McaI2YR5dFlCECth&t=525";
 const delayCostImage =
   "/media/Screenshot_2026-11-16_at_11.09.23_PM.png";
@@ -39,7 +39,7 @@ const delayCostSource =
   "https://csdd.tufts.edu/sites/default/files/2025-02/Aug2024%20Day%20of%20Delay%20White%20Paper%20Final.pdf?1794415908";
 const insight1Image = "/media/Insight_1.png";
 const insight2Image = "/media/Insight_2.png";
-const insight3Image = "/media/Insight_3.png";
+const insight3Image = "/media/Insight_3-v1.webp";
 const dashboardVideo = "/media/Dashboard.mp4";
 const statusVideo = "/media/Status.mp4";
 const extractionVideo =

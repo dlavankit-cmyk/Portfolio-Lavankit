@@ -355,6 +355,7 @@ function GlyphBackgroundContent({
     let width = 0;
     let height = 0;
     let dpr = 1;
+    let atlasFontSize = 0;
     let cell: [number, number] = [7, 13];
     let frames = 0;
     let colorKey = "";
@@ -365,19 +366,23 @@ function GlyphBackgroundContent({
 
     const resize = () => {
       const rect = container.getBoundingClientRect();
+      const nextDpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2));
+      const { fontSize } = optionsRef.current;
+      if (width === rect.width && height === rect.height && dpr === nextDpr && atlasFontSize === fontSize) return false;
       width = rect.width;
       height = rect.height;
-      dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2));
+      dpr = nextDpr;
+      atlasFontSize = fontSize;
       canvas.width = Math.max(1, Math.round(width * dpr));
       canvas.height = Math.max(1, Math.round(height * dpr));
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
-      const { fontSize } = optionsRef.current;
       const font = `${fontSize * dpr}px Menlo, ui-monospace, SFMono-Regular, Consolas, monospace`;
       const measure = document.createElement("canvas").getContext("2d")!;
       measure.font = font;
       cell = [Math.round(measure.measureText("0").width), Math.round(fontSize * 1.25 * dpr)];
       renderer.atlas(drawAtlas(cell[0], cell[1], font));
+      return true;
     };
 
     const draw = (time: number, looping = false) => {
@@ -442,8 +447,7 @@ function GlyphBackgroundContent({
     resize();
     draw(timeRef.current);
     const observer = new ResizeObserver(() => {
-      resize();
-      draw(timeRef.current);
+      if (resize()) draw(timeRef.current);
     });
     observer.observe(container);
     return () => {

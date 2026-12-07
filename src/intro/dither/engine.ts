@@ -97,6 +97,8 @@ export class DitherEngine {
   private last = 0;
   private acc = 0;
   private tmp = new THREE.Vector3();
+  private particlePosition = new THREE.Vector3();
+  private viewParticlePosition = new THREE.Vector3();
   private stageCss = { w: 0, h: 0 };
 
   constructor(private canvas: HTMLCanvasElement, private opts: EngineOptions = {}) {
@@ -167,18 +169,22 @@ export class DitherEngine {
 
   /* ---------- public API ---------- */
 
+  private renderFrame = (now: number) => {
+    this.raf = 0;
+    if (!this.active) return;
+    this.raf = requestAnimationFrame(this.renderFrame);
+    this.acc += Math.min((now - this.last) / 1000, 0.25);
+    this.last = now;
+    if (this.acc < FRAME) return; // cap at 30fps for the stepped feel
+    const steps = Math.floor(this.acc / FRAME);
+    this.acc -= steps * FRAME;
+    this.tick(steps);
+  };
+
   start() {
+    if (!this.active || this.raf) return;
     this.last = performance.now();
-    const loop = (now: number) => {
-      this.raf = requestAnimationFrame(loop);
-      this.acc += Math.min((now - this.last) / 1000, 0.25);
-      this.last = now;
-      if (!this.active) return;
-      if (this.acc < FRAME) return; // cap at 30fps for the stepped feel
-      this.acc %= FRAME;
-      this.tick();
-    };
-    this.raf = requestAnimationFrame(loop);
+    this.raf = requestAnimationFrame(this.renderFrame);
   }
 
   resize() {
@@ -231,9 +237,14 @@ export class DitherEngine {
 
   /** Stops rendering while hidden; resumes without a jump in time. */
   setActive(active: boolean) {
+    if (this.active === active) return;
     this.active = active;
-    this.last = performance.now();
     this.acc = 0;
+    if (active) this.start();
+    else {
+      cancelAnimationFrame(this.raf);
+      this.raf = 0;
+    }
   }
 
   dispose() {
@@ -345,11 +356,11 @@ export class DitherEngine {
     const center = this.tmp.setFromMatrixPosition(s.root.matrixWorld).applyMatrix4(view);
     const cx = center.x, cy = center.y, cz = center.z;
     const pr = s.planetRadius * s.root.scale.x;
-    const p = new THREE.Vector3();
+    const p = this.particlePosition;
     for (const q of this.particles) {
       const r = q.r * s.ringRadius;
       p.set(Math.cos(q.angle) * r, 0, Math.sin(q.angle) * r).applyMatrix4(m);
-      const pv = p.clone().applyMatrix4(view);
+      const pv = this.viewParticlePosition.copy(p).applyMatrix4(view);
       if (pv.z < cz && Math.hypot(pv.x - cx, pv.y - cy) < pr) continue; // behind the planet
       p.project(this.camera);
       const x = Math.round((p.x * 0.5 + 0.5) * this.cols - 0.5);
@@ -359,12 +370,18 @@ export class DitherEngine {
     }
   }
 
-  private tick() {
+  private tick(steps: number) {
     if (!this.paused) {
-      this.speed += (this.speedTarget - this.speed) * 0.12;
-      this.elapsed += FRAME * this.speed;
-      this.frameCount++;
-      for (const q of this.particles) q.angle -= q.speed * FRAME * this.speed; // clockwise orbit
+      // Preserve the 30fps animation clock when the GPU misses a frame.
+      // Catch up the simulation, but render just once.
+      let advance = 0;
+      for (let i = 0; i < steps; i++) {
+        this.speed += (this.speedTarget - this.speed) * 0.12;
+        advance += FRAME * this.speed;
+      }
+      this.elapsed += advance;
+      this.frameCount += steps;
+      for (const q of this.particles) q.angle -= q.speed * advance; // clockwise orbit
       if (!this.completed) {
         this.opts.onProgress?.(clamp01(this.elapsed / LOAD_SECONDS));
         if (this.elapsed >= LOAD_SECONDS) {
@@ -419,11 +436,8 @@ export class DitherEngine {
 
     const r = this.renderer;
     r.setRenderTarget(this.rt);
-    r.setClearColor(0x000000, 0);
-    r.clear();
     r.render(this.scene, this.camera);
     r.setRenderTarget(null);
-    r.clear();
     r.render(this.postScene, this.postCam);
   }
 }

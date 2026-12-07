@@ -7,7 +7,6 @@ declare global {
   interface Window {
     __appReady?: boolean;
     __introActive?: boolean;
-    __introStartedAt?: number;
     __portfolioAssetsReady?: Promise<unknown>;
     __portfolioLoadProgress?: number;
   }
@@ -29,6 +28,11 @@ function boot() {
   if (introWipe) {
     const glow = introWipe.querySelector<HTMLElement>(".tb-glow");
     const images = getTransitionBandImages();
+    // Decode the prebuilt wipe textures during the intro, not on click.
+    for (const src of [getIntroTransitionMask(), images.glow]) {
+      const image = new Image();
+      image.src = src;
+    }
     root?.style.setProperty("--intro-mask", "url(" + getIntroTransitionMask() + ")");
     if (glow) glow.style.backgroundImage = "url(" + images.glow + ")";
   }
@@ -77,21 +81,23 @@ function boot() {
   };
   mascotTrigger?.addEventListener("pointerenter", startMascotPeek);
   mascotTrigger?.addEventListener("pointerleave", stopMascotPeek);
-  const minimumVisibleMs = root ? 5000 : 0;
-  const introStartedAt = window.__introStartedAt ?? performance.now();
   window.__portfolioAssetsReady?.then(() => {
     mediaReady = true;
   });
+  let progress = -1;
   const setProgress = (p: number) => {
+    if (p === progress) return;
+    progress = p;
     if (bar) bar.style.transform = `scaleX(${p})`;
     window.dispatchEvent(new CustomEvent("loader:progress", { detail: { progress: p } }));
   };
   const reveal = () => {
     if (ended) return;
     ended = true;
+    window.clearTimeout(sceneTimeout);
     stopMascotPeek();
     mascotFace?.destroy();
-    setProgress(1);
+    if (progress < 1) setProgress(1);
     if (!root) {
       window.dispatchEvent(new Event("intro:reveal"));
       window.__introActive = false;
@@ -121,6 +127,7 @@ function boot() {
     }, duration));
   };
   let frame = 0;
+  let sceneTimeout = 0;
   const poll = () => {
     const complete = !!window.__appReady && sceneReady && mediaReady;
     setProgress(
@@ -133,12 +140,18 @@ function boot() {
               (sceneReady ? 0.05 : 0),
           ),
     );
-    if (complete && performance.now() - introStartedAt >= minimumVisibleMs && !waitingForEnter) {
+    if (complete && !waitingForEnter) {
       window.dispatchEvent(new Event("loader:loadComplete"));
       if (root) {
         waitingForEnter = true;
+        const audio = document.querySelector<HTMLAudioElement>("[data-intro-audio]");
+        if (audio) {
+          audio.preload = "auto";
+          audio.load();
+        }
         root.dataset.ready = "true";
         root.setAttribute("aria-hidden", "false");
+        // Set focus so keyboard users can enter with Enter or Space.
         enterButton?.focus({ preventScroll: true });
       } else reveal();
     } else frame = requestAnimationFrame(poll);
@@ -156,11 +169,15 @@ function boot() {
     // Keep the scene alive while the gradient uncovers Home from bottom to top.
     reveal();
   });
-  window.addEventListener("pagehide", () => {
-    cancelAnimationFrame(frame);
+  window.addEventListener("pagehide", (event) => {
+    if (!event.persisted) cancelAnimationFrame(frame);
     stopMascotPeek();
-    transitionTimers.forEach(window.clearTimeout);
-  }, { once: true });
+    // Keep the loader resumable when the browser uses the back/forward cache.
+    if (!event.persisted) {
+      window.clearTimeout(sceneTimeout);
+      transitionTimers.forEach(window.clearTimeout);
+    }
+  });
   if (!root) return;
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
@@ -168,28 +185,33 @@ function boot() {
       sceneReady = true;
     }
   });
-  if (!host) {
+  const showSaturn = () => {
+    window.clearTimeout(sceneTimeout);
     sceneReady = true;
+    greeting?.classList.add("is-visible");
+  };
+  const showFallback = () => {
+    if (host) host.dataset.saturnFallback = "true";
+    showSaturn();
+  };
+  if (!host) {
+    showSaturn();
     return;
   }
+  // Do not strand visitors if the engine or a GPU becomes unavailable.
+  sceneTimeout = window.setTimeout(showFallback, 6000);
   import("./mountIntro")
     .then(({ mountIntro }) => {
       if (ended) return;
       unmount = mountIntro(host, {
-        onProgress: () => {},
         onReady: () => {
-          sceneReady = true;
-          greeting?.classList.add("is-visible");
+          delete host.dataset.saturnFallback;
+          showSaturn();
         },
-        onComplete: () => {
-          sceneReady = true;
-        },
+        onUnavailable: showFallback,
       });
     })
-    .catch(() => {
-      sceneReady = true;
-      greeting?.classList.add("is-visible");
-    });
+    .catch(showFallback);
 }
 if (!isLab) boot();
 

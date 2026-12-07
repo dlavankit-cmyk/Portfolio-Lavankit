@@ -1,9 +1,7 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import PortfolioBot from "./bot/PortfolioBot";
 import { CustomCursor } from "./components/CustomCursor";
 import { PageInteractions } from "./components/PageInteractions";
-import CaseStudy from "./pages/CaseStudy";
-import AeSaeCaseStudy from "./pages/AeSaeCaseStudy";
 import Home from "./pages/Home";
 import { useRoute, type Route } from "./router";
 import { initSmoothScroll } from "./smoothScroll";
@@ -12,6 +10,9 @@ import "./case-study-type.css";
 import { installAudioUnlock } from "./audioUnlock";
 import { trackPageView } from "./analytics";
 import { INTRO_REVEAL_SECONDS } from "./intro/timing";
+
+const CaseStudy = lazy(() => import("./pages/CaseStudy"));
+const AeSaeCaseStudy = lazy(() => import("./pages/AeSaeCaseStudy"));
 
 export default function App() {
   const route = useRoute();
@@ -98,6 +99,7 @@ export default function App() {
   return (
     <>
       {/* Register Home entrance effects while the loader still covers it. */}
+      <Suspense fallback={null}>
       <PageInteractions
         key={`${route}-${showHome ? "ready" : "waiting"}`}
         // Case studies use one mount-only animation on their center column;
@@ -109,6 +111,7 @@ export default function App() {
       >
         {page}
       </PageInteractions>
+      </Suspense>
       <PortfolioBot
         firstScrollGate={route === "home" && !firstHomeScroll}
         firstScrollTriggered={firstHomeScroll}

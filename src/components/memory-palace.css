@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@1,400&display=swap');
+@import '../fonts/bodoni-moda/index.css';
 .palace-dialog { --palace-radius:28px; position:fixed; inset:0; width:86vw; max-width:1200px; height:86dvh; max-height:86dvh; margin:auto; padding:0; border:0; border-radius:var(--palace-radius); background:#EDE5D4; color:#6F5532; overflow:hidden; box-shadow:0 20px 70px rgb(111 85 50 / .12); }
 .palace-dialog::backdrop { background:rgb(224 213 189 / 0); backdrop-filter:blur(0); transition:background 200ms,backdrop-filter 200ms; }
 .palace-dialog[data-visible="true"]::backdrop { background:rgb(0 0 0 / .28); backdrop-filter:blur(5px); }

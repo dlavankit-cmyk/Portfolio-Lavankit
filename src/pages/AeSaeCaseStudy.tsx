@@ -135,7 +135,7 @@ export default function AeSaeCaseStudy({ animateEntrance = true }: { animateEntr
           body="Every value the nurse recorded was saved. She might notice a pattern while entering data, but the system itself was not identifying it. Each visit was checked alone, so any warning came days or weeks later."
           media={
             <MediaBox
-              image="/media/AE_SAE_Value_Trebd.png"
+              image="/media/AE_SAE_Value_Trebd-v1.webp"
               alt="Patient values across visits reveal a pattern that individual readings miss"
             />
           }

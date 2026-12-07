@@ -12,10 +12,12 @@ export function DitherIntro({
   onProgress,
   onComplete,
   onReady,
+  onUnavailable,
 }: {
   onProgress?: (p: number) => void;
   onComplete?: () => void;
   onReady?: () => void;
+  onUnavailable?: () => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<DitherEngine | null>(null);
@@ -26,17 +28,26 @@ export function DitherIntro({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const engine = new DitherEngine(canvas, {
-      onProgress,
-      onComplete,
-      onReady,
-    });
+    let engine: DitherEngine;
+    try {
+      engine = new DitherEngine(canvas, { onProgress, onComplete, onReady });
+    } catch {
+      onUnavailable?.();
+      return;
+    }
     engineRef.current = engine;
     engine.start();
 
     const onResize = () => engine.resize();
+    const onVisibility = () => engine.setActive(!document.hidden);
+    const onContextLost = () => onUnavailable?.();
+    const onContextRestored = () => onReady?.();
+    canvas.addEventListener("webglcontextlost", onContextLost);
+    canvas.addEventListener("webglcontextrestored", onContextRestored);
+    document.addEventListener("visibilitychange", onVisibility);
+    onVisibility();
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement) return;
+      if (e.target instanceof HTMLElement && e.target.closest("button, input, textarea, select, [contenteditable]")) return;
       if (e.code === "Space") {
         e.preventDefault();
         engine.togglePause();
@@ -46,6 +57,9 @@ export function DitherIntro({
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("resize", onResize);
+      canvas.removeEventListener("webglcontextlost", onContextLost);
+      canvas.removeEventListener("webglcontextrestored", onContextRestored);
+      document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("keydown", onKey);
       engine.dispose();
       engineRef.current = null;

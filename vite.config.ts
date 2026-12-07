@@ -16,6 +16,8 @@ export default defineConfig(({ mode }) => {
     base: process.env.FIGMA_PUBLIC_URL ? `${process.env.FIGMA_PUBLIC_URL}/` : '/',
     build: {
       sourcemap: emitSourcemaps ? 'inline' : false,
+      // Only fingerprinted build outputs enter this immutable browser cache.
+      assetsDir: "_build",
       minify: !emitSourcemaps,
     },
     plugins: [

@@ -98,7 +98,7 @@ export function ProjectScreens({ open, onClose, videos }: {
           <div className="screens-preview-strip" role="group" aria-label="Choose a UI video">
             {videos.map((v, i) => <button key={v.src} type="button" onClick={() => setSelected(i)} aria-pressed={selected === i} aria-label={`Play ${v.title}`} className="screens-preview">
               <span className="screens-preview-image">
-                <img src={v.src.replace("/video/upload/", "/video/upload/so_0,w_320,f_jpg/").replace(/\.mp4$/, ".jpg")} alt="" loading="lazy" />
+                <img src={mounted ? v.poster : undefined} alt="" loading="lazy" />
                 <Play size={15} aria-hidden="true" className="screens-preview-play" />
               </span>
               <span className="screens-preview-title">{v.title.split(" · ")[0]}</span>

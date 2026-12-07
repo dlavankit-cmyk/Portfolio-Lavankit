@@ -6,7 +6,7 @@ import { DitherIntro } from "./DitherIntro";
 /** Mounts the dither intro into the static #intro shell from index.html. */
 export function mountIntro(
   host: HTMLElement,
-  hooks: { onProgress: (p: number) => void; onComplete: () => void; onReady: () => void },
+  hooks: { onReady: () => void; onUnavailable: () => void },
 ) {
   const root = createRoot(host);
   const background = document.querySelector<HTMLElement>("[data-intro-glyph]");
@@ -22,8 +22,7 @@ export function mountIntro(
           background,
         )}
       <DitherIntro
-        onProgress={hooks.onProgress}
-        onComplete={hooks.onComplete}
+        onUnavailable={hooks.onUnavailable}
         onReady={hooks.onReady}
       />
     </>,

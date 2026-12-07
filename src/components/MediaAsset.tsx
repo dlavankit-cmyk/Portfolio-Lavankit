@@ -9,10 +9,12 @@ export function VideoControls({
   paused,
   onPausedChange,
   showRestart = true,
+  prepareSource,
 }: {
   videoRef: React.RefObject<HTMLVideoElement | null>;
   paused: boolean;
   showRestart?: boolean;
+  prepareSource?: (video: HTMLVideoElement) => void;
   onPausedChange: (paused: boolean) => void;
 }) {
   const stop = (event: MouseEvent) => event.stopPropagation();
@@ -20,6 +22,7 @@ export function VideoControls({
     stop(event);
     const video = videoRef.current;
     if (!video) return;
+    prepareSource?.(video);
     if (video.paused) {
       try {
         await video.play();
@@ -36,6 +39,7 @@ export function VideoControls({
     stop(event);
     const video = videoRef.current;
     if (!video) return;
+    prepareSource?.(video);
     video.currentTime = 0;
     try {
       await video.play();
@@ -66,6 +70,7 @@ function Video({
   viewportAware = true,
   style,
   onDimensions,
+  dimensions,
 }: {
   src: string;
   className: string;
@@ -73,16 +78,21 @@ function Video({
   viewportAware?: boolean;
   style?: CSSProperties;
   onDimensions?: (width: number, height: number) => void;
+  dimensions?: { width: number; height: number };
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [paused, setPaused] = useState(viewportAware || !autoPlay);
   const [progress, setProgress] = useState(0);
+  const prepareSource = (video: HTMLVideoElement) => {
+    if (!video.getAttribute("src")) video.src = src;
+  };
   useEffect(() => {
     const video = ref.current;
     if (!video || !autoPlay || !viewportAware) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
+          if (!video.getAttribute("src")) video.src = src;
           video.preload = "auto";
           if (video.ended) video.currentTime = 0;
           video.play().catch(() => {});
@@ -93,12 +103,14 @@ function Video({
     );
     observer.observe(video);
     return () => observer.disconnect();
-  }, [autoPlay, viewportAware]);
+  }, [autoPlay, viewportAware, src]);
   return (
     <>
       <video
         ref={ref}
-        src={src}
+        src={viewportAware ? undefined : src}
+        width={dimensions?.width}
+        height={dimensions?.height}
         autoPlay={autoPlay && !viewportAware}
         muted
         playsInline
@@ -120,7 +132,7 @@ function Video({
         onPlay={() => setPaused(false)}
         onPause={() => setPaused(true)}
       />
-      <VideoControls videoRef={ref} paused={paused} onPausedChange={setPaused} />
+      <VideoControls videoRef={ref} paused={paused} onPausedChange={setPaused} prepareSource={prepareSource} />
       {viewportAware && <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[2px] bg-white/20">
         <div className="h-full bg-white/80 transition-[width] duration-100" style={{ width: `${Math.max(0, Math.min(1, progress)) * 100}%` }} />
       </div>}
@@ -198,6 +210,10 @@ export function MediaAsset({
   mediaClassName = "size-full object-cover",
   loading,
   fetchPriority,
+  previewSrc,
+  srcSet,
+  sizes,
+  dimensions: intrinsic,
   children,
   cropBottom = 0,
 }: {
@@ -208,12 +224,16 @@ export function MediaAsset({
   mediaClassName?: string;
   loading?: "eager" | "lazy";
   fetchPriority?: "high" | "low" | "auto";
+  previewSrc?: string;
+  srcSet?: string;
+  sizes?: string;
+  dimensions?: { width: number; height: number };
   children?: ReactNode;
   /** Fraction of the inline video's source height to clip from its bottom. */
   cropBottom?: number;
 }) {
   const [open, setOpen] = useState(false);
-  const [dimensions, setDimensions] = useState({ width: 16, height: 9 });
+  const [dimensions, setDimensions] = useState(intrinsic ?? { width: 16, height: 9 });
   const crop = Math.min(0.5, Math.max(0, cropBottom));
   const cropped = type === "video" && crop > 0;
   return (
@@ -234,7 +254,9 @@ export function MediaAsset({
       >
         {type === "video" ? (
           <Video
+            key={src}
             src={src}
+            dimensions={intrinsic}
             className={cropped ? "absolute top-0 left-0 block w-full max-w-none object-fill" : mediaClassName}
             style={cropped ? { height: `${100 / (1 - crop)}%` } : undefined}
             onDimensions={(width, height) => {
@@ -244,7 +266,11 @@ export function MediaAsset({
         ) : (
           <img
             src={src}
+            srcSet={srcSet}
+            sizes={sizes}
             alt={alt}
+            width={intrinsic?.width}
+            height={intrinsic?.height}
             loading={loading}
             decoding="async"
             fetchPriority={fetchPriority}
@@ -253,7 +279,7 @@ export function MediaAsset({
         )}
         {children}
       </div>
-      {open && <Lightbox type={type} src={src} alt={alt} onClose={() => setOpen(false)} />}
+      {open && <Lightbox type={type} src={previewSrc ?? src} alt={alt} onClose={() => setOpen(false)} />}
     </>
   );
 }

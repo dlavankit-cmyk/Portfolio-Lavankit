@@ -11,31 +11,6 @@
       })(window,document,'script','dataLayer','GTM-M4TQCQPJ');
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link
-      rel="preload"
-      as="image"
-      href="/media/Contemplative_Computer_Beneath_the_Sunset.png"
-      fetchpriority="high"
-    />
-    <link
-      rel="preload"
-      as="image"
-      href="/media/ChatGPT_Image_Sep_25_2026_04_58_29_PM.jpg"
-    />
-    <link
-      rel="prefetch"
-      as="video"
-      href="/media/Old_Interface_UI.mp4"
-    />
-    <link
-      rel="prefetch"
-      as="image"
-      href="/media/EDC_Sandbox_Visit_1_Interface.png"
-    />
-    <link rel="prefetch" as="image" href="/media/Screenshot_2026-11-16_at_11.09.23_PM.png" />
-    <link rel="prefetch" as="image" href="/media/Insight_1.png" />
-    <link rel="prefetch" as="image" href="/media/Insight_2.png" />
-    <link rel="prefetch" as="image" href="/media/Insight_3.png" />
     <title>Lavankit Dariwal</title>
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:site_name" content="Lavankit Dariwal" />
@@ -57,72 +32,6 @@
         if (window.matchMedia('(prefers-color-scheme: dark)').matches)
           document.documentElement.classList.add('dark')
       } catch (e) {}
-    </script>
-    <script>
-      // Fetch and decode portfolio media while Saturn is running. The homepage
-      // reveal waits for this promise, so images never pop in after transition.
-      ;(function () {
-        if (location.pathname.replace(/\/$/, '') === '/mascot-lab' || location.hash === '#/mascot-lab') return
-        var hero = '/media/Contemplative_Computer_Beneath_the_Sunset.png'
-        var avatar = '/media/ChatGPT_Image_Sep_25_2026_04_58_29_PM.jpg'
-        var oldUI = '/media/Old_Interface_UI.mp4'
-        var edcVisit = '/media/EDC_Sandbox_Visit_1_Interface.png'
-        var delayCost = '/media/Screenshot_2026-11-16_at_11.09.23_PM.png'
-        var insight1 = '/media/Insight_1.png'
-        var insight2 = '/media/Insight_2.png'
-        var insight3 = '/media/Insight_3.png'
-        function imageReady(src) {
-          return new Promise(function (resolve) {
-            var image = new Image()
-            var finished = false
-            var done = function () {
-              if (finished) return
-              finished = true
-              resolve()
-            }
-            image.onload = function () {
-              if (image.decode) image.decode().catch(function () {}).finally(done)
-              else done()
-            }
-            image.onerror = done
-            window.setTimeout(done, 12000)
-            image.src = src
-          })
-        }
-        function videoReady(src) {
-          return new Promise(function (resolve) {
-            var video = document.createElement('video')
-            var finished = false
-            var done = function () {
-              if (finished) return
-              finished = true
-              video.removeAttribute('src')
-              video.load()
-              resolve()
-            }
-            video.preload = 'auto'
-            video.muted = true
-            video.playsInline = true
-            video.addEventListener('loadeddata', done, { once: true })
-            video.addEventListener('error', done, { once: true })
-            window.setTimeout(done, 12000)
-            video.src = src
-            video.load()
-          })
-        }
-        var assetCount = 0
-        window.__portfolioLoadProgress = 0
-        window.__portfolioAssetsReady = Promise.allSettled([
-          imageReady(hero),
-          imageReady(avatar),
-          imageReady(edcVisit),
-          imageReady(delayCost),
-          imageReady(insight1),
-          imageReady(insight2),
-          imageReady(insight3),
-          videoReady(oldUI),
-        ].map(function (job) { return job.finally(function () { assetCount += 1; window.__portfolioLoadProgress = assetCount / 8 }) }))
-      })()
     </script>
     <!--
       Intro screen. Plain HTML/CSS so the stage is visible on the very first
@@ -187,6 +96,13 @@
         width: var(--fw); height: var(--fh); transform: translate(-50%, -50%);
         animation: intro-saturn-float 4.4s ease-in-out infinite;
       }
+      #intro .intro-stage[data-saturn-fallback="true"] {
+        background: url(/fx/saturn-light-v1.png) center / 100% 100% no-repeat;
+      }
+      html.dark #intro .intro-stage[data-saturn-fallback="true"] {
+        background-image: url(/fx/saturn-dark-v1.png);
+      }
+      #intro .intro-stage[data-saturn-fallback="true"] canvas { visibility: hidden; }
       #intro .intro-shadow {
         position:absolute; z-index:1; left:50%; top:calc(50% + min(20vh, 180px));
         width:min(28vw, 150px); height:16px; border-radius:50%;
@@ -265,7 +181,7 @@
       </div>
       <div class="intro-track" role="progressbar" aria-label="Loading"><div class="intro-fill" data-intro-bar></div></div>
     </div>
-    <audio data-intro-audio src="/audio/enter-website.mp3" preload="auto"></audio>
+    <audio data-intro-audio src="/audio/enter-website.mp3" preload="none"></audio>
     <script>
       ;(function () {
         var el = document.getElementById('intro')
@@ -276,15 +192,48 @@
           hour < 17 ? 'Hi there, good afternoon!!' :
           'Hi there, good evening!!'
         var onCaseStudy = location.hash.indexOf('#/work/') === 0
+        var lab = /^(?:\/(?:ghost|mascot|bot)-lab)\/?$/.test(location.pathname) || location.hash === '#/mascot-lab'
         var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches
-        if (onCaseStudy || reduce || location.pathname.replace(/\/$/, '') === '/mascot-lab' || location.hash === '#/mascot-lab') {
+        if (onCaseStudy || reduce || lab) {
           el.parentNode.removeChild(el)
           document.querySelector('[data-intro-audio]')?.remove()
         }
         else {
           window.__introActive = true
-          window.__introStartedAt = performance.now()
         }
+        // Only warm images already visible on Home's first screen. Keep these
+        // descriptors in sync with the Home markup to reuse the exact request.
+        if (onCaseStudy || lab) return
+        var loaded = 0
+        window.__portfolioLoadProgress = 0
+        function warm(src, srcset, sizes, priority) {
+          return new Promise(function (resolve) {
+            var image = new Image()
+            var timer, finished = false
+            function done() {
+              if (finished) return
+              finished = true
+              clearTimeout(timer)
+              image.onload = image.onerror = null
+              window.__portfolioLoadProgress = ++loaded / 2
+              resolve()
+            }
+            image.onload = function () {
+              if (image.decode) image.decode().then(done, done)
+              else done()
+            }
+            image.onerror = done
+            timer = setTimeout(done, 6000)
+            image.fetchPriority = priority
+            if (sizes) image.sizes = sizes
+            if (srcset) image.srcset = srcset
+            image.src = src
+          })
+        }
+        window.__portfolioAssetsReady = Promise.all([
+          warm('/media/hero-full-v1.webp', '/media/hero-864-v1.webp 864w, /media/hero-full-v1.webp 1672w', '(max-width: 767px) calc(100vw - 40px), 60vw', 'high'),
+          warm('/media/ChatGPT_Image_Sep_25_2026_04_58_29_PM-v1.webp', null, null, 'auto'),
+        ])
       })()
     </script>
     <div id="root"></div>

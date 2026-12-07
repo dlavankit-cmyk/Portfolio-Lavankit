@@ -23,39 +23,39 @@ import { lockSmoothScroll, scrollToId, unlockSmoothScroll } from "../smoothScrol
 
 const img = {
   banner:
-    "/media/Contemplative_Computer_Beneath_the_Sunset.png",
+    "/media/hero-full-v1.webp",
   avatar:
-    "/media/ChatGPT_Image_Sep_25_2026_04_58_29_PM.jpg",
+    "/media/ChatGPT_Image_Sep_25_2026_04_58_29_PM-v1.webp",
 };
 
 const hoverImg = {
   "clinical": [
     {
-      "src": "/media/Akyrian_Teams_Oct_2025.jpg",
+      "src": "/media/Akyrian_Teams_Oct_2025-v1.webp",
       "alt": "Akyrian team"
     }
   ],
   "award": [
     {
-      "src": "/media/1680068709404.jpg",
+      "src": "/media/1680068709404-v1.webp",
       "alt": "IIT BHU All India Design Rush"
     },
     {
-      "src": "/media/Hackathon_Gathering_in_a_Tech_Conference_Room.png",
+      "src": "/media/Hackathon_Gathering_in_a_Tech_Conference_Room-v1.webp",
       "alt": "Hackathon gathering in a conference room"
     }
   ],
   "football": [
     {
-      "src": "/media/Thoughtful_Portrait_on_Green_Turf.png",
+      "src": "/media/Thoughtful_Portrait_on_Green_Turf-v1.webp",
       "alt": "Portrait on the football turf"
     },
     {
-      "src": "/media/1000019069.jpg",
+      "src": "/media/1000019069-v1.webp",
       "alt": "Football memories"
     },
     {
-      "src": "/media/It_was_a_crazy_crazy_fun_morning_with_u_all_we_hope_u_guys_had_fun.._1.jpg",
+      "src": "/media/It_was_a_crazy_crazy_fun_morning_with_u_all_we_hope_u_guys_had_fun.._1-v1.webp",
       "alt": "A fun morning with the football group"
     }
   ],
@@ -185,7 +185,7 @@ function ProjectCard({ title, description, href, id, planet, tags }: Project) {
       <div className={`project-card-planet pointer-events-none absolute bottom-[-113px] right-[-116px] h-[309px] w-[340px] max-sm:bottom-[-83px] max-sm:right-[-85px] max-sm:h-[227px] max-sm:w-[250px] ${menuVisible ? "project-card-planet-hidden" : ""}`}>
         <PlanetCanvas planet={planet} fast={hover} />
       </div>
-      {title === "Memory Palace" && <img className="memory-hover-arch pointer-events-none absolute right-0 bottom-0" src={`${import.meta.env.BASE_URL}assets/memory-palace/arch.png`} alt="" aria-hidden="true" />}
+      {title === "Memory Palace" && <img className="memory-hover-arch pointer-events-none absolute right-0 bottom-0" src={`${import.meta.env.BASE_URL}assets/memory-palace/arch-v1.webp`} alt="" aria-hidden="true" loading="lazy" decoding="async" />}
       {title === "Memory Palace" && <MemoryPalace open={palaceOpen} onClose={closePalace} />}
       {screenVideos && <ProjectScreens open={screensOpen} onClose={() => setScreensOpen(false)} videos={screenVideos} />}
       {menuVisible && <div className={`project-focus-menu absolute top-[19px] right-[19px] z-30 flex max-w-[62%] flex-col items-end gap-2 ${hover ? "" : "is-closing"}`} onClick={(event) => event.stopPropagation()}>
@@ -297,6 +297,7 @@ export default function Home({
               <MediaAsset
                 type="image"
                 src={img.avatar}
+                previewSrc="/media/ChatGPT_Image_Sep_25_2026_04_58_29_PM.jpg"
                 alt="Lavankit Dariwal"
                 className="size-full"
                 mediaClassName="size-full object-cover"

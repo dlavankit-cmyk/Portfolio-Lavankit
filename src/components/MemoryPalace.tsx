@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { lockSmoothScroll, unlockSmoothScroll } from "../smoothScroll";
 import "./memory-palace.css";
 
-// Edit the story here. Optional transparent PNGs live in public/assets/memory-palace/.
+// Edit the story here. Optional transparent WebPs live in public/assets/memory-palace/.
 export const palaceHalls = [
   { title: "Memory Palace", sub: "A concept app for retaining what you learn.", kind: "title", assets: ["statue-clouds"] },
   { title: "You forget most of what you learn.", sub: "Research on the forgetting curve suggests most new information fades within days. Books, courses and workshops rarely survive the week.", kind: "forget", assets: [] },
@@ -13,7 +13,7 @@ export const palaceHalls = [
 ];
 function Illustration({ name }: { name: string }) {
   const [missing, setMissing] = useState(false);
-  return <div className={`palace-art palace-art-${name}`} aria-hidden="true">{missing ? <div className="palace-placeholder" /> : <img src={`${import.meta.env.BASE_URL}assets/memory-palace/${name}.png`} alt="" onError={() => setMissing(true)} draggable={false} />}</div>;
+  return <div className={`palace-art palace-art-${name}`} aria-hidden="true">{missing ? <div className="palace-placeholder" /> : <img src={`${import.meta.env.BASE_URL}assets/memory-palace/${name}-v1.webp`} alt="" onError={() => setMissing(true)} draggable={false} />}</div>;
 }
 function Curve({ review, active }: { review: boolean; active: boolean }) {
   return <svg key={String(active)} className="palace-curve" viewBox="0 0 300 140" fill="none" aria-label={review ? "Timely reviews reset memory higher" : "Memory fades over time"} role="img">
@@ -83,7 +83,7 @@ export function MemoryPalace({ open, onClose }: { open: boolean; onClose: () => 
           <div className="palace-copy"><h3>{hall.title}</h3><p>{hall.sub}</p></div>
           {(hall.kind === "forget" || hall.kind === "review") && <Curve review={hall.kind === "review"} active={active === i} />}
           {hall.kind === "recall" && <div className="palace-recall-box"><span>In your own words</span><p>{typed ? sample.slice(0, typed) : " "}<b aria-hidden="true" /></p></div>}
-          {hall.assets.map(name => <Illustration key={name} name={name} />)}
+          {open && hall.assets.map(name => <Illustration key={name} name={name} />)}
           {hall.chip && <div className="palace-ending"><span>{hall.chip}</span></div>}
         </article>)}
       </div>

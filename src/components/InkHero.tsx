@@ -22,8 +22,9 @@ export function InkHero({ src, alt }: { src: string; alt: string }) {
     if (!wrapper || !output) return;
     const ctx = output.getContext("2d");
     if (!ctx) return;
-    const original = new Image();
-    original.crossOrigin = "anonymous";
+    // Reuse the displayed responsive image; this avoids a second fetch/decode.
+    const original = wrapper.querySelector<HTMLImageElement>("img");
+    if (!original) return;
     const sample = document.createElement("canvas");
     const ink = document.createElement("canvas");
     const mask = document.createElement("canvas");
@@ -211,8 +212,8 @@ export function InkHero({ src, alt }: { src: string; alt: string }) {
       cancelAnimationFrame(resizeFrame);
       resizeFrame = requestAnimationFrame(prepare);
     };
-    original.onload = schedule;
-    original.src = src;
+    original.addEventListener("load", schedule);
+    if (original.complete) schedule();
     const resize = new ResizeObserver(schedule);
     resize.observe(wrapper);
     const theme = new MutationObserver(schedule);
@@ -227,7 +228,7 @@ export function InkHero({ src, alt }: { src: string; alt: string }) {
       theme.disconnect();
       wrapper.removeEventListener("pointermove", move);
       wrapper.removeEventListener("pointerleave", leave);
-      original.onload = null;
+      original.removeEventListener("load", schedule);
     };
   }, [src]);
 
@@ -236,6 +237,9 @@ export function InkHero({ src, alt }: { src: string; alt: string }) {
       <MediaAsset
         type="image"
         src={src}
+        srcSet="/media/hero-864-v1.webp 864w, /media/hero-full-v1.webp 1672w"
+        sizes="(max-width: 767px) calc(100vw - 40px), 60vw"
+        previewSrc="/media/Contemplative_Computer_Beneath_the_Sunset.png"
         alt={alt}
         className="size-full"
         mediaClassName="size-full object-cover"

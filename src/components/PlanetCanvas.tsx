@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { DitherEngine } from "../intro/dither/engine";
+import type { DitherEngine } from "../intro/dither/engine";
 import type { PlanetKind } from "../intro/dither/objects";
 
 /**
@@ -18,23 +18,42 @@ export function PlanetCanvas({
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<DitherEngine | null>(null);
+  const fastRef = useRef(fast);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const engine = new DitherEngine(canvas, { object: planet, soft: true });
-    engineRef.current = engine;
-    engine.start();
-    const resize = new ResizeObserver(() => engine.resize());
-    resize.observe(canvas);
-    const visibility = new IntersectionObserver(([entry]) => engine.setActive(entry.isIntersecting), {
-      rootMargin: "120px",
-    });
+    let disposed = false;
+    let inView = false;
+    let pending = false;
+    let resize: ResizeObserver | undefined;
+    const visibility = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      if (engineRef.current) {
+        engineRef.current.setActive(inView && !document.hidden);
+      } else if (inView && !pending) {
+        pending = true;
+        import("../intro/dither/engine").then(({ DitherEngine }) => {
+          if (disposed) return;
+          const engine = new DitherEngine(canvas, { object: planet, soft: true });
+          engineRef.current = engine;
+          engine.setSpeed(fastRef.current ? 2.6 : 1);
+          engine.start();
+          engine.setActive(inView && !document.hidden);
+          resize = new ResizeObserver(() => engine.resize());
+          resize.observe(canvas);
+        }).catch(() => { /* A missing WebGL context must not break the page. */ });
+      }
+    }, { rootMargin: "230px" });
     visibility.observe(canvas);
+    const onVisibility = () => engineRef.current?.setActive(inView && !document.hidden);
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
-      resize.disconnect();
+      disposed = true;
+      document.removeEventListener("visibilitychange", onVisibility);
+      resize?.disconnect();
       visibility.disconnect();
-      engine.dispose();
+      engineRef.current?.dispose();
       engineRef.current = null;
     };
     // The planet is fixed per card; the engine is created once.
@@ -42,6 +61,7 @@ export function PlanetCanvas({
   }, []);
 
   useEffect(() => {
+    fastRef.current = fast;
     engineRef.current?.setSpeed(fast ? 2.6 : 1);
   }, [fast]);
 
