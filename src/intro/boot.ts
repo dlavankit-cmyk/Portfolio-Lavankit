@@ -1,5 +1,5 @@
 /** Existing intro shell and dither scene; mascot orchestration adds no loader UI. */
-import { FaceController, type RenderInput } from "../bot/face/controller";
+import type { FaceController, RenderInput } from "../bot/face/controller";
 import { INTRO_ENTRANCE_LEAD_MS, INTRO_WIPE_MS } from "./timing";
 import { getIntroTransitionMask, getTransitionBandImages } from "../transitionGradient";
 
@@ -8,6 +8,7 @@ declare global {
     __appReady?: boolean;
     __introActive?: boolean;
     __introStartedAt?: number;
+    __introSceneReady?: boolean;
     __portfolioAssetsReady?: Promise<unknown>;
     __portfolioLoadProgress?: number;
   }
@@ -37,11 +38,17 @@ function boot() {
     unmount: (() => void) | undefined,
     ended = false,
     waitingForEnter = false;
-  const mascotFace = mascotCanvas ? new FaceController(mascotCanvas, performance.now()) : null;
+  let mascotFace: FaceController | null = null;
+  let preparingFace: Promise<void> | null = null;
+  const prepareFace = () => preparingFace ??= import("../bot/face/controller").then(({ FaceController }) => {
+    if (ended || !mascotCanvas) return;
+    mascotFace = new FaceController(mascotCanvas, performance.now());
+    mascotFace.resize(74, window.devicePixelRatio || 1);
+    if (mascotTrigger?.matches(":hover")) startMascotPeek();
+  }).catch(() => {});
   let mascotFrame = 0,
     previousMascotFrame = 0;
   const transitionTimers: number[] = [];
-  mascotFace?.resize(74, window.devicePixelRatio || 1);
   const stopMascotPeek = () => {
     if (mascotFrame) cancelAnimationFrame(mascotFrame);
     mascotFrame = 0;
@@ -75,7 +82,13 @@ function boot() {
     previousMascotFrame = performance.now();
     mascotFrame = requestAnimationFrame(drawMascotPeek);
   };
-  mascotTrigger?.addEventListener("pointerenter", startMascotPeek);
+  mascotTrigger?.addEventListener("pointerenter", () => { void prepareFace(); startMascotPeek(); });
+  // Warm the optional peek on genuine input, rather than making its renderer
+  // part of the loader's critical download/parse path.
+  const warmFace = () => { void prepareFace(); };
+  document.addEventListener("pointermove", warmFace, { once: true, passive: true });
+  document.addEventListener("pointerdown", warmFace, { once: true, passive: true });
+  document.addEventListener("keydown", warmFace, { once: true });
   mascotTrigger?.addEventListener("pointerleave", stopMascotPeek);
   const minimumVisibleMs = root ? 5000 : 0;
   const introStartedAt = window.__introStartedAt ?? performance.now();
@@ -85,6 +98,13 @@ function boot() {
   const setProgress = (p: number) => {
     if (bar) bar.style.transform = `scaleX(${p})`;
     window.dispatchEvent(new CustomEvent("loader:progress", { detail: { progress: p } }));
+  };
+  const markSceneReady = () => {
+    sceneReady = true;
+    if (!window.__introSceneReady) {
+      window.__introSceneReady = true;
+      window.dispatchEvent(new Event("intro:scene-ready"));
+    }
   };
   const reveal = () => {
     if (ended) return;
@@ -159,17 +179,20 @@ function boot() {
   window.addEventListener("pagehide", () => {
     cancelAnimationFrame(frame);
     stopMascotPeek();
+    document.removeEventListener("pointermove", warmFace);
+    document.removeEventListener("pointerdown", warmFace);
+    document.removeEventListener("keydown", warmFace);
     transitionTimers.forEach(window.clearTimeout);
   }, { once: true });
   if (!root) return;
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       mediaReady = true;
-      sceneReady = true;
+      markSceneReady();
     }
   });
   if (!host) {
-    sceneReady = true;
+    markSceneReady();
     return;
   }
   import("./mountIntro")
@@ -178,16 +201,16 @@ function boot() {
       unmount = mountIntro(host, {
         onProgress: () => {},
         onReady: () => {
-          sceneReady = true;
+          markSceneReady();
           greeting?.classList.add("is-visible");
         },
         onComplete: () => {
-          sceneReady = true;
+          markSceneReady();
         },
       });
     })
     .catch(() => {
-      sceneReady = true;
+      markSceneReady();
       greeting?.classList.add("is-visible");
     });
 }

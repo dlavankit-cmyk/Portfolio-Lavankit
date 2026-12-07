@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { stopScrollMomentum } from "../smoothScroll";
-import { SafeBotAvatar as BotAvatar } from "./SafeBotAvatar";
+import { SafeBotAvatar as BotAvatar, preloadBotAvatars } from "./SafeBotAvatar";
 import { botConfig } from "./config";
 import { accessoryIds } from "./accessories";
 import { GhostRuntime, type View } from "./personality/runtime";
@@ -37,6 +37,16 @@ export default function PortfolioBot({
   isHome?: boolean;
 }) {
   const [ready, setReady] = useState(() => !window.__introActive);
+  useEffect(() => {
+    // Accessory previews are hidden during the loader. Warm them at the start
+    // of the existing wipe, well before the mascot can be opened.
+    if (!window.__introActive) {
+      const timer = window.setTimeout(preloadBotAvatars, 0);
+      return () => clearTimeout(timer);
+    }
+    window.addEventListener("intro:reveal", preloadBotAvatars, { once: true });
+    return () => window.removeEventListener("intro:reveal", preloadBotAvatars);
+  }, []);
   const [view, setView] = useState(initial);
   const [debugTick, setDebugTick] = useState(0);
   const root = useRef<HTMLDivElement>(null),

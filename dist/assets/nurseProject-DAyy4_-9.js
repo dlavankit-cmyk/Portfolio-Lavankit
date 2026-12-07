@@ -1,0 +1,1 @@
+var e={title:`Helped pharma companies avoid trial delays that cost Avg. $800,000 a day.`,description:`A simpler workflow that helps nurses capture clinical trial data faster, with fewer mistakes and less typing.`};export{e as t};

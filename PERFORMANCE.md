@@ -40,3 +40,34 @@ The public PageSpeed API also returned its daily quota limit. No new Lighthouse
 score is claimed. Re-run the same mobile Lighthouse audit after Cloudflare's
 GitHub deployment completes. The existing 5-second loader minimum can still
 contribute to perceived loading metrics; it was kept as requested.
+
+
+## Second pass after the reported score of 58
+
+Both versions were rebuilt with the same pnpm frozen lockfile and Vite 8.0.5.
+The Home/loader entry graph (entry, App, intro mount, React client, and their
+static dependencies; excluding routes/features loaded only on interaction)
+changed from 1,204,111 to 929,141 raw JS bytes. Gzip totals changed from 365,358
+to 263,360 bytes, about 28% less compressed startup JavaScript. This graph
+comparison replaces comparisons between individual chunks from different Vite
+versions; a chunk's size alone does not describe the full startup cost.
+
+- Replaced the background's animation-library plumbing with native RAF,
+  IntersectionObserver, visibility and reduced-motion listeners. Vertex and
+  fragment shader source is unchanged. Linear click-wave timing is retained.
+- Load the ghost renderer on intent and warm it during the existing wipe.
+  Keep the existing first-visible-frame and mascot reveal sequence.
+- Parse the application after the intro's first visible frame, rather than
+  competing with its initialization. The five-second minimum and all wipe,
+  entrance, and interaction delays remain unchanged.
+- Split each Open Runde weight by character coverage. All original extended
+  characters remain available through an original-font fallback face. The
+  three usual text subsets total 105,396 instead of 482,732 bytes (78% less).
+  Every retained outline and advance width was checked; rendered sample text
+  is pixel-identical at all three weights. Original font license is included.
+- Prioritize the visible intro's font and scripts over the hero image that is
+  hidden until Explore is pressed; the existing media-ready gate is retained.
+
+Native animation lifecycle, reduced motion, visibility, loader events/timing,
+font outlines/widths/rendered samples, TypeScript, build, and 26 mascot tests
+were checked. A new Lighthouse score has not been independently verified.
