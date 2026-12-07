@@ -23,39 +23,39 @@ import { lockSmoothScroll, scrollToId, unlockSmoothScroll } from "../smoothScrol
 
 const img = {
   banner:
-    "https://res.cloudinary.com/vwlr2h8r/image/upload/v1794764621/Contemplative_Computer_Beneath_the_Sunset.png",
+    "/media/Contemplative_Computer_Beneath_the_Sunset.png",
   avatar:
-    "https://res.cloudinary.com/vwlr2h8r/image/upload/v1794764699/ChatGPT_Image_Sep_25_2026_04_58_29_PM.jpg",
+    "/media/ChatGPT_Image_Sep_25_2026_04_58_29_PM.jpg",
 };
 
 const hoverImg = {
   "clinical": [
     {
-      "src": "https://res.cloudinary.com/vwlr2h8r/image/upload/v1795071588/Akyrian_Teams_Oct_2025.jpg",
+      "src": "/media/Akyrian_Teams_Oct_2025.jpg",
       "alt": "Akyrian team"
     }
   ],
   "award": [
     {
-      "src": "https://res.cloudinary.com/vwlr2h8r/image/upload/v1795071584/1680068709404.jpg",
+      "src": "/media/1680068709404.jpg",
       "alt": "IIT BHU All India Design Rush"
     },
     {
-      "src": "https://res.cloudinary.com/vwlr2h8r/image/upload/v1795071591/Hackathon_Gathering_in_a_Tech_Conference_Room.png",
+      "src": "/media/Hackathon_Gathering_in_a_Tech_Conference_Room.png",
       "alt": "Hackathon gathering in a conference room"
     }
   ],
   "football": [
     {
-      "src": "https://res.cloudinary.com/vwlr2h8r/image/upload/v1795071598/Thoughtful_Portrait_on_Green_Turf.png",
+      "src": "/media/Thoughtful_Portrait_on_Green_Turf.png",
       "alt": "Portrait on the football turf"
     },
     {
-      "src": "https://res.cloudinary.com/vwlr2h8r/image/upload/v1795071580/1000019069.jpg",
+      "src": "/media/1000019069.jpg",
       "alt": "Football memories"
     },
     {
-      "src": "https://res.cloudinary.com/vwlr2h8r/image/upload/v1795071594/It_was_a_crazy_crazy_fun_morning_with_u_all_we_hope_u_guys_had_fun.._1.jpg",
+      "src": "/media/It_was_a_crazy_crazy_fun_morning_with_u_all_we_hope_u_guys_had_fun.._1.jpg",
       "alt": "A fun morning with the football group"
     }
   ],

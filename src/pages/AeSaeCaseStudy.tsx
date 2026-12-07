@@ -76,7 +76,7 @@ export default function AeSaeCaseStudy({ animateEntrance = true }: { animateEntr
       <Sidebar chapters={chapters} active={active} />
       <main className={`relative z-10 mx-auto w-full px-5 pt-[130px] pb-32 md:w-[60%] md:px-0 ${animateEntrance ? "case-study-main-enter" : ""}`}>
         <MediaBox
-          video="https://res.cloudinary.com/vwlr2h8r/video/upload/v1794851656/Final_Video.mp4"
+          video="/media/Final_Video.mp4"
           alt="AE/SAE prediction platform overview"
         />
         <header className="mt-8">
@@ -135,7 +135,7 @@ export default function AeSaeCaseStudy({ animateEntrance = true }: { animateEntr
           body="Every value the nurse recorded was saved. She might notice a pattern while entering data, but the system itself was not identifying it. Each visit was checked alone, so any warning came days or weeks later."
           media={
             <MediaBox
-              image="https://res.cloudinary.com/vwlr2h8r/image/upload/v1794997742/AE_SAE_Value_Trebd.png"
+              image="/media/AE_SAE_Value_Trebd.png"
               alt="Patient values across visits reveal a pattern that individual readings miss"
             />
           }
@@ -240,7 +240,7 @@ export default function AeSaeCaseStudy({ animateEntrance = true }: { animateEntr
           body="No new screen and no new tool to learn. The banner explains in plain words what the system noticed and how likely the problem is. Accept opens the SAE form already filled with the patient, visit, and values. Reject asks why, and saves the reason so the next reviewer can see it."
           media={
             <MediaBox
-              video="https://res.cloudinary.com/vwlr2h8r/video/upload/v1795000153/Ai_alert.mp4"
+              video="/media/Ai_alert.mp4"
               alt="AI alert banner in the nurse’s existing form"
             />
           }

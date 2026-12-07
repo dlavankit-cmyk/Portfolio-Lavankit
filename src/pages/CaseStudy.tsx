@@ -29,26 +29,26 @@ const chapters: Chapter[] = [
 ];
 const chapterIds = chapters.map((c) => c.id);
 const oldInterfaceVideo =
-  "https://res.cloudinary.com/vwlr2h8r/video/upload/v1794765266/Old_Interface_UI.mp4";
+  "/media/Old_Interface_UI.mp4";
 const edcVisitInterface =
-  "https://res.cloudinary.com/vwlr2h8r/image/upload/v1794768620/EDC_Sandbox_Visit_1_Interface.png";
+  "/media/EDC_Sandbox_Visit_1_Interface.png";
 const edcVisitSource = "https://youtu.be/MCBiKEMz53A?si=McaI2YR5dFlCECth&t=525";
 const delayCostImage =
-  "https://res.cloudinary.com/vwlr2h8r/image/upload/v1794850773/Screenshot_2026-11-16_at_11.09.23_PM.png";
+  "/media/Screenshot_2026-11-16_at_11.09.23_PM.png";
 const delayCostSource =
   "https://csdd.tufts.edu/sites/default/files/2025-02/Aug2024%20Day%20of%20Delay%20White%20Paper%20Final.pdf?1794415908";
-const insight1Image = "https://res.cloudinary.com/vwlr2h8r/image/upload/v1794853909/Insight_1.png";
-const insight2Image = "https://res.cloudinary.com/vwlr2h8r/image/upload/v1794853911/Insight_2.png";
-const insight3Image = "https://res.cloudinary.com/vwlr2h8r/image/upload/v1794851116/Insight_3.png";
-const dashboardVideo = "https://res.cloudinary.com/vwlr2h8r/video/upload/v1794851166/Dashboard.mp4";
-const statusVideo = "https://res.cloudinary.com/vwlr2h8r/video/upload/v1794851131/Status.mp4";
+const insight1Image = "/media/Insight_1.png";
+const insight2Image = "/media/Insight_2.png";
+const insight3Image = "/media/Insight_3.png";
+const dashboardVideo = "/media/Dashboard.mp4";
+const statusVideo = "/media/Status.mp4";
 const extractionVideo =
-  "https://res.cloudinary.com/vwlr2h8r/video/upload/v1794851177/Source_Extraction.mp4";
+  "/media/Source_Extraction.mp4";
 const translationVideo =
-  "https://res.cloudinary.com/vwlr2h8r/video/upload/v1794851181/Translation_Flow.mp4";
-const outOfRangeVideo = "https://res.cloudinary.com/vwlr2h8r/video/upload/v1794851656/Final_Video.mp4";
+  "/media/Translation_Flow.mp4";
+const outOfRangeVideo = "/media/Final_Video.mp4";
 const limelightVideo =
-  "https://res.cloudinary.com/vwlr2h8r/video/upload/v1794851804/Limelight-1792496336612.mp4";
+  "/media/Limelight-1792496336612.mp4";
 
 const impact = [
   { value: "~55%", label: "Less time on data entry per visit" },
