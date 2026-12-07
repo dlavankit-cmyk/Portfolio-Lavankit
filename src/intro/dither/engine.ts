@@ -167,9 +167,13 @@ export class DitherEngine {
 
   /* ---------- public API ---------- */
 
+  private running = false;
   start() {
+    if (this.running) return;
+    this.running = true;
     this.last = performance.now();
     const loop = (now: number) => {
+      if (!this.active) { this.running = false; this.raf = 0; return; }
       this.raf = requestAnimationFrame(loop);
       this.acc += Math.min((now - this.last) / 1000, 0.25);
       this.last = now;
@@ -234,9 +238,12 @@ export class DitherEngine {
     this.active = active;
     this.last = performance.now();
     this.acc = 0;
+    if (active && !this.running) this.start();
+    else if (!active) { cancelAnimationFrame(this.raf); this.raf = 0; this.running = false; }
   }
 
   dispose() {
+    this.running = false;
     cancelAnimationFrame(this.raf);
     const done = new Set<unknown>();
     const free = (o: { dispose(): void }) => {

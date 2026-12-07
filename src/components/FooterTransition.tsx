@@ -39,11 +39,17 @@ export function FooterTransition({ children }: { children: ReactNode }) {
       scrollVelocity = 0,
       programmaticScrollUntil = 0,
       atFooter = false,
-      initialized = false;
+      initialized = false,
+      bandTop = 0,
+      bandHeight = 1,
+      nearFooter = false;
     const measure = () => {
       const scroll = window.scrollY;
       // CSS svh keeps the mobile band stable as Safari's browser bar expands.
       band.style.height = touch.matches ? "clamp(180px, 38svh, 320px)" : Math.round(innerHeight * BAND_HEIGHT) + "px";
+      const bandRect = band.getBoundingClientRect();
+      bandTop = bandRect.top + scroll;
+      bandHeight = bandRect.height;
       const testimonials = document.getElementById("testimonials");
       const testimonialRect = testimonials?.getBoundingClientRect();
       const testimonialBottom = testimonialRect
@@ -63,6 +69,8 @@ export function FooterTransition({ children }: { children: ReactNode }) {
       previousScroll = scroll;
     };
     const frame = () => {
+      raf = 0;
+      if (!nearFooter && !reduced.matches) return;
       if (reduced.matches) {
         sx = sy = 1;
         light.style.transform = glow.style.transform = "none";
@@ -72,9 +80,9 @@ export function FooterTransition({ children }: { children: ReactNode }) {
         inner.style.transform = "none";
         return;
       }
-      const VH = viewportHeight,
-        rect = band.getBoundingClientRect();
-      const q = clamp((VH - rect.top) / (VH + rect.height));
+      const VH = viewportHeight;
+      const scroll = window.scrollY;
+      const q = clamp((VH - (bandTop - scroll)) / (VH + bandHeight));
       const tx = 1 + 1.6 * ss(q),
         ty = 1 - 0.45 * ss(q);
       sx += (tx - sx) * SMOOTHING;
@@ -88,7 +96,7 @@ export function FooterTransition({ children }: { children: ReactNode }) {
       content.style.filter = !touch.matches && fade > 0.001 ? `blur(${(fade * 12).toFixed(2)}px)` : "none";
       content.style.opacity = !touch.matches && fade > 0.001 ? String(1 - fade * 0.85) : "1";
       content.style.willChange = !touch.matches && fade > 0.001 ? "filter, opacity" : "auto";
-      const f = clamp((VH - footer.getBoundingClientRect().top - 0.1 * VH) / (0.5 * VH));
+      const f = clamp((VH - (footerLandingScroll - scroll) - 0.1 * VH) / (0.5 * VH));
       inner.style.opacity = String(f);
       inner.style.transform = `translate3d(0,${(1 - f) * 6}vh,0)`;
       raf = requestAnimationFrame(frame);
@@ -132,8 +140,20 @@ export function FooterTransition({ children }: { children: ReactNode }) {
     const layout = new ResizeObserver(measure);
     layout.observe(content);
     layout.observe(footer);
+    const nearby = new Set<Element>();
+    const visibility = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) nearby.add(entry.target);
+        else nearby.delete(entry.target);
+      }
+      nearFooter = nearby.size > 0;
+      cancelAnimationFrame(raf);
+      if (nearFooter || reduced.matches) frame();
+    }, { rootMargin: "240px" });
     measure();
-    frame();
+    if (reduced.matches) frame();
+    visibility.observe(band);
+    visibility.observe(footer);
     window.addEventListener("resize", resize);
     reduced.addEventListener("change", restart);
     return () => {
@@ -141,6 +161,7 @@ export function FooterTransition({ children }: { children: ReactNode }) {
       unsubscribe();
       window.removeEventListener("resize", resize);
       layout.disconnect();
+      visibility.disconnect();
       reduced.removeEventListener("change", restart);
     };
   }, []);

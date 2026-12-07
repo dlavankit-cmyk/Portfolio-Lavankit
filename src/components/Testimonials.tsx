@@ -161,6 +161,7 @@ export function Testimonials({
     const touchEnd = () => { touching = false; pauseUntil = performance.now() + 1800; target = written = element.scrollLeft; };
     let frame = 0;
     let previous = 0;
+    let inView = false;
     let pauseUntil = 0;
     let target = 0;
     let written = 0;
@@ -208,6 +209,8 @@ export function Testimonials({
       }
     };
     const tick = (time: number) => {
+      frame = 0;
+      if (!inView || document.hidden) return;
       const elapsed = previous ? Math.min(time - previous, 64) : 1000 / 60;
       previous = time;
       if (!document.hidden && !touching && !(nativeTouch && time < pauseUntil)) {
@@ -229,7 +232,21 @@ export function Testimonials({
       }
       frame = requestAnimationFrame(tick);
     };
-    frame = requestAnimationFrame(tick);
+    const visibility = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      cancelAnimationFrame(frame);
+      frame = 0;
+      previous = 0;
+      if (inView && !document.hidden) frame = requestAnimationFrame(tick);
+    }, { rootMargin: "120px" });
+    const pageVisibility = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      previous = 0;
+      if (inView && !document.hidden) frame = requestAnimationFrame(tick);
+    };
+    visibility.observe(element);
+    document.addEventListener("visibilitychange", pageVisibility);
     element.addEventListener("touchstart", touchStart, { passive: true });
     element.addEventListener("touchend", touchEnd, { passive: true });
     element.addEventListener("touchcancel", touchEnd, { passive: true });
@@ -238,6 +255,8 @@ export function Testimonials({
     return () => {
       cancelAnimationFrame(frame);
       controller.current = () => {};
+      visibility.disconnect();
+      document.removeEventListener("visibilitychange", pageVisibility);
       element.removeEventListener("touchstart", touchStart);
       element.removeEventListener("touchend", touchEnd);
       element.removeEventListener("touchcancel", touchEnd);

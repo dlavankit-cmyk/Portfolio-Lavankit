@@ -1,3 +1,4 @@
+import { preloadCaseStudy } from "../caseStudyPages";
 import { FooterTransition } from "../components/FooterTransition";
 import { FrameworkPopup } from "../components/FrameworkPopup";
 import { MemoryTitle } from "../components/MemoryTitle";
@@ -23,9 +24,9 @@ import { lockSmoothScroll, scrollToId, unlockSmoothScroll } from "../smoothScrol
 
 const img = {
   banner:
-    "https://res.cloudinary.com/vwlr2h8r/image/upload/v1794764621/Contemplative_Computer_Beneath_the_Sunset.png",
+    "/images/hero.v1.webp",
   avatar:
-    "https://res.cloudinary.com/vwlr2h8r/image/upload/v1794764699/ChatGPT_Image_Sep_25_2026_04_58_29_PM.jpg",
+    "/images/avatar.v1.jpg",
 };
 
 const hoverImg = {
@@ -148,6 +149,7 @@ function ProjectCard({ title, description, href, id, planet, tags }: Project) {
     return () => window.removeEventListener("portfolio:open-memory-palace", openPending);
   }, [id, title]);
   const activate = () => {
+    preloadCaseStudy(href);
     // Touch taps and dialog focus restoration must not emulate a sticky hover.
     if (title === "Memory Palace" && !canHover()) return;
     clearTimeout(menuCloseTimer.current);
@@ -168,6 +170,7 @@ function ProjectCard({ title, description, href, id, planet, tags }: Project) {
       id={id}
       data-fade data-project-reveal data-clover-ledge data-hover-sound="on"
       role={title === "Memory Palace" ? "button" : "link"} tabIndex={0} aria-haspopup={title === "Memory Palace" ? "dialog" : undefined} aria-label={title === "Memory Palace" ? "Open Memory Palace concept" : `Open case study: ${title}`}
+      onPointerDown={() => preloadCaseStudy(href)}
       onClick={openCaseStudy}
       onKeyDown={(event) => { if (event.target !== event.currentTarget) return; if ((event.key === "Enter" || event.key === " ") && (href || title === "Memory Palace")) { event.preventDefault(); openCaseStudy(); } }}
       onMouseEnter={activate} onMouseLeave={deactivate}

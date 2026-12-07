@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import PortfolioBot from "./bot/PortfolioBot";
 import { CustomCursor } from "./components/CustomCursor";
 import { PageInteractions } from "./components/PageInteractions";
-import CaseStudy from "./pages/CaseStudy";
-import AeSaeCaseStudy from "./pages/AeSaeCaseStudy";
+import { CaseStudy, AeSaeCaseStudy } from "./caseStudyPages";
 import Home from "./pages/Home";
 import { useRoute, type Route } from "./router";
 import { initSmoothScroll } from "./smoothScroll";
@@ -98,6 +97,7 @@ export default function App() {
   return (
     <>
       {/* Register Home entrance effects while the loader still covers it. */}
+      <Suspense fallback={null}>
       <PageInteractions
         key={`${route}-${showHome ? "ready" : "waiting"}`}
         // Case studies use one mount-only animation on their center column;
@@ -109,6 +109,7 @@ export default function App() {
       >
         {page}
       </PageInteractions>
+      </Suspense>
       <PortfolioBot
         firstScrollGate={route === "home" && !firstHomeScroll}
         firstScrollTriggered={firstHomeScroll}

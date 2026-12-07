@@ -18,23 +18,35 @@ export function PlanetCanvas({
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<DitherEngine | null>(null);
+  const speedRef = useRef(fast);
+  speedRef.current = fast;
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const engine = new DitherEngine(canvas, { object: planet, soft: true });
-    engineRef.current = engine;
-    engine.start();
-    const resize = new ResizeObserver(() => engine.resize());
+    let engine: DitherEngine | null = null;
+    const resize = new ResizeObserver(() => engine?.resize());
     resize.observe(canvas);
-    const visibility = new IntersectionObserver(([entry]) => engine.setActive(entry.isIntersecting), {
-      rootMargin: "120px",
-    });
+    const visibility = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && !engine) {
+        engine = new DitherEngine(canvas, { object: planet, soft: true });
+        engineRef.current = engine;
+        engine.setSpeed(speedRef.current ? 2.6 : 1);
+        engine.start();
+      }
+      engine?.setActive(entry.isIntersecting && !document.hidden);
+    }, { rootMargin: "400px" });
+    const pageVisibility = () => {
+      const box = canvas.getBoundingClientRect();
+      engine?.setActive(!document.hidden && box.bottom > -400 && box.top < innerHeight + 400);
+    };
+    document.addEventListener("visibilitychange", pageVisibility);
     visibility.observe(canvas);
     return () => {
       resize.disconnect();
       visibility.disconnect();
-      engine.dispose();
+      document.removeEventListener("visibilitychange", pageVisibility);
+      engine?.dispose();
       engineRef.current = null;
     };
     // The planet is fixed per card; the engine is created once.

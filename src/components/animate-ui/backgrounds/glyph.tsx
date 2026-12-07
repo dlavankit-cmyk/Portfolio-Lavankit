@@ -346,7 +346,7 @@ function GlyphBackgroundContent({
     if (!canvas || !container) return;
     const gl = canvas.getContext("webgl", {
       premultipliedAlpha: true,
-      preserveDrawingBuffer: true,
+      preserveDrawingBuffer: false,
       antialias: false,
     });
     const renderer = gl ? createRenderer(gl) : null;

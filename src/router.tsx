@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { startTransition, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { jumpToPosition } from "./smoothScroll";
 
 /**
@@ -34,7 +34,7 @@ export function useRoute(): Route {
       if (currentRoute.current === next) return;
       positions.current[currentRoute.current] = window.scrollY;
       currentRoute.current = next;
-      setRoute(next);
+      startTransition(() => setRoute(next));
     };
     window.addEventListener("hashchange", onChange);
     return () => {
