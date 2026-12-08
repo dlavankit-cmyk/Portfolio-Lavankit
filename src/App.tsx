@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import PortfolioBot from "./bot/PortfolioBot";
 import { CustomCursor } from "./components/CustomCursor";
 import { PageInteractions } from "./components/PageInteractions";
+import { CaseStudy, AeSaeCaseStudy } from "./caseStudyPages";
 import Home from "./pages/Home";
 import { useRoute, type Route } from "./router";
 import { initSmoothScroll } from "./smoothScroll";
@@ -11,8 +11,8 @@ import { installAudioUnlock } from "./audioUnlock";
 import { trackPageView } from "./analytics";
 import { INTRO_REVEAL_SECONDS } from "./intro/timing";
 
-const CaseStudy = lazy(() => import("./pages/CaseStudy"));
-const AeSaeCaseStudy = lazy(() => import("./pages/AeSaeCaseStudy"));
+const loadPortfolioBot = () => import("./bot/PortfolioBot");
+const PortfolioBot = lazy(loadPortfolioBot);
 
 export default function App() {
   const route = useRoute();
@@ -28,6 +28,17 @@ export default function App() {
   // Mount Home behind the loader as soon as its rising gradient starts.
   const [homeReady, setHomeReady] = useState(() => !window.__introActive);
   const showHome = route === "home" && homeReady;
+  const [botReady, setBotReady] = useState(() => !window.__introActive);
+  useEffect(() => {
+    const warm = () => { void loadPortfolioBot(); };
+    const show = () => setBotReady(true);
+    window.addEventListener("intro:reveal", warm, { once: true });
+    window.addEventListener("intro:done", show, { once: true });
+    return () => {
+      window.removeEventListener("intro:reveal", warm);
+      window.removeEventListener("intro:done", show);
+    };
+  }, []);
 
 
 
@@ -112,11 +123,11 @@ export default function App() {
         {page}
       </PageInteractions>
       </Suspense>
-      <PortfolioBot
+      {botReady && <Suspense fallback={null}><PortfolioBot
         firstScrollGate={route === "home" && !firstHomeScroll}
         firstScrollTriggered={firstHomeScroll}
         isHome={route === "home"}
-      />
+      /></Suspense>}
       <CustomCursor caseStudy={route !== "home"} />
     </>
   );

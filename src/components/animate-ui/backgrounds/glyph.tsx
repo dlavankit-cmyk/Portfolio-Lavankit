@@ -2,17 +2,6 @@
 "use client";
 
 import * as React from "react";
-import {
-  animate,
-  cancelFrame,
-  frame,
-  motionValue,
-  useInView,
-  type MotionValue,
-} from "motion/react";
-
-import { ReducedMotionConfig, useShouldReduceMotion } from "@animate-ui/react/utils/motion";
-import { usePageVisible } from "@animate-ui/react/utils/use-page-visible";
 import { cn } from "cn";
 
 const CHARACTERS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
@@ -145,7 +134,7 @@ type Wave = {
   kind: number;
   phase: number;
   strength: number;
-  age: MotionValue<number>;
+  startsAt: number;
 };
 
 type GlyphBackgroundProps = React.ComponentProps<"div"> & {
@@ -296,9 +285,25 @@ function GlyphBackgroundContent({
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
   React.useImperativeHandle(ref, () => containerRef.current as HTMLDivElement);
 
-  const inView = useInView(containerRef);
-  const pageVisible = usePageVisible();
-  const reduce = useShouldReduceMotion();
+  const [inView, setInView] = React.useState(false);
+  const [pageVisible, setPageVisible] = React.useState(() => !document.hidden);
+  const [reduce, setReduce] = React.useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  React.useEffect(() => {
+    const element = containerRef.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting));
+    observer.observe(element);
+    const visibility = () => setPageVisible(!document.hidden);
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const preference = () => setReduce(motion.matches);
+    document.addEventListener("visibilitychange", visibility);
+    motion.addEventListener("change", preference);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", visibility);
+      motion.removeEventListener("change", preference);
+    };
+  }, []);
   const playing = inView && pageVisible && !reduce;
 
   const wavesRef = React.useRef<Wave[]>([]);
@@ -327,16 +332,10 @@ function GlyphBackgroundContent({
         kind,
         phase,
         strength,
-        age: motionValue(0),
+        startsAt: performance.now() + delay * 1000,
       };
       wavesRef.current = [...wavesRef.current.slice(1 - MAX_WAVES), wave];
-      animate(wave.age, WAVE_LIFE, {
-        duration: WAVE_LIFE,
-        delay,
-        ease: "linear",
-      }).then(() => {
-        wavesRef.current = wavesRef.current.filter((w) => w !== wave);
-      });
+
     }
   };
 
@@ -398,8 +397,10 @@ function GlyphBackgroundContent({
         }
       }
       waves.fill(0);
+      const now = performance.now();
+      wavesRef.current = wavesRef.current.filter(wave => now - wave.startsAt < WAVE_LIFE * 1000);
       wavesRef.current.forEach((wave, i) => {
-        const age = wave.age.get();
+        const age = Math.max(0, (now - wave.startsAt) / 1000);
         if (age <= 0) return;
         const radius = (WAVE_SPEED * age) / (1 + WAVE_SLOWDOWN * age);
         const fade =
@@ -469,12 +470,17 @@ function GlyphBackgroundContent({
 
   React.useEffect(() => {
     if (!playing) return;
-    const tick = ({ delta }: { delta: number }) => {
+    let frame = 0;
+    let previous = performance.now();
+    const tick = (now: number) => {
+      const delta = now - previous;
+      previous = now;
       timeRef.current += Math.min(delta, 64);
       drawRef.current(timeRef.current, true);
+      frame = requestAnimationFrame(tick);
     };
-    frame.render(tick, true);
-    return () => cancelFrame(tick);
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
   }, [playing]);
 
   const point = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -521,11 +527,7 @@ function GlyphBackgroundContent({
 }
 
 function GlyphBackground(props: GlyphBackgroundProps) {
-  return (
-    <ReducedMotionConfig>
-      <GlyphBackgroundContent {...props} />
-    </ReducedMotionConfig>
-  );
+  return <GlyphBackgroundContent {...props} />;
 }
 
 export { GlyphBackground, type GlyphBackgroundProps };
